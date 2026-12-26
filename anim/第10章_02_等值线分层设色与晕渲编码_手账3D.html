@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10-2 等值线、分层设色与晕渲：切平面投影与假定光源照明 · 手账 3D 原理动画</title>
+<style>
+
+:root{
+  --paper-bg:#FBF6EC;--paper-card:#FFFDF8;--desk-bg:#EAE0CF;--ink:#3B281B;--ink-soft:#6B4E3B;
+  --terracotta:#C25943;--amber:#C97D3D;--sage:#6E8F64;--slate:#4A7282;--line-soft:#DFD2BE;
+  --accent:#5D7A52;--accent-soft:#EBF2E7;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;min-height:100vh;padding:14px 14px 28px;color:var(--ink);
+  background-color:var(--desk-bg);
+  background-image:radial-gradient(rgba(123,75,42,.08) 1px,transparent 1px),linear-gradient(135deg,#EFE6D5 0%,#E4D7C1 100%);
+  background-size:20px 20px,100% 100%;
+  font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-size:14px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.font-hand{font-family:"ZCOOL XiaoWei","Kaiti SC","STKaiti","KaiTi",serif;}
+.mono{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;}
+.journal-sheet{
+  background-color:var(--paper-bg);
+  background-image:radial-gradient(rgba(110,82,58,.17) 1px,transparent 1px);
+  background-size:18px 18px;
+  border:2px solid #D8C7AE;border-radius:20px;max-width:1360px;margin:0 auto;
+  padding:20px 24px 24px 30px;position:relative;
+  box-shadow:0 14px 36px rgba(59,40,27,.12),0 2px 6px rgba(59,40,27,.08),inset 0 0 40px rgba(215,193,160,.24);
+}
+.sketch-box{
+  background:var(--paper-card);border:1.8px solid var(--ink);
+  border-radius:14px 18px 15px 17px/16px 14px 18px 15px;
+  box-shadow:3px 3px 0 rgba(59,40,27,.12);position:relative;
+}
+.sketch-box-soft{background:#FDF9F0;border:1.5px dashed #B99F82;border-radius:12px;}
+.washi-tape{position:absolute;height:20px;width:90px;opacity:.82;pointer-events:none;z-index:8;box-shadow:0 1px 3px rgba(59,40,27,.1);
+  clip-path:polygon(3% 0%,97% 2%,100% 25%,96% 52%,100% 78%,97% 100%,2% 98%,0% 72%,4% 48%,0% 22%);}
+.washi-sage{background:repeating-linear-gradient(45deg,rgba(126,154,116,.72),rgba(126,154,116,.72) 6px,rgba(154,180,144,.78) 6px,rgba(154,180,144,.78) 12px);}
+.washi-amber{background:repeating-linear-gradient(-45deg,rgba(217,155,92,.65),rgba(217,155,92,.65) 7px,rgba(232,182,127,.72) 7px,rgba(232,182,127,.72) 14px);}
+.washi-terra{background:repeating-linear-gradient(45deg,rgba(198,102,82,.62),rgba(198,102,82,.62) 6px,rgba(214,128,109,.7) 6px,rgba(214,128,109,.7) 12px);}
+.washi-slate{background:repeating-linear-gradient(-45deg,rgba(74,114,130,.58),rgba(74,114,130,.58) 6px,rgba(105,145,161,.65) 6px,rgba(105,145,161,.65) 12px);}
+.notebook-rings{display:none;}
+@media (min-width:1024px){
+  .notebook-rings{display:flex;flex-direction:column;justify-content:space-evenly;position:absolute;left:-13px;top:30px;bottom:30px;width:24px;pointer-events:none;z-index:20;}
+  .ring-item{width:24px;height:11px;border-radius:999px;border:2.2px solid #5B4331;background:linear-gradient(90deg,#9A7D63 0%,#D9C4AA 45%,#6A4F3B 100%);box-shadow:0 2px 3px rgba(59,40,27,.25);}
+}
+.masthead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:2px dashed #D6C4AA;}
+.mh-left{display:flex;align-items:center;gap:13px;min-width:0;}
+.code-box{width:52px;height:52px;border-radius:13px;border:2px solid var(--ink);background:var(--accent-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;box-shadow:2px 2px 0 rgba(59,40,27,.18);}
+.code-box .c1{font-family:Georgia,serif;font-weight:800;font-size:16px;color:var(--accent);line-height:1.05;}
+.code-box .c2{font-size:9.5px;font-weight:700;color:var(--ink-soft);margin-top:2px;}
+.mh-title-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;}
+.mh-title{font-family:"KaiTi","STKaiti",serif;font-size:27px;margin:0;color:var(--ink);letter-spacing:.4px;line-height:1.25;}
+.mh-sub{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:15px;color:var(--accent);}
+.mh-tag{font-size:12.5px;color:var(--ink-soft);margin:3px 0 0;}
+.mh-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;}
+.sketch-btn{
+  border:1.8px solid var(--ink);background:#FFFDF8;color:var(--ink);border-radius:10px;padding:6px 12px;
+  font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 rgba(59,40,27,.16);transition:all .14s ease;
+  font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1.4;
+}
+.sketch-btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 rgba(59,40,27,.2);background:#FFF7E8;}
+.sketch-btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(59,40,27,.16);}
+.sketch-btn.primary{background:var(--ink);color:#FFFDF8;}
+.sketch-btn.active-pill{background:var(--accent-soft);border-color:var(--accent);color:#7E2C1B;}
+.step-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:15px 0 14px;}
+.step-tab{transition:all .18s ease;border:1.6px solid #CDBBA2;background:#F7EFE0;color:#6B4E3B;cursor:pointer;border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:9px;text-align:left;font-family:inherit;}
+.step-tab:hover{border-color:var(--ink);background:#FFF9EE;transform:translateY(-1px);}
+.step-tab.active{background:#FFFDF8;border:2px solid var(--ink);color:var(--ink);box-shadow:2.5px 2.5px 0 rgba(59,40,27,.16);transform:translateY(-1px);}
+.step-num{width:25px;height:25px;border-radius:50%;background:var(--ink);color:#FFFDF8;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:Georgia,serif;}
+.step-tab.done .step-num{background:var(--sage);}
+.step-tab.active .step-num{background:var(--accent);}
+.st-title{font-family:"KaiTi","STKaiti",serif;font-size:15.5px;font-weight:700;line-height:1.2;}
+.st-sub{font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* 左右等高双视窗 */
+.dual-stage{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;}
+.view-box{padding:13px 14px 11px;display:flex;flex-direction:column;}
+.view-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.v-tag{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:99px;color:#FFFDF8;flex-shrink:0;}
+.tag-l{background:#4A7282;}.tag-r{background:#C25943;}
+.v-title{font-family:"KaiTi","STKaiti",serif;font-size:17px;font-weight:700;flex:1;min-width:0;}
+.tele{font-family:Consolas,monospace;font-size:11px;padding:2px 8px;border-radius:7px;background:#EDF4F7;border:1px solid #B5CDD7;color:#355A68;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.canvas-stage{
+  height:365px;width:100%;position:relative;border-radius:11px;overflow:hidden;border:1.5px solid #D2C0A6;
+  background:radial-gradient(circle at 50% 35%,rgba(255,253,248,.97) 0%,rgba(247,239,224,.93) 72%,rgba(238,227,208,.9) 100%);
+  cursor:grab;user-select:none;touch-action:none;
+}
+.canvas-stage:active{cursor:grabbing;}
+.canvas-stage canvas{width:100%;height:100%;display:block;}
+.view-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;min-height:28px;flex-wrap:wrap;}
+.v-cap{font-size:12px;color:var(--ink-soft);line-height:1.45;}
+.cam-btns{display:flex;gap:4px;flex-shrink:0;}
+.cam-btn{border:1.2px solid #B99F82;background:#FBF5E8;color:#6B4E3B;border-radius:6px;font-size:11px;padding:2px 8px;cursor:pointer;font-family:inherit;}
+.cam-btn:hover,.cam-btn.on{border-color:var(--ink);background:#EFE2CA;color:var(--ink);font-weight:700;}
+
+/* 字幕旁白轨 */
+.narration-bar{margin:12px 0;display:flex;align-items:center;gap:12px;padding:10px 15px;background:#FFF8E9;border:1.6px solid #D6B88C;border-radius:12px;box-shadow:2px 2px 0 rgba(59,40,27,.08);}
+.stamp-badge{border:2px solid var(--terracotta);color:var(--terracotta);font-family:"KaiTi",serif;font-weight:800;font-size:12px;padding:2px 9px;border-radius:6px;transform:rotate(-2.5deg);flex-shrink:0;background:rgba(255,253,248,.85);box-shadow:inset 0 0 0 2px #FFFDF8, inset 0 0 0 3px rgba(194,89,67,.45);}
+#narrText{margin:0;font-size:13.5px;line-height:1.65;color:#3B281B;font-weight:600;}
+
+/* 三栏公式与状态带 */
+.tri-band{display:grid;grid-template-columns:1.1fr 1.2fr 1fr;gap:14px;align-items:stretch;margin-bottom:13px;}
+.band-card{padding:13px 15px;display:flex;flex-direction:column;}
+.bh{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-family:"KaiTi","STKaiti",serif;font-size:16.5px;font-weight:800;}
+.bh-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.band-sub{font-size:12px;color:var(--ink-soft);line-height:1.6;}
+.def-box{margin:8px 0;padding:7px 10px;background:#F6F1E5;border-left:3px solid var(--slate);border-radius:0 8px 8px 0;font-size:12.5px;line-height:1.65;}
+.b-list{margin:4px 0 0;padding-left:18px;font-size:12.5px;color:#4A3627;line-height:1.7;}
+.b-list li{margin:2px 0;}
+.fml-box{font-family:Georgia,"Times New Roman","Songti SC",serif;background:#FBF5E8;border:1.4px solid #D7C5AC;border-radius:9px;padding:9px 11px;font-size:14px;line-height:1.65;overflow-x:auto;}
+.fml-main{font-weight:700;color:#8C3322;font-size:14.5px;}
+.fml-note{font-family:"Songti SC",serif;font-size:11.5px;color:#6B4E3B;margin-top:3px;}
+.calc-box{margin-top:8px;font-family:Consolas,"Songti SC",monospace;font-size:12.5px;background:#EDF4F7;border:1px solid #BDD2DC;border-radius:8px;padding:8px 10px;color:#244E5E;line-height:1.6;word-break:break-word;}
+.logic-note{margin-top:auto;padding-top:7px;font-size:12px;color:var(--ink-soft);}
+.kpi-grid{display:grid;grid-template-columns:1fr;gap:7px;}
+.kpi-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:6px 11px;background:#FBF5E8;border:1.3px solid #E2D3BB;border-radius:9px;}
+.kpi-lb{font-size:12px;color:#6B4E3B;font-weight:700;}
+.kpi-val{font-family:Consolas,monospace;font-size:18px;font-weight:800;color:var(--accent);white-space:nowrap;}
+.kpi-sub{grid-column:1 / -1;font-size:10.8px;color:#6B4E3B;text-align:left;}
+.state-line{margin-top:auto;padding-top:8px;font-size:11.5px;color:#5E4634;font-family:Consolas,"Songti SC",monospace;}
+
+/* 控制带 */
+.control-belt{padding:13px 16px;margin-bottom:13px;display:grid;grid-template-columns:1.25fr 1fr 1.45fr;gap:18px;align-items:center;}
+.ctl-block{min-width:0;}
+.ctl-label{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:700;color:#3B281B;margin-bottom:6px;gap:6px;}
+.ctl-val{font-family:Consolas,monospace;font-weight:800;color:var(--accent);font-size:13.5px;}
+input[type="range"].journal-slider{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;background:#E8DBC5;border:1.4px solid #8A6F56;outline:none;margin:4px 0;}
+input[type="range"].journal-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:2px solid #3B281B;cursor:pointer;box-shadow:1.5px 1.5px 0 rgba(59,40,27,.25);}
+.slider-hints{display:flex;justify-content:space-between;font-size:10.5px;color:#7B614B;}
+.mode-title{font-size:12px;font-weight:800;color:#3B281B;margin-bottom:6px;}
+.mode-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.mode-btn{border:1.6px solid var(--ink);background:#FFFDF8;color:var(--ink);border-radius:9px;padding:6px 6px;cursor:pointer;font-family:inherit;box-shadow:1.5px 1.5px 0 rgba(59,40,27,.14);text-align:center;line-height:1.3;}
+.mode-btn .mt{font-size:12px;font-weight:800;}
+.mode-btn .ms{font-size:10px;color:#6B4E3B;margin-top:2px;}
+.mode-btn.active-pill{background:var(--accent-soft);border-color:var(--accent);}
+
+/* 解决步骤 SOP 带 */
+.sop-box{padding:12px 15px;margin-bottom:13px;}
+.sop-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.sop-title{font-family:"KaiTi","STKaiti",serif;font-size:16.5px;font-weight:800;}
+.sop-tip{font-size:11.5px;color:#6B4E3B;}
+.sop-steps{display:grid;grid-template-columns:repeat(var(--sop-n,6),1fr);gap:9px;}
+.sop-step{border:1.5px solid #CDBBA2;background:#FBF5E8;border-radius:10px;padding:8px 9px;cursor:pointer;transition:all .15s;}
+.sop-step:hover{border-color:var(--ink);background:#FFF9EE;}
+.sop-step.on{background:#FCEAD9;border:1.8px solid var(--terracotta);box-shadow:2px 2px 0 rgba(194,89,67,.2);}
+.sop-n{display:inline-block;font-family:Consolas,monospace;font-size:11px;font-weight:800;padding:0 6px;border-radius:4px;background:#E9DCC7;color:#3B281B;margin-bottom:4px;}
+.sop-step.on .sop-n{background:var(--terracotta);color:#fff;}
+.sop-t{font-size:12.5px;font-weight:800;line-height:1.35;margin-bottom:3px;}
+.sop-d{font-size:11px;color:#5E4634;line-height:1.5;}
+
+/* 底部先猜 + 状态对照 */
+.lower-grid{display:grid;grid-template-columns:1.05fr 1.95fr;gap:14px;align-items:stretch;}
+.quiz-box{padding:13px 15px;}
+.quiz-q{font-size:13.5px;font-weight:800;line-height:1.6;margin-bottom:10px;color:#3B281B;}
+.quiz-opts{display:flex;flex-direction:column;gap:7px;}
+.quiz-opt{justify-content:flex-start;text-align:left;font-weight:600;}
+.quiz-fb{margin-top:10px;font-size:12.5px;line-height:1.65;padding:8px 10px;border-radius:8px;background:#FBF5E8;border:1px dashed #CDBBA2;min-height:46px;}
+.status-wrap{display:flex;flex-direction:column;gap:9px;}
+.status-head{display:flex;align-items:center;justify-content:space-between;font-family:"KaiTi",serif;font-size:15.5px;font-weight:800;padding:0 2px;}
+.status-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1;}
+.st-card{padding:12px 13px;display:flex;flex-direction:column;background:#FFFDF8;}
+.st-card.good{background:#F2F7EE;border-color:#6E8F64;}
+.st-card.warn{background:#FDF1ED;border-color:#C25943;}
+.st-card.neutral{background:#FBF6EC;border-color:#CDBBA2;}
+.stc-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;}
+.stc-name{font-size:12.5px;font-weight:800;}
+.stc-badge{font-size:10px;font-weight:800;padding:1px 7px;border-radius:99px;color:#fff;}
+.st-card.good .stc-badge{background:#6E8F64;}.st-card.warn .stc-badge{background:#C25943;}.st-card.neutral .stc-badge{background:#9B8266;}
+.stc-val{font-family:Consolas,"Songti SC",monospace;font-size:18px;font-weight:800;color:var(--ink);margin-bottom:5px;}
+.stc-note{font-size:11.5px;color:#5E4634;line-height:1.6;}
+.foot{margin-top:16px;padding-top:11px;border-top:1.5px dashed #D6C4AA;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:11.5px;color:#7B614B;}
+
+@media (max-width:1060px){
+  .step-tabs{grid-template-columns:repeat(3,1fr);}
+  .tri-band{grid-template-columns:1fr 1fr;}
+  .control-belt{grid-template-columns:1fr 1fr;}
+  .sop-steps{grid-template-columns:repeat(3,1fr);}
+}
+@media (max-width:820px){
+  body{padding:6px 6px 16px;font-size:13.5px;}
+  .journal-sheet{padding:14px 12px 16px;}
+  .mh-title{font-size:22px;}
+  .step-tabs{grid-template-columns:1fr 1fr;gap:7px;}
+  .dual-stage{grid-template-columns:1fr;gap:12px;}
+  .canvas-stage{height:320px;}
+  .tri-band{grid-template-columns:1fr;}
+  .control-belt{grid-template-columns:1fr;gap:12px;}
+  .lower-grid{grid-template-columns:1fr;}
+  .sop-steps{grid-template-columns:1fr 1fr;}
+  .status-cards{grid-template-columns:1fr;}
+}
+@media print{
+  body{background:#fff!important;padding:0;}
+  .mh-actions,.cam-btns,.control-belt{display:none!important;}
+  .journal-sheet{box-shadow:none!important;border:1px solid #ccc!important;}
+}
+
+</style>
+</head>
+<body>
+<main class="journal-sheet">
+  <div class="notebook-rings" aria-hidden="true"><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div></div>
+
+  <header class="masthead">
+    <div class="mh-left">
+      <div class="code-box"><div class="c1">10·2</div><div class="c2">原理手账</div></div>
+      <div>
+        <div class="mh-title-row">
+          <span class="v-tag tag-l" id="stageBadge">STEP 01</span>
+          <h1 class="mh-title">等值线、分层设色与晕渲：切平面投影与假定光源照明</h1>
+          <span class="mh-sub">Contours, Hypsometric Tint &amp; Hillshade</span>
+        </div>
+        <p class="mh-tag">等高线是「水平面一刀切下去留下的交线」；分层设色是把高度涂成色带；晕渲更妙——明暗全靠一盏假定太阳灯照出来</p>
+      </div>
+    </div>
+    <div class="mh-actions">
+      <a class="sketch-btn" href="全册导航.html">← 全册导航</a>
+      <a class="sketch-btn" href="第10章_01_分级设色与Jenks自然断点_手账3D.html" title="上一专题">← 上一专题</a><a class="sketch-btn" href="第11章_01_网络GIS五类架构与负载权衡_手账3D.html" title="下一专题">下一专题 →</a>
+      <button type="button" id="btnPlay" class="sketch-btn">⏸ 暂停动画</button>
+      <button type="button" id="btnAutoNext" class="sketch-btn">五步连播：关</button>
+      <button type="button" id="btnReplay" class="sketch-btn">↺ 重播本步</button>
+    </div>
+  </header>
+
+  <nav id="stepNav" class="step-tabs" aria-label="原理五步导航"></nav>
+
+  <section class="dual-stage">
+    <div class="sketch-box view-box">
+      <div class="washi-tape washi-sage" style="top:-9px;left:18px;transform:rotate(-3deg)"></div>
+      <div class="view-h">
+        <span class="v-tag tag-l">具象 · 空间实景</span>
+        <span class="v-title" id="viewTitleL">空间实体场景</span>
+        <span class="tele" id="teleL"></span>
+      </div>
+      <div class="canvas-stage"><canvas id="cvL"></canvas></div>
+      <div class="view-f">
+        <div class="v-cap" id="capL"></div>
+        <div class="cam-btns">
+          <button type="button" class="cam-btn on" data-cam="iso">立体</button>
+          <button type="button" class="cam-btn" data-cam="top">俯视</button>
+          <button type="button" class="cam-btn" data-cam="front">侧视</button>
+          <button type="button" class="cam-btn" data-cam="reset">复位</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sketch-box view-box">
+      <div class="washi-tape washi-amber" style="top:-9px;right:20px;transform:rotate(3deg)"></div>
+      <div class="view-h">
+        <span class="v-tag tag-r">抽象 · 结构表达</span>
+        <span class="v-title" id="viewTitleR">矩阵 / 树 / 关系图</span>
+        <span class="tele" id="teleR"></span>
+      </div>
+      <div class="canvas-stage"><canvas id="cvR"></canvas></div>
+      <div class="view-f">
+        <div class="v-cap" id="capR"></div>
+        <div class="v-cap mono">双窗同步 · 点击拾取联动</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="narration-bar">
+    <span class="stamp-badge" id="narrStep">STEP 01</span>
+    <p id="narrText"></p>
+  </div>
+
+  <section class="tri-band">
+    <div class="sketch-box band-card">
+      <div class="bh"><span class="bh-dot" style="background:#4A7282"></span><span id="itTitle">空间直觉</span></div>
+      <div class="band-sub" id="itBody"></div>
+      <div class="def-box" id="itDef"></div>
+      <ul class="b-list" id="itPoints"></ul>
+    </div>
+    <div class="sketch-box band-card">
+      <div class="bh"><span class="bh-dot" style="background:#C25943"></span>核心逻辑与实时演算</div>
+      <div class="fml-box" id="fmlBox"></div>
+      <div class="calc-box" id="calcBox"></div>
+      <div class="logic-note" id="logicNote"></div>
+    </div>
+    <div class="sketch-box band-card">
+      <div class="bh"><span class="bh-dot" style="background:#6E8F64"></span>当前状态实时数值</div>
+      <div class="kpi-grid" id="kpiBox"></div>
+      <div class="state-line" id="stateLine"></div>
+    </div>
+  </section>
+
+  <section class="sketch-box control-belt">
+    <div class="ctl-block" id="sliderBlocks" style="display:flex;flex-direction:column;gap:12px;"></div>
+    <div class="ctl-block">
+      <div class="ctl-label"><span>当前步演示进度（拖动逐帧看）</span><span class="ctl-val" id="uReadout">0%</span></div>
+      <input type="range" class="journal-slider" id="scrubTime" min="0" max="1000" step="1" value="0">
+      <div class="slider-hints"><span>起始态 0%</span><span>中间态 50%</span><span>完成态 100%</span></div>
+      <div style="margin-top:10px;font-size:11.5px;color:#6B4E3B;line-height:1.6;">3D 视窗支持鼠标拖拽旋转、滚轮缩放；点画布中的标签或点可联动选中结构。</div>
+    </div>
+    <div class="ctl-block">
+      <div class="mode-title" id="modePrompt">切换场景模式</div>
+      <div class="mode-btns" id="modeBtns"></div>
+      <div class="slider-hints" style="margin-top:8px"><span>点模式载入预设参数，可再手动微调滑块</span></div>
+    </div>
+  </section>
+
+  <section class="sketch-box sop-box">
+    <div class="sop-head">
+      <span class="sop-title">相关算法与作业解决步骤</span>
+      <span class="sop-tip"><span id="sopActiveTitle"></span> · 点击任一步骤节点可跳转到对应原理动画</span>
+    </div>
+    <div class="sop-steps" id="sopSteps"></div>
+  </section>
+
+  <section class="lower-grid">
+    <div class="sketch-box quiz-box">
+      <div class="bh"><span class="bh-dot" style="background:#C25943"></span>先猜后看 · 检验直觉</div>
+      <div class="quiz-q" id="quizQ"></div>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-fb" id="quizFeedback">先凭直觉选一个答案，再对照上面的 3D 场景与数值验证。</div>
+      <div style="margin-top:8px;text-align:right"><span class="stamp-badge" id="quizStamp" style="display:none">已掌握 · 判据核对通过</span></div>
+    </div>
+    <div class="status-wrap">
+      <div class="status-head"><span>实时结构状态对照卡</span><span style="font-size:11.5px;font-family:inherit;color:#6B4E3B;font-weight:600">随滑块、模式与步骤实时刷新</span></div>
+      <div class="status-cards" id="cmpBox"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>教材依据：汤国安《地理信息系统教程》（第二版）10.4.1–10.4.4 专题地图显示：等值线、分层设色与晕渲的编码逻辑（含等高距与坡度疏密、分层设色色带配置、Lambert 余弦亮度 B=cosθ）</span>
+    <span>手账 3D 原理动画 · 零外链单文件离线版 · 仅供课堂教学与学习使用</span>
+  </footer>
+</main>
+<script>
+
+// Zero-WebGL INK3D Software 3D Engine (Canvas 2D, enhanced alpha/arrow/picking/camera)
+class Ink3D {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.yaw = -0.62; this.pitch = 0.58; this.zoom = 1.0;
+    this.tyaw = -0.62; this.tpitch = 0.58; this.tzoom = 1.0;
+    this.lookZ = 0.35; this.panY = 0; this.dist = 4.8;
+    this.items = []; this.hits = [];
+    this._drag = false; this._lx = 0; this._ly = 0; this._moved = 0;
+    const el = canvas;
+    el.addEventListener('pointerdown', e => { this._drag = true; this._lx = e.clientX; this._ly = e.clientY; this._moved = 0; try { el.setPointerCapture(e.pointerId); } catch (_) {} });
+    el.addEventListener('pointermove', e => {
+      if (!this._drag) return;
+      const dx = e.clientX - this._lx, dy = e.clientY - this._ly;
+      this._lx = e.clientX; this._ly = e.clientY; this._moved += Math.abs(dx) + Math.abs(dy);
+      this.tyaw += dx * 0.008; this.tpitch = Math.max(0.04, Math.min(1.55, this.tpitch + dy * 0.007));
+      this.yaw = this.tyaw; this.pitch = this.tpitch;
+    });
+    el.addEventListener('pointerup', e => {
+      const wasClick = this._moved < 6;
+      this._drag = false;
+      if (wasClick && this.onPick) this.handlePick(e);
+    });
+    el.addEventListener('wheel', e => {
+      e.preventDefault();
+      this.tzoom = Math.max(0.55, Math.min(2.1, this.tzoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+    }, { passive: false });
+  }
+  handlePick(e) {
+    const r = this.canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    let best = null, bestD = 1e9;
+    for (const h of this.hits) {
+      const p = this.project(h.p[0], h.p[1], h.p[2]);
+      const d = Math.hypot(mx - p.sx, my - p.sy);
+      const rad = h.r || 26;
+      if (d < rad && d < bestD) { bestD = d; best = h; }
+    }
+    if (best) this.onPick(best.id, best);
+  }
+  stepCam() {
+    this.yaw += (this.tyaw - this.yaw) * 0.2;
+    this.pitch += (this.tpitch - this.pitch) * 0.2;
+    this.zoom += (this.tzoom - this.zoom) * 0.2;
+  }
+  setView(yaw, pitch, zoom) {
+    if (typeof yaw === 'number') this.tyaw = yaw;
+    if (typeof pitch === 'number') this.tpitch = pitch;
+    if (typeof zoom === 'number') this.tzoom = zoom;
+  }
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = this.canvas.clientWidth || 600, h = this.canvas.clientHeight || 365;
+    const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+    if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
+    this.w = w; this.h = h;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  project(x, y, z) {
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
+    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    const rx = x * cy - y * sy, ry = x * sy + y * cy;
+    const rz = z - this.lookZ;
+    const py = ry * cp - rz * sp, pz = ry * sp + rz * cp;
+    const persp = this.dist / (this.dist + py);
+    const scale = Math.min(this.w, this.h) * 0.36 * this.zoom * persp;
+    return { sx: this.w * 0.5 + rx * scale, sy: this.h * 0.56 + this.panY - pz * scale, depth: py, scale };
+  }
+  clear() { this.items.length = 0; this.hits.length = 0; this.resize(); this.ctx.clearRect(0, 0, this.w, this.h); }
+  hit(p, id, r) { this.hits.push({ p, id, r: r || 26 }); }
+  poly(pts, opts = {}) {
+    const proj = pts.map(p => this.project(p[0], p[1], p[2]));
+    const depth = proj.reduce((s, p) => s + p.depth, 0) / proj.length + (opts.bias || 0);
+    this.items.push({ kind: 'poly', proj, depth, opts });
+  }
+  line(a, b, opts = {}) {
+    const pa = this.project(a[0], a[1], a[2]), pb = this.project(b[0], b[1], b[2]);
+    this.items.push({ kind: 'line', pa, pb, depth: (pa.depth + pb.depth) * 0.5 + (opts.bias || 0), opts });
+  }
+  path(pts, opts = {}) {
+    for (let i = 0; i < pts.length - 1; i++) this.line(pts[i], pts[i + 1], opts);
+    if (opts.closed && pts.length > 2) this.line(pts[pts.length - 1], pts[0], opts);
+  }
+  arrow(a, b, opts = {}) {
+    const pa = this.project(a[0], a[1], a[2]), pb = this.project(b[0], b[1], b[2]);
+    this.items.push({ kind: 'arrow', pa, pb, depth: (pa.depth + pb.depth) * 0.5 + (opts.bias || -0.05), opts });
+  }
+  dot(p, opts = {}) {
+    const pp = this.project(p[0], p[1], p[2]);
+    this.items.push({ kind: 'dot', pp, depth: pp.depth + (opts.bias || -0.05), opts });
+  }
+  text(p, str, opts = {}) {
+    const pp = this.project(p[0], p[1], p[2]);
+    this.items.push({ kind: 'text', pp, str: String(str), depth: pp.depth + (opts.bias || -0.3), opts });
+  }
+  box(cx, cy, z0, sx, sy, sz, colors = {}) {
+    const x0 = cx - sx / 2, x1 = cx + sx / 2, y0 = cy - sy / 2, y1 = cy + sy / 2, z1 = z0 + sz;
+    const stroke = colors.stroke === undefined ? '#3B281B' : colors.stroke;
+    const lw = colors.lw || 1.0, bias = colors.bias || 0, alpha = colors.alpha;
+    if (alpha !== undefined && alpha < 0.999) {
+      // 半透明盒：顶面与近侧面优先绘出轮廓，避免背侧面过度叠加
+      this.poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], { fill: colors.top, stroke, lw, bias: bias - 0.01, alpha });
+      this.poly([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], { fill: colors.front, stroke, lw, bias: bias - 0.01, alpha });
+      this.poly([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], { fill: colors.side, stroke, lw, bias: bias - 0.01, alpha });
+      return;
+    }
+    this.poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], { fill: colors.top || '#E9C49A', stroke, lw, bias });
+    if (sz > 0.005) {
+      this.poly([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], { fill: colors.front || '#D6A876', stroke, lw, bias });
+      this.poly([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], { fill: colors.side || '#BE8E5B', stroke, lw, bias });
+      this.poly([[x0,y1,z0],[x0,y0,z0],[x0,y0,z1],[x0,y1,z1]], { fill: colors.side || '#BE8E5B', stroke, lw, bias });
+      this.poly([[x1,y1,z0],[x0,y1,z0],[x0,y1,z1],[x1,y1,z1]], { fill: colors.front || '#D6A876', stroke, lw, bias });
+    }
+  }
+  cyl(cx, cy, z0, r, h, color, n = 16) {
+    const top = [], bot = [];
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2;
+      top.push([cx + r * Math.cos(a), cy + r * Math.sin(a), z0 + h]);
+      bot.push([cx + r * Math.cos(a), cy + r * Math.sin(a), z0]);
+    }
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      this.poly([bot[i], bot[j], top[j], top[i]], { fill: color.side || color, stroke: color.stroke || '#3B281B', lw: 0.8 });
+    }
+    this.poly(top, { fill: color.top || color, stroke: color.stroke || '#3B281B', lw: 1.1 });
+  }
+  ring(cx, cy, z, r, segs = 40, opts = {}) {
+    const pts = [];
+    for (let i = 0; i < segs; i++) { const a = i / segs * Math.PI * 2; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, z]); }
+    if (opts.fill) this.poly(pts, opts); else this.path(pts, Object.assign({ closed: true }, opts));
+  }
+  slab(half = 1.0, z0 = 0) {
+    const h = half;
+    this.poly([[-h,-h,z0-0.06],[h,-h,z0-0.06],[h,h,z0-0.06],[-h,h,z0-0.06]], { fill: '#E5D6BE', stroke: '#8E7358', lw: 1.2, bias: 1.0 });
+    this.poly([[-h,-h,z0],[h,-h,z0],[h,h,z0],[-h,h,z0]], { fill: '#FBF5E8', stroke: '#3B281B', lw: 1.4, bias: 0.95 });
+  }
+  flush() {
+    this.items.sort((a, b) => b.depth - a.depth);
+    const ctx = this.ctx;
+    for (const it of this.items) {
+      const o = it.opts || {};
+      ctx.save();
+      if (o.alpha !== undefined) ctx.globalAlpha = Math.max(0, Math.min(1, o.alpha));
+      if (it.kind === 'poly') {
+        const proj = it.proj;
+        ctx.beginPath();
+        proj.forEach((p, idx) => idx ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy));
+        ctx.closePath();
+        if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+        if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 1.2; if (o.dash) ctx.setLineDash(o.dash); ctx.stroke(); ctx.setLineDash([]); }
+      } else if (it.kind === 'line') {
+        ctx.beginPath(); ctx.moveTo(it.pa.sx, it.pa.sy); ctx.lineTo(it.pb.sx, it.pb.sy);
+        ctx.strokeStyle = o.stroke || '#3B281B'; ctx.lineWidth = o.lw || 1.5; ctx.lineCap = 'round';
+        if (o.dash) ctx.setLineDash(o.dash);
+        ctx.stroke(); ctx.setLineDash([]);
+      } else if (it.kind === 'arrow') {
+        const pa = it.pa, pb = it.pb;
+        const dx = pb.sx - pa.sx, dy = pb.sy - pa.sy, len = Math.hypot(dx, dy);
+        if (len > 2) {
+          const ux = dx / len, uy = dy / len, hs = o.head || Math.min(11, Math.max(6, len * 0.22));
+          const bx = pb.sx - ux * hs, by = pb.sy - uy * hs;
+          ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy); ctx.lineTo(bx, by);
+          ctx.strokeStyle = o.color || o.stroke || '#C25943'; ctx.lineWidth = o.lw || 2; ctx.lineCap = 'round'; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pb.sx, pb.sy);
+          ctx.lineTo(bx - uy * hs * 0.42, by + ux * hs * 0.42);
+          ctx.lineTo(bx + uy * hs * 0.42, by - ux * hs * 0.42);
+          ctx.closePath(); ctx.fillStyle = o.color || o.stroke || '#C25943'; ctx.fill();
+        }
+      } else if (it.kind === 'dot') {
+        ctx.beginPath(); ctx.arc(it.pp.sx, it.pp.sy, o.r || 4.8, 0, Math.PI * 2);
+        if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+        if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 1.5; ctx.stroke(); }
+      } else if (it.kind === 'text') {
+        const pp = it.pp, str = it.str;
+        ctx.font = o.font || '600 11px "Noto Serif SC","Songti SC","Microsoft YaHei",serif';
+        const align = (o.anchor === 'left' || o.anchor === 'right') ? o.anchor : 'center';
+        ctx.textAlign = align; ctx.textBaseline = 'middle';
+        if (o.bg) {
+          const m = ctx.measureText(str), pw = m.width + 10, ph = 19;
+          const bx = align === 'center' ? pp.sx - pw / 2 : (align === 'left' ? pp.sx - 4 : pp.sx - pw + 4);
+          ctx.fillStyle = o.bg;
+          ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, pp.sy - ph / 2, pw, ph, 5); else ctx.rect(bx, pp.sy - ph / 2, pw, ph); ctx.fill();
+          if (o.border) { ctx.strokeStyle = o.border; ctx.lineWidth = 1; ctx.stroke(); }
+        }
+        ctx.fillStyle = o.color || '#3B281B';
+        ctx.fillText(str, pp.sx, pp.sy);
+      }
+      ctx.restore();
+    }
+  }
+}
+
+// 通用颜色与数学小工具（供各专题 scene_js 调用）
+function clamp(x, a, b){ return Math.max(a, Math.min(b, x)); }
+function lerp(a, b, t){ return a + (b - a) * t; }
+function lerp3(p, q, t){ return [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)]; }
+function ease(t){ t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+function nf(v, d){ d = (d === undefined) ? 2 : d; if (!isFinite(v)) return 'NaN_ERR'; return Number(v).toFixed(d); }
+function hexToRgb(h){ const s = h.replace('#', ''); return [parseInt(s.substr(0, 2), 16), parseInt(s.substr(2, 2), 16), parseInt(s.substr(4, 2), 16)]; }
+function rgbHex(r, g, b){ const c = n => ('0' + Math.round(clamp(n, 0, 255)).toString(16)).slice(-2); return '#' + c(r) + c(g) + c(b); }
+function mixHex(h1, h2, t){ t = clamp(t, 0, 1); const a = hexToRgb(h1), b = hexToRgb(h2); return rgbHex(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)); }
+function rampColor(t, stops){
+  t = clamp(t, 0, 1);
+  for (let i = 0; i < stops.length - 1; i++) {
+    const a = stops[i], b = stops[i + 1];
+    if (t >= a[0] && t <= b[0]) return mixHex(a[1], b[1], (t - a[0]) / Math.max(1e-6, b[0] - a[0]));
+  }
+  return stops[stops.length - 1][1];
+}
+
+
+// 二维抽象结构/矩阵/图表绘制器（统一手账线稿风，支持表格矩阵、箭头、曲线与屏幕拾取）
+class Flat2D {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.hits = [];
+    canvas.addEventListener('click', e => {
+      const r = canvas.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      for (let i = this.hits.length - 1; i >= 0; i--) {
+        const h = this.hits[i];
+        if (mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h) {
+          if (this.onPick) this.onPick(h.id);
+          break;
+        }
+      }
+    });
+  }
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = this.canvas.clientWidth || 600, h = this.canvas.clientHeight || 365;
+    const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+    if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
+    this.w = w; this.h = h;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  begin() { this.hits = []; this.resize(); this.ctx.clearRect(0, 0, this.w, this.h); }
+  regHit(x, y, w, h, id) { this.hits.push({ x, y, w, h, id }); }
+  rect(x, y, w, h, o = {}) {
+    const ctx = this.ctx;
+    ctx.save();
+    if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
+    ctx.beginPath();
+    const r = o.r || 0;
+    if (r > 0 && ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+    if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+    if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 1.3; if (o.dash) ctx.setLineDash(o.dash); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore();
+  }
+  poly(pts, o = {}) {
+    if (!pts.length) return;
+    const ctx = this.ctx;
+    ctx.save();
+    if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
+    ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    if (o.closed !== false) ctx.closePath();
+    if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+    if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 1.5; if (o.dash) ctx.setLineDash(o.dash); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore();
+  }
+  line(x1, y1, x2, y2, o = {}) {
+    const ctx = this.ctx;
+    ctx.save();
+    if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.strokeStyle = o.stroke || '#3B281B'; ctx.lineWidth = o.lw || 1.5; ctx.lineCap = 'round';
+    if (o.dash) ctx.setLineDash(o.dash);
+    ctx.stroke(); ctx.restore();
+  }
+  arrow(x1, y1, x2, y2, o = {}) {
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    this.line(x1, y1, x2, y2, { stroke: o.color || o.stroke || '#C25943', lw: o.lw || 2, dash: o.dash });
+    if (len < 4) return;
+    const ux = dx / len, uy = dy / len, hs = o.head || 9;
+    this.poly([[x2, y2], [x2 - ux * hs - uy * hs * 0.44, y2 - uy * hs + ux * hs * 0.44], [x2 - ux * hs + uy * hs * 0.44, y2 - uy * hs - ux * hs * 0.44]], { fill: o.color || o.stroke || '#C25943' });
+  }
+  circle(x, y, r, o = {}) {
+    const ctx = this.ctx;
+    ctx.save();
+    if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
+    ctx.beginPath(); ctx.arc(x, y, Math.max(0.5, r), 0, Math.PI * 2);
+    if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+    if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 1.4; if (o.dash) ctx.setLineDash(o.dash); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore();
+  }
+  text(x, y, str, o = {}) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.font = o.font === 'mono' ? `700 ${o.size || 12}px Consolas,monospace` : `${o.weight || 600} ${o.size || 12}px ${o.font === 'kai' ? '"KaiTi","STKaiti",serif' : '"Noto Serif SC","Songti SC","Microsoft YaHei",serif'}`;
+    const align = o.align === 'left' ? 'left' : (o.align === 'right' ? 'right' : 'center');
+    ctx.textAlign = align; ctx.textBaseline = 'middle';
+    if (o.bg) {
+      const m = ctx.measureText(String(str)), pw = m.width + 10, ph = (o.size || 12) + 8;
+      const bx = align === 'center' ? x - pw / 2 : (align === 'left' ? x - 4 : x - pw + 4);
+      ctx.fillStyle = o.bg;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, y - ph / 2, pw, ph, 5); else ctx.rect(bx, y - ph / 2, pw, ph); ctx.fill();
+      if (o.border) { ctx.strokeStyle = o.border; ctx.lineWidth = 1.1; ctx.stroke(); }
+    }
+    ctx.fillStyle = o.color || '#3B281B';
+    ctx.fillText(String(str), x, y);
+    ctx.restore();
+  }
+  wrap(x, y, text, maxW, lh = 18, o = {}) {
+    const ctx = this.ctx;
+    ctx.font = `${o.size || 12}px "Songti SC","Microsoft YaHei",serif`;
+    let line = '', yy = y, outLines = [];
+    for (const ch of String(text)) {
+      if (ctx.measureText(line + ch).width > maxW && line) { outLines.push(line); line = ch; } else line += ch;
+    }
+    if (line) outLines.push(line);
+    outLines.forEach((ln, i) => this.text(x, y + i * lh, ln, Object.assign({ align: 'left' }, o)));
+    return yy + outLines.length * lh;
+  }
+  matrix(x, y, cols, cw, ch, rows, o = {}) {
+    // rows: 二维数组；o.cellColor(v, r, c) 返回底色；o.fmt(v, r, c) 返回文本；o.hl [r,c] 高亮；o.labelsX/o.labelsY 行列标题
+    if (o.labelsX) {
+      for (let c = 0; c < cols; c++) this.text(x + c * cw + cw / 2, y - 13, o.labelsX[c], { size: 11, color: '#6B4E3B' });
+    }
+    if (o.labelsY) {
+      for (let r = 0; r < rows.length; r++) this.text(x - 10, y + r * ch + ch / 2, o.labelsY[r], { size: 11, color: '#6B4E3B', align: 'right' });
+    }
+    for (let r = 0; r < rows.length; r++) {
+      for (let c = 0; c < Math.min(cols, rows[r].length); c++) {
+        const v = rows[r][c];
+        const cx = x + c * cw, cy = y + r * ch;
+        const fill = o.cellColor ? o.cellColor(v, r, c) : '#FFFDF8';
+        const isHl = o.hl && ((Array.isArray(o.hl[0]) ? o.hl.some(p => p[0] === r && p[1] === c) : (o.hl[0] === r && o.hl[1] === c)));
+        this.rect(cx, cy, cw, ch, { fill, stroke: isHl ? '#C25943' : '#8A6F56', lw: isHl ? 2.6 : 1.05, r: 3 });
+        const s = o.fmt ? o.fmt(v, r, c) : String(v);
+        this.text(cx + cw / 2, cy + ch / 2, s, { size: o.size || 12, font: o.mono ? 'mono' : undefined, color: o.textColor ? o.textColor(v, r, c) : '#3B281B' });
+        if (o.hitIds && o.hitIds[r]) this.regHit(cx, cy, cw, ch, o.hitIds[r][c]);
+      }
+    }
+  }
+  bar(x, y, w, h, frac, o = {}) {
+    const f = Math.max(0, Math.min(1, frac));
+    this.rect(x, y, w, h, { fill: o.bg || '#EFE6D5', stroke: o.border || '#B99F82', lw: 1, r: h / 2 });
+    if (f > 0.005) this.rect(x + 1, y + 1, Math.max(2, (w - 2) * f), h - 2, { fill: o.fill || '#C25943', r: (h - 2) / 2 });
+  }
+}
+
+
+const XMIN=-1.6, XMAX=1.6, YMIN=-1.3, YMAX=1.3;
+function elev(x,y){
+  return 220 + 1150*Math.exp(-((x+0.45)*(x+0.45)/0.36 + (y-0.22)*(y-0.22)/0.46))
+             + 880*Math.exp(-((x-0.78)*(x-0.78)/0.24 + (y+0.42)*(y+0.42)/0.30))
+             + 260*Math.exp(-((x+0.05)*(x+0.05)/1.10 + (y-0.78)*(y-0.78)/0.25));
+}
+// 预计算细分格网顶点高程供 marching squares 与渲染共享（初始化一次）
+const MNX = 96, MNY = 78; // 网格单元数
+const VX = [], VY = [], ZV = [];
+for (let j=0;j<=MNY;j++){
+  const y = YMIN + (YMAX-YMIN)*j/MNY; VY.push(y);
+  const row = [];
+  for (let i=0;i<=MNX;i++){ if(j===0) VX.push(XMIN + (XMAX-XMIN)*i/MNX); row.push(elev(VX[i], y)); }
+  ZV.push(row);
+}
+const ZMIN_G = 210, ZMAX_G = 1450;
+function zmap(z){ return (z - ZMIN_G)/(ZMAX_G - ZMIN_G)*1.12; }
+// 分层设色 5 带（断点按地貌类别）
+const HYPSO_BANDS = [
+  {lo:0, hi:450, name:'低平原带', col:'#7CB47A'},
+  {lo:450, hi:700, name:'丘陵岗地带', col:'#B8CB70'},
+  {lo:700, hi:950, name:'低山带', col:'#E5CF72'},
+  {lo:950, hi:1250, name:'中山带', col:'#C58B55'},
+  {lo:1250, hi:9999, name:'高山亚高山带', col:'#E9DFD3'}
+];
+function hypsoColor(z){
+  for (let i=0;i<HYPSO_BANDS.length;i++) if (z < HYPSO_BANDS[i].hi) return HYPSO_BANDS[i].col;
+  return HYPSO_BANDS[HYPSO_BANDS.length-1].col;
+}
+// 水平实地尺度口径：1 世界单位水平长度 = 2500 m 实地距离（整幅 8 km × 6.5 km）；zmap 垂直显示高度约为实地几何投影的 2.26 倍（已注明的视觉夸张）
+const M_PER_U = 2500;
+// 预计算格网中心法线与导数（用于 3D 曲面着色与亮度；坡度用无量纲 m/m 梯度 = 高差 m / 水平实地距离 m）
+const GN = 42, GM = 34, GRID_PTS = [];
+for (let r=0;r<GM;r++) for (let c=0;c<GN;c++){
+  const x = XMIN + (XMAX-XMIN)*(c+0.5)/GN, y = YMIN + (YMAX-YMIN)*(r+0.5)/GM, e = 0.004;
+  const hx = (elev(x+e,y)-elev(x-e,y))/(2*e*M_PER_U), hy = (elev(x,y+e)-elev(x,y-e))/(2*e*M_PER_U);
+  const nx0 = -hx, ny0 = -hy, nz0 = 1, nl = Math.hypot(nx0,ny0,nz0);
+  GRID_PTS.push({x, y, z:elev(x,y), hx, hy, nx:nx0/nl, ny:ny0/nl, nz:nz0/nl, slope:Math.atan(Math.hypot(hx,hy))*180/Math.PI, aspect:((Math.atan2(-hx,-hy)*180/Math.PI)+360)%360});
+}
+// Marching squares 求单高程 L 的所有交线段 [[x1,y1,x2,y2], ...]
+function contourSegs(L){
+  const segs = [];
+  for (let j=0;j<MNY;j++) for (let i=0;i<MNX;i++){
+    const v0=ZV[j][i], v1=ZV[j][i+1], v2=ZV[j+1][i+1], v3=ZV[j+1][i]; // 逆时针四角 BL,BR,TR,TL
+    const edges = [];
+    // 四条边：0底(v0-v1),1右(v1-v2),2顶(v3-v2),3左(v0-v3)
+    if ((v0<L)!==(v1<L)) edges.push([0, (L-v0)/(v1-v0)]);
+    if ((v1<L)!==(v2<L)) edges.push([1, (L-v1)/(v2-v1)]);
+    if ((v3<L)!==(v2<L)) edges.push([2, (L-v3)/(v2-v3)]);
+    if ((v0<L)!==(v3<L)) edges.push([3, (L-v0)/(v3-v0)]);
+    if (edges.length<2) continue;
+    const x0 = VX[i], x1 = VX[i+1], y0 = VY[j], y1 = VY[j+1];
+    const pt = eIdx => {
+      const [ei,t] = eIdx;
+      if (ei===0) return [x0+(x1-x0)*t, y0];
+      if (ei===1) return [x1, y0+(y1-y0)*t];
+      if (ei===2) return [x0+(x1-x0)*t, y1];
+      return [x0, y0+(y1-y0)*t];
+    };
+    segs.push([pt(edges[0]), pt(edges[1])]);
+    if (edges.length===4) segs.push([pt(edges[2]), pt(edges[3])]); // 鞍点简化连法（细分格网下影响仅亚像素级）
+  }
+  return segs;
+}
+const FIXED_LEVELS = [];
+for (let L=300;L<=1500;L+=100) FIXED_LEVELS.push(L);
+const FIXED_SEGS = {};
+FIXED_LEVELS.forEach(L => { FIXED_SEGS[L] = contourSegs(L); });
+// 三个可点击考察点（2D 坐标）
+const MARKERS = [
+  {id:'A', x:-0.95, y:0.52, desc:'主峰西坡腰'},
+  {id:'B', x:-0.45, y:0.22, desc:'主峰山顶'},
+  {id:'C', x:0.42, y:-0.10, desc:'两峰间鞍部'}
+];
+function lambertAt(x, y, phiDeg){
+  const e=0.004, hx=(elev(x+e,y)-elev(x-e,y))/(2*e*M_PER_U), hy=(elev(x,y+e)-elev(x,y-e))/(2*e*M_PER_U);
+  const nx0=-hx, ny0=-hy, nl=Math.hypot(nx0,ny0,1), nx=nx0/nl, ny=ny0/nl, nz=1/nl;
+  const phi=phiDeg*Math.PI/180, hz=45*Math.PI/180;
+  const lx=Math.cos(hz)*Math.sin(phi), ly=Math.cos(hz)*Math.cos(phi), lz=Math.sin(hz);
+  const dot = nx*lx + ny*ly + nz*lz, cosT = Math.max(0, dot);
+  return {B:cosT, slope:Math.atan(Math.hypot(hx,hy))*180/Math.PI, z:elev(x,y)};
+}
+function shadeGray(b){
+  return b < 0.7071 ? mixHex('#33373D', '#CFCBC2', b/0.7071) : mixHex('#CFCBC2', '#FBF9F4', (b-0.7071)/(1-0.7071));
+}
+function compute(st){
+  const H = st.param, phi = st.param2, segs = contourSegs(H);
+  let Lflat = Math.cos(45*Math.PI/180);
+  // 数一下当前 H 切平面总交线长度（估算：线段水平长度总和 * 实地尺度，设整幅宽 8 km 对应世界 x 宽 3.2）
+  let segLenW = 0; for (const s of segs) segLenW += Math.hypot(s[1][0]-s[0][0], s[1][1]-s[0][1]);
+  const mScale = 8000/(XMAX-XMIN); // 1 世界单位对应 2500 m（仅作几何尺度参考口径，页面明确说明）
+  let selM = null;
+  if (st.selected && /^mk_[0-2]$/.test(st.selected)) selM = MARKERS[Number(st.selected.split('_')[1])];
+  const pA = MARKERS[0], lA = lambertAt(pA.x, pA.y, phi);
+  const modeNames = ['水平面切等高线','分层设色 + 等高线叠加','假定光源晕渲'];
+  return {
+    kpi: [
+      {label: st.mode===0 ? `高程 ${H.toFixed(0)} m 切平面交线总长` : '全图高程范围（格网点实测）', value: st.mode===0 ? nf(segLenW*mScale/1000,2)+' km' : `${nf(ZMIN_G,0)}–${nf(maxElevReal(),0)} m`, sub: st.mode===0 ? `含非整百切高 H=${H} m（示意连续切割），标准等高距 Δh = 100 m` : '左图色块与右图平面映射同一 DEM 数据'},
+      {label:'假定光源高度角 / 方位角 φ', value: st.mode===2 ? `${phi.toFixed(0)}°` : '45°', sub: st.mode===2 ? `方位 ${compassDir(phi)} · 光源高度角固定 45°` : `西北经典光 315° 时平地亮度 B=${nf(Lflat,4)}`},
+      {label: selM ? `考察点 ${selM.id}（${selM.desc}）亮度 B` : '平地亮度基准 B₀', value: selM ? nf(lambertAt(selM.x,selM.y,phi).B,4) : nf(Lflat,4), sub: selM ? `海拔 ${nf(lambertAt(selM.x,selM.y,phi).z,0)} m · 坡度 ${nf(lambertAt(selM.x,selM.y,phi).slope,1)}°` : 'Lambert B = cos45° = 0.7071（点击 A/B/C 点）'}
+    ],
+    formula: 'tanα = Δh / d ，  亮度 B = cosθ = N · L',
+    fmlNote: 'Δh 为等高距、d 为相邻等高线水平间距；N 为坡面单位法向量，L 为指向光源的单位向量（高度角 45°）。等高距固定时线越密坡越陡。',
+    calc: st.mode===0 ? `当前切平面高程 H = ${H} m：在 ${MNX}×${MNY} 细分格网上用线性插值共求得 ${segs.length} 段交线线段；红色粗线为该切平面与地表交线，青色竖虚线为部分采样点的垂直投影下落线。直照与斜照补充考点：光源在头顶（高度角 90°）时平地 B=1 最亮且随坡度严格变暗；斜照 45° 时平地 B=0.707 居中而迎光背光反差大。` : (st.mode===1 ? `当前采用 5 级分层设色高程带：450 / 700 / 950 / 1250 m 为断点，叠 100 m 等高距细等高线；切换 H 滑块数值不影响固定高程带，可切模式 0 查看不同高度切环。` : `当前光源方位角 φ=${phi}°（自北顺时针），高度角 45° → 光线单位向量 L=(${(Math.cos(Math.PI/4)*Math.sin(phi*Math.PI/180)).toFixed(3)}, ${(Math.cos(Math.PI/4)*Math.cos(phi*Math.PI/180)).toFixed(3)}, 0.707)。水平实地比例 1 单位=2500 m（3D 垂直显示约 2.3 倍夸张，法线按真实米制坡度算）。`),
+    teleL: `${modeNames[st.mode]}`,
+    teleR: st.mode===0 ? `切平面 H=${H} m · 线 ${segs.length} 段` : (st.mode===1 ? '5 级高程色带 · 叠等高线' : `φ=${phi}° 斜照 45°`),
+    cards: [
+      {title:'等高线「线等高」铁律', val: st.mode===0 ? `本线处处 ${H} m` : '同线同高', tone:'good', badge:'切平面共面', note: st.mode===0 ? `左图红色切线上无论水平位置在哪，它的海拔高程全部严格等于 ${H} m；它垂直投影到底图就是右图那条加粗红线。` : '同一根等高线上所有点的高程严格相等；相邻等高线间高差为等高距（图例/比例尺决定）。'},
+      {title: st.mode===2 ? '西北光 vs 东南光心理错觉' : '色相与色调分工', val: st.mode===2 ? (Math.abs(phi-315)<40 ? '经典 NW 顺视光源' : '非常规方位光源') : '色相表类 · 明度表量', tone: st.mode===2 && Math.abs(phi-135)<50 ? 'warn':'neutral', badge: st.mode===2?'B = N·L':'视觉变量', note: st.mode===2 ? '人眼习惯左上方（西北）受光：光源改到右下东南 135° 时，凸出的山脊阴影落在上方，极易被误读为凹下去的山谷（地形倒置）。' : '绿/黄/褐等色相变化表示平原、丘陵、山地等类别过渡；同类色相内深浅浓淡变化表示高度大小递进。'},
+      {title: selM ? `考察点 ${selM.id} 综合读数` : '先猜一猜光源与疏密', val: selM ? `B=${nf(lambertAt(selM.x,selM.y,phi).B,3)}` : '点 A / B / C 联动', tone:'neutral', badge: selM ? selM.desc : '可交互', note: selM ? `高程 ${nf(lambertAt(selM.x,selM.y,phi).z,1)} m，局部坡度角 ${nf(lambertAt(selM.x,selM.y,phi).slope,1)}°，相对切平面 H=${H} m ${lambertAt(selM.x,selM.y,phi).z>=H?'高（露在切平面之上）':'低（被切平面埋在下方）'}。` : '切模式 0 把 H 拉到山顶附近看环线缩成小圈；切模式 2 拖动光源方位角 φ 观察亮坡与暗坡位置交换。'}
+    ]
+  };
+}
+function maxElevReal(){
+  let m=0; for (const row of ZV) for (const v of row) if (v>m) m=v; return m;
+}
+function compassDir(phi){
+  const names=['正北 N','东北 NE','正东 E','东南 SE','正南 S','西南 SW','正西 W','西北 NW'];
+  return names[Math.floor(((phi%360)+22.5)%360/45)];
+}
+function drawLeft(E, st, m, u, flow){
+  E.slab(1.68, -0.08);
+  const mode = st.mode, H = st.param, phi = st.param2;
+  const worldX = x => x*0.92, worldY = y => y*1.0;
+  // 画 3D 山体表面网格（格网分块四边形）
+  for (let r=0;r<GM;r++) for (let c=0;c<GN;c++){
+    const x0 = XMIN + (XMAX-XMIN)*c/GN, x1 = XMIN + (XMAX-XMIN)*(c+1)/GN;
+    const y0 = YMIN + (YMAX-YMIN)*r/GM, y1 = YMIN + (YMAX-YMIN)*(r+1)/GM;
+    const z00=elev(x0,y0), z10=elev(x1,y0), z11=elev(x1,y1), z01=elev(x0,y1);
+    const mid = GRID_PTS[r*GN+c];
+    let col;
+    if (mode===0){
+      // 柔和单色调高度底色便于切线跳出
+      col = rampColor(clamp((mid.z-220)/1200,0,1), [[0,'#DCE8CE'],[0.5,'#A9C494'],[1,'#C9AD88']]);
+    } else if (mode===1){
+      col = hypsoColor(mid.z);
+    } else {
+      const phiR = phi*Math.PI/180, hz = Math.PI/4;
+      const lx=Math.cos(hz)*Math.sin(phiR), ly=Math.cos(hz)*Math.cos(phiR), lz=Math.sin(hz);
+      const b = Math.max(0, mid.nx*lx + mid.ny*ly + mid.nz*lz);
+      col = shadeGray(b);
+    }
+    E.poly([[worldX(x0),worldY(y0),zmap(z00)],[worldX(x1),worldY(y0),zmap(z10)],[worldX(x1),worldY(y1),zmap(z11)],[worldX(x0),worldY(y1),zmap(z01)]], {fill:col, stroke:col, lw:0.3, alpha: mode===0&&z00<H&&z10<H&&z11<H&&z01<H ? 0.94 : 1, bias:0});
+  }
+  // 模式 0：画玻璃切平面、切线红粗线与垂直投影下落线、底图投影蓝线
+  if (mode===0){
+    const zp = zmap(H), hxw = (XMAX-XMIN)*0.92/2 + 0.02, hyw = (YMAX-YMIN)/2 + 0.02;
+    E.poly([[-hxw,-hyw,zp],[hxw,-hyw,zp],[hxw,hyw,zp],[-hxw,hyw,zp]], {fill:'rgba(95,189,214,0.16)', stroke:'rgba(54,149,184,0.65)', lw:1.4, alpha:0.42, bias:0.2});
+    const cs = contourSegs(H);
+    cs.forEach((s,i)=>{
+      E.line([worldX(s[0][0]),worldY(s[0][1]),zp+0.012],[worldX(s[1][0]),worldY(s[1][1]),zp+0.012],{stroke:'#E23C28',lw:2.6,bias:-0.25});
+      E.line([worldX(s[0][0]),worldY(s[0][1]),0.0],[worldX(s[1][0]),worldY(s[1][1]),0.0],{stroke:'rgba(37,112,168,0.65)',lw:1.2,bias:-0.1});
+      if (i%7===0) E.line([worldX(s[0][0]),worldY(s[0][1]),zp],[worldX(s[0][0]),worldY(s[0][1]),0.0],{stroke:'rgba(42,144,180,0.38)',lw:0.9,dash:[3,4],bias:0.05});
+    });
+    // 玻璃板角标签
+    E.text([-hxw+0.2, -hyw-0.04, zp+0.05], `切平面 H = ${H} m`, {size:9.5, bg:'#E4F5FA', border:'#3695B8', color:'#1D6B87', bias:-0.3});
+  } else if (mode===1){
+    // 分层设色叠加 100m 细等高线提升具体高程可读性
+    FIXED_LEVELS.forEach(L=>{
+      FIXED_SEGS[L].forEach(s=> E.line([worldX(s[0][0]),worldY(s[0][1]),zmap(L)+0.01],[worldX(s[1][0]),worldY(s[1][1]),zmap(L)+0.01],{stroke:'rgba(85,50,28,0.55)',lw:0.8,bias:-0.1}));
+    });
+  }
+  // 画三个考察点标记与光柱
+  MARKERS.forEach((mk,idx)=>{
+    const z = elev(mk.x,mk.y), zz = zmap(z), onCut = mode===0;
+    const col = st.selected===`mk_${idx}` ? '#E23C28' : (mode===2 ? '#C25943' : '#2E6E91');
+    if (onCut) E.line([worldX(mk.x),worldY(mk.y),zz],[worldX(mk.x),worldY(mk.y),Math.max(zz,zmap(st.param)+0.06)],{stroke:col,lw:1.3,dash:[3,3]});
+    E.dot([worldX(mk.x),worldY(mk.y),zz+0.03],{r:5.5,fill:'#FFF3C4',stroke:col,lw:2,bias:-0.4});
+    E.text([worldX(mk.x),worldY(mk.y),zz+0.14], mk.id, {size:9.5, bg:'#FFF3C4', border:col, color:col, bias:-0.5});
+    E.hit([worldX(mk.x),worldY(mk.y),zz+0.03], `mk_${idx}`, 24);
+  });
+}
+function drawRight(R, st, m, u, flow){
+  R.begin();
+  const W = R.w, Hc = R.h, mode = st.mode, H = st.param, phi = st.param2;
+  const px0 = 32, py0 = 34, pw = Math.min(330, W-215), ph = pw*((YMAX-YMIN)/(XMAX-XMIN))*1.22;
+  const X = x => px0 + ((x-XMIN)/(XMAX-XMIN))*pw, Y = y => py0 + ph - ((y-YMIN)/(YMAX-YMIN))*ph; // y 北朝上
+  const titles = ['2D 等高线平面图（棕色为固定 100 m 等高距，红粗线为当前 H 切线）','2D 分层设色平面图（叠细等高线）','2D 假定光源晕渲平面图（Lambert 亮度灰阶）'];
+  R.text(16, 15, titles[mode], {size:10.5, align:'left', weight:800});
+
+  if (mode===0){
+    R.rect(px0, py0, pw, ph, {fill:'#FBF7EE', stroke:'#8A7259', lw:1.2});
+    FIXED_LEVELS.forEach(L=>{
+      const isIdx = (L%500===0), ss = FIXED_SEGS[L];
+      ss.forEach(s => R.line(X(s[0][0]), Y(s[0][1]), X(s[1][0]), Y(s[1][1]), {stroke: isIdx?'#8A552B':'rgba(145,101,60,0.52)', lw: isIdx?1.8:0.8}));
+      // 计曲线高程注记（取第 12 段中点附白底字）
+      if (isIdx && ss.length>20){
+        const s = ss[Math.floor(ss.length*0.13)];
+        R.text((X(s[0][0])+X(s[1][0]))/2, (Y(s[0][1])+Y(s[1][1]))/2, String(L), {size:8, font:'mono', color:'#7A451E', bg:'#FBF7EE'});
+      }
+    });
+    const cs = contourSegs(H);
+    cs.forEach(s => R.line(X(s[0][0]), Y(s[0][1]), X(s[1][0]), Y(s[1][1]), {stroke:'#E23C28', lw:2.4}));
+    R.rect(px0+pw-90, py0+6, 84, 20, {fill:'#E23C28', r:4});
+    R.text(px0+pw-48, py0+16, `H = ${H} m`, {size:9.5, color:'#FFFFFF', weight:800});
+  } else if (mode===1){
+    // 预计算网格色块填平面
+    const NGx = 40, NGy = 32;
+    for (let r=0;r<NGy;r++) for (let c=0;c<NGx;c++){
+      const x = XMIN + (XMAX-XMIN)*(c+0.5)/NGx, y = YMIN + (YMAX-YMIN)*(r+0.5)/NGy;
+      R.rect(X(XMIN+(XMAX-XMIN)*c/NGx), Y(YMIN+(YMAX-YMIN)*(r+1)/NGy), pw/NGx+0.6, ph/NGy+0.6, {fill:hypsoColor(elev(x,y))});
+    }
+    R.rect(px0, py0, pw, ph, {stroke:'#8A7259', lw:1.2});
+    FIXED_LEVELS.forEach(L=>{
+      FIXED_SEGS[L].forEach(s => R.line(X(s[0][0]), Y(s[0][1]), X(s[1][0]), Y(s[1][1]), {stroke: (L%500===0)?'rgba(80,40,20,0.65)':'rgba(255,255,255,0.38)', lw: (L%500===0)?1.1:0.65}));
+    });
+  } else {
+    const NGx = 44, NGy = 36, phiR = phi*Math.PI/180, hz = Math.PI/4;
+    const lx=Math.cos(hz)*Math.sin(phiR), ly=Math.cos(hz)*Math.cos(phiR), lz=Math.sin(hz);
+    for (let r=0;r<NGy;r++) for (let c=0;c<NGx;c++){
+      const x = XMIN + (XMAX-XMIN)*(c+0.5)/NGx, y = YMIN + (YMAX-YMIN)*(r+0.5)/NGy, e=0.004;
+      const hx=(elev(x+e,y)-elev(x-e,y))/(2*e*M_PER_U), hy=(elev(x,y+e)-elev(x,y-e))/(2*e*M_PER_U), nl=Math.hypot(hx,hy,1);
+      const b = Math.max(0, (-hx/nl)*lx + (-hy/nl)*ly + (1/nl)*lz);
+      R.rect(X(XMIN+(XMAX-XMIN)*c/NGx), Y(YMIN+(YMAX-YMIN)*(r+1)/NGy), pw/NGx+0.6, ph/NGy+0.6, {fill:shadeGray(b)});
+    }
+    R.rect(px0, py0, pw, ph, {stroke:'#555555', lw:1.2});
+  }
+  // 考察点标记（三种模式共用）
+  MARKERS.forEach((mk,idx)=>{
+    const isSel = st.selected===`mk_${idx}`;
+    R.circle(X(mk.x), Y(mk.y), isSel?9:6.5, {fill: isSel?'#F5C85C':'#FFFDF8', stroke: isSel?'#C25943':'#3B281B', lw:isSel?2:1.3});
+    R.text(X(mk.x), Y(mk.y), mk.id, {size:9, weight:800, color:'#3B281B'});
+    R.regHit(X(mk.x)-10, Y(mk.y)-10, 20, 20, `mk_${idx}`);
+  });
+
+  // 右列：模式专属图例卡
+  const rx = px0+pw+16, rw = Math.max(130, W-rx-14);
+  if (mode===0){
+    R.text(rx+rw/2, py0+6, '读图判坡三字诀', {size:10, weight:800});
+    const rules = [['等高距固定','相邻线高差恒定'],['间距 d 越小','坡度 tanα 越大'],['红圈越小','越接近山顶顶面']];
+    rules.forEach((r,i)=>{
+      const yy = py0+20+i*50;
+      R.rect(rx, yy, rw, 42, {fill:'#FFFDF8', stroke:'#D5C7B2', lw:1, r:5});
+      R.text(rx+8, yy+14, r[0], {size:9.5, align:'left', weight:800, color:'#7A451E'});
+      R.text(rx+8, yy+29, r[1], {size:8.8, align:'left', color:'#4E3B2A'});
+    });
+    R.text(rx, py0+190, `H 滑块当前切在 ${H} m`, {size:9.5, align:'left', weight:700, color:'#B83B28'});
+  } else if (mode===1){
+    R.text(rx+rw/2, py0+6, '分层设色色带图例', {size:10, weight:800});
+    HYPSO_BANDS.forEach((b,i)=>{
+      const yy = py0 + 20 + (HYPSO_BANDS.length-1-i)*32; // 高带在上
+      R.rect(rx, yy, rw*0.32, 24, {fill:b.col, stroke:'#5E4634', lw:0.6});
+      R.text(rx+rw*0.32+6, yy+12, b.name, {size:8.6, align:'left', weight:700});
+      R.text(rx+rw*0.32+6, yy+21, b.hi>9000?`≥${b.lo} m`:`${b.lo}–${b.hi} m`, {size:8, align:'left', font:'mono', color:'#6B5B45'});
+    });
+    R.wrap(rx, py0+196, '色相随类别变，深浅随高度增；叠等高线补具体高程。', rw+0, 13, {size:8.5, color:'#6B4E3B'});
+  } else {
+    R.text(rx+rw/2, py0+6, '光源方向罗盘与灰阶标尺', {size:9.8, weight:800});
+    const cx = rx+rw/2, cy = py0+66, rr = 38;
+    R.circle(cx, cy, rr, {fill:'#FFFDF8', stroke:'#8A7259', lw:1.2});
+    R.text(cx, cy-rr+10, 'N', {size:9, color:'#B83B28', weight:800});
+    // φ 为光源所在方位：在圆上光源位置画小太阳并画指向圆心的光线箭头
+    const sr = phi*Math.PI/180 - Math.PI/2;
+    const sx = cx + (rr+6)*Math.cos(sr), sy = cy + (rr+6)*Math.sin(sr);
+    R.circle(sx, sy, 6.5, {fill:'#F5C85C', stroke:'#C98A2B', lw:1.5});
+    R.arrow(sx-3*Math.cos(sr), sy-3*Math.sin(sr), cx+16*Math.cos(sr), cy+16*Math.sin(sr), {color:'#D9822B', lw:2, head:7});
+    // 灰阶亮度色阶条（分段近似渐变）
+    const gy = py0+136;
+    for (let i=0;i<32;i++){
+      const b = i/31, xx = rx + (rw-16)*i/32;
+      R.rect(xx, gy, (rw-16)/32+0.5, 14, {fill:shadeGray(b)});
+    }
+    R.rect(rx, gy, rw-16, 14, {stroke:'#6B5B45', lw:0.8});
+    R.text(rx, gy+22, '0 暗', {size:8, align:'left'}); R.text(rx+rw-16, gy+22, '1 亮', {size:8, align:'right'});
+    R.text(rx+rw*0.7071, gy+22, '0.707', {size:8, color:'#B83B28'});
+    R.text(rx+rw/2-6, gy+40, `方位 φ=${phi}°`, {size:9.5, weight:800, color:'#B86518'});
+    // 平地与三标记点 B 对照
+    MARKERS.forEach((mk,i)=>{
+      const l = lambertAt(mk.x, mk.y, phi);
+      R.text(rx, gy+58+i*17, `${mk.id} 坡 B=${nf(l.B,3)} (坡${nf(l.slope,0)}°)`, {size:8.6, align:'left', font:'mono'});
+    });
+    R.text(rx, gy+58+3*17, `平地 B=${nf(Math.cos(Math.PI/4),4)}`, {size:8.6, align:'left', font:'mono', color:'#1F6E5E', weight:700});
+  }
+}
+
+
+(function(){
+  'use strict';
+  window.__ERRORS__ = [];
+  window.addEventListener('error', function(e){ window.__ERRORS__.push(String(e.message || e)); });
+  const CONFIG = {"code": "10-2", "steps": [{"short": "具象痛点", "sub": "一张平面图怎么画山", "leftTitle": "双峰 3D 山体与水平切平面", "rightTitle": "地形俯瞰与三标记点", "intuition_title": "把一座蛋糕山按固定高度横着切一刀，刀口在蛋糕表面留下的印子，就是你看到的一圈等高线", "intuition": "想在平纸上画出一座山的高低起伏，最古典的办法不是涂阴影，而是「切薄片」：离海面 300 米切一刀画一圈，400 米再切一刀再画一圈……每一圈上的点海拔都一模一样！", "def_text": "等高线（Contour line）是地面上高程相等的相邻各点所连成的闭合曲线（或延伸到图廓边界截断的曲线），在数学上是水平面 z = h₀ 与地形曲面 z = f(x, y) 的交线在水平基准面上的投影。", "points": ["左图淡青色半透明玻璃板就是高度为 H 的水平切平面，板上鲜红粗线就是当前切平面与山体的交线；地面上的蓝色细线是它垂直落下来的投影。", "左图与右图都标有 A、B、C 三个可点击考察点（山腰/山顶/鞍部）。"], "logic_note": "几何性质：同一根等高线上任何一点高程严格相等（在同一竖直柱内）；等高线一般不会相交（陡崖重叠处特殊处理），而闭合小圈套在闭合大圈里表示山顶，套在鞍部两侧则表示两个山头之间的凹鞍。"}, {"short": "空间抽象", "sub": "等值线间距与坡度", "leftTitle": "密处坡陡、疏处坡缓立体对比", "rightTitle": "二维等高线图与切平面位置", "intuition_title": "楼梯台阶每一级一样高，几级台阶挤得紧就是陡梯，排得开就是平缓大坡", "intuition": "固定等高距就像台阶每级固定升高 20 厘米。在 3D 里陡坡上你需要水平走很少的距离就爬升了一阶——投影到平面上等高线就挤成密密的一团；缓坡走很远才爬一阶，等高线就稀稀拉拉。", "def_text": "等高距 Δh 是相邻两条基本等高线之间的高程差。水平间距 d 与坡度正切的关系为 tanα = Δh / d（坡度角 α = arctan(Δh/d)）。", "points": ["拖动滑块 H 从 350 m 拉到 1350 m：海拔低处切平面大圈套大圈，拉高到接近主峰顶时只剩一个小小的山顶闭环！", "右图棕色线组为固定等高距 100 m 的等值线（300–1500 m），鲜红粗线始终为你当前滑块 H 的精确切平面交线。"], "logic_note": "注意正式地形图从不随便切非整高程：国家标准按比例尺规定等高距（如 1:5 万常用 10 m 或 20 m），取 100、200…整百整十倍数高程成组绘制，便于读图对照。这里放任意 H 滑块是为了让你看清「切平面连续移动时交线连续变形」的几何本质。"}, {"short": "核心机理", "sub": "marching squares 线性插值", "leftTitle": "切平面交线贴着地表起伏", "rightTitle": "格网边插值求交点原理", "intuition_title": "电脑不知道光滑曲线在哪，它只会一格一格问：这个正方形的四条边，哪几条边的高程跨过了目标值？", "intuition": "比如一个格子左下角高程 650 m、右下角 780 m，我要找 700 m 等高线穿过哪儿——700 正好在 650 和 780 之间，按比例一算位置在边的 (700−650)/(780−650) = 50/130 处！两条对边或邻边求出点一连，一个格子里的一小段等高线就出来了。", "def_text": "规则 DEM 提取等值线的主流算法为 Marching Squares（移动正方形法）：对每条网格边，若端点高程 v₁ < H ≤ v₂ 则存在交点，线性插值位置参数 t = (H − v₁)/(v₂ − v₁)，连接同一单元内跨域高程面的交点形成线段网络。", "points": ["右图在模式 0 下画出细网格插值线段构成的完整等高线网络：300–1500 m 每 100 m 一层。", "每 500 m 的计曲线（如 500、1000 m）自动加粗，并标出高程数值标签。"], "logic_note": "Marching Squares 经典小难点是「鞍点歧义」（四个角两个高于 H 两个低于 H 呈对角分布时，存在两种连法）：现代算法用单元中心插值高程判断连通归属，保证不会出现错误的连接拓扑。"}, {"short": "边界对撞", "sub": "分层设色色带分工", "leftTitle": "左图切成分层设色高程带", "rightTitle": "2D 分层设色图与色带标尺", "intuition_title": "分层设色像给山穿彩虹外套：不同颜色代表不同地形种类，同种颜色里深浅代表这一类里谁更高", "intuition": "平原穿绿衣、丘陵披黄衣、高山换褐衣——色相一变，你立刻知道地貌类型跨了界。而在平原里面再分浅绿、绿、深绿，则是用同一色相的浓淡告诉你这块平原内部相对偏高还是偏低。", "def_text": "分层设色法（Hypsometric / Layer Tinting）按预先划分的高程带将地表单元填涂对应色阶颜色。制图分工原则：色相（hue）变化突出地貌类型界线（平原绿、丘陵黄、山地褐、高山灰白），色调明度深浅变化表示带内或连续高程差异；海洋则用单色相蓝色由浅入深（愈深色调愈浓）编码水深。", "points": ["左图和右图同步切为 5 级高程色带（绿→黄绿→黄→褐→灰白），色带内同时叠细等高线弥补「同级内不知具体几米」的弱点。", "看右侧色阶条：高程带断点（450、700、950、1250 m）按地貌带界限设置，并非死板等间距。"], "logic_note": "复习笔记里的经典反例：某区 65% 陆地集中在海拔 120–700 m，若机械按全区 120–5200 m 等间距分 8 级，第 1 级宽达 635 m，把低平原岗地全涂成一色，低处内部微起伏全被抹平——所以分层设色绝不能只图算术等间距。"}, {"short": "解决步骤", "sub": "假定光源与地形倒置", "leftTitle": "太阳灯在天空转，山体明暗翻转", "rightTitle": "Lambert 亮度分布与光源罗盘", "intuition_title": "拿手电筒从山的左上方斜照：朝灯的山坡最亮，背灯的山坡发黑，但灯不是真的太阳——它只是你假设的一个光源方向", "intuition": "晕渲图上的黑白灰根本不是土壤或岩石的真实颜色，也不是卫星拍的实时照片，而是计算机拿一盏「假定太阳灯」对着你指定的角度算出来的明暗。", "def_text": "假定光源晕渲（Shaded Relief / Hillshade）基于 Lambert 余弦定律 B = cosθ（θ 为坡面法线单位向量 N 与指向光源单位向量 L 的夹角，负值截断为 0）。坡面法线 N = normalize(−∂H/∂x, −∂H/∂y, 1)，高度角 h₀=45° 时光源向量 L = (cos h₀·sinφ, cos h₀·cosφ, sin h₀)，φ 为自正北顺时针光源方位角。", "points": ["切模式 2 后拖动 φ 从 315°（NW 西北经典光）转到 135°（SE 东南光）：看左图和右图亮暗瞬间对调！平地亮度始终为 B=cos45°=0.7071。", "观察 A、B、C 三个考察点的实时 B 值：迎光面 B 逼近 1，背光坡 B 显著降低。"], "logic_note": "法线里的坡度分量 ∂H/∂x、∂H/∂y 必须用同一物理单位的比值（米 ÷ 米，本页 1 世界单位=2500 m，3D 显示做了约 2.3 倍垂直夸张但法线按未夸张实坡算）——若把经纬度「度」或图形显示单位直接当米代入，算出的坡度全错。"}], "sliders": [{"label": "水平切平面高程 H（模式 0 切等高线）", "min": 250, "max": 1500, "step": 10, "init": 700, "unit": "m", "hints": ["350 m 山麓大圈", "750 m 穿鞍部分环", "1350 m 山顶小圈"]}, {"label": "假定光源方位角 φ（正北 0° 顺时针）", "min": 0, "max": 360, "step": 15, "init": 315, "unit": "°", "hints": ["315° 经典西北光", "45° 东北光", "135° 东南光（易地形倒置）"]}], "modePrompt": "切换三种地貌可视化编码方式", "modes": [{"title": "水平面切等高线", "sub": "玻璃切平面与 DEM 交线垂直投影到底图", "val": 700, "val2": 315}, {"title": "分层设色 + 等高线叠加", "sub": "色相表地形类别、深浅表高度层次", "val": 700, "val2": 315}, {"title": "假定光源晕渲（Lambert）", "sub": "光源高度角固定 45°，拖动 φ 旋转光源", "val": 700, "val2": 315}], "sop": [{"title": "由 DEM 格网构建连续表面表达", "detail": "读入规则格网 DEM 或 TIN 三角网，检查高程范围、异常值与空间参考坐标系（晕渲坡度计算需在投影米制坐标下）。", "step": 0}, {"title": "确定等高距与生成等值线", "detail": "按地图比例尺与地貌切割程度选定等高距 Δh（如 100 m 或 20 m），在各相邻像元边上用线性插值求高程等于整倍数高程的点并连线成等值线。", "step": 1}, {"title": "区分首曲线、计曲线与注记", "detail": "基本等高距等高线为首曲线（细线），每隔 4–5 倍等高距加粗为计曲线（粗线）并注记高程数字，山顶点另注精确高程。", "step": 2}, {"title": "配置分层设色高程带与色带", "detail": "结合山麓线、高原面等地貌类型界线（非机械等间距）划定高程带：色相区分地貌大类（绿平原、黄丘陵、褐山地、灰白高山），类内明度深浅表高度递增；可叠细等高线提高可读性。", "step": 3}, {"title": "设定假定光源参数计算晕渲", "detail": "设定光源方位角（传统制图取西北 315° 符合左上受光视觉习惯）与光源高度角（常取 45°），逐像元求坡面法线 N 与指向光源向量 L 夹角 θ，按 Lambert 余弦 B=cosθ 算亮度。", "step": 4}, {"title": "按需叠加晕渲增强立体注记", "detail": "将晕渲灰阶图作底衬（或半透明叠加于分层设色之上），检验山体走向、山脊线与河谷阴影是否与真实地形吻合，避免把阴影色误认为地物颜色。"}], "quiz": {"q": "采用光源高度角 45°（与铅垂天顶方向夹角 z=45°）的假定光源晕渲时：①平地（坡度 0°）的亮度因子 B = cosθ 是多少？②若把光源从西北 315° 改为东南 135°（高度角不变），在只旋转光源方向不改变地形数据的前提下会发生什么现象？", "options": ["A. 平地亮度 B = 1.0（最亮），改光源方位后山体亮度完全不变", "B. 平地亮度 B = cos45° ≈ 0.7071（「淡影三分」）；改光源方位后迎光坡与背光坡互换明暗位置、整座山阴影反转，若读者不熟悉东南逆光照明还可能产生「山脊看成山谷」的地形倒置错觉", "C. 平地亮度 B = 0（最暗），因为平地法线与光线夹角为 90°"], "answer": 1, "explain": "法线竖直向上时与高度角 45° 的光线方向夹角 θ=45°，cos45°=0.7071，并非最亮——迎光坡面法线更靠近光源方向时 B 可达 1（如正对光源倾斜 45° 的坡面 θ=0°）。东南光源把阴影投向读者习惯的反方向，违背了人眼「左上受光」的日常认知经验，因此制图界长期约定俗成用西北 315° 光源。"}, "r3": false, "cam": null, "camZoom": 0.76, "lookZ": 0.3, "panY": 0, "r3Cam": [-0.62, 0.58, 1.0], "r3Zoom": 1.0, "r3LookZ": 0.35};
+  const byId = id => document.getElementById(id);
+  const __SLIDER_FMTS__ = [v => Number(v).toFixed(0) + ' m',v => Number(v).toFixed(0) + '°' + (Number(v)===315?'(NW)':'')];
+  CONFIG.sliders.forEach((sl, i) => { if (__SLIDER_FMTS__[i]) sl.fmt = __SLIDER_FMTS__[i]; });
+
+  // 画布双引擎：左 Ink3D 3D 空间场景，右 Ink3D（支持 3D 抽象结构）+ Flat2D（支持二维矩阵/图表，绘图函数按 R.kind 选用）
+  const E_L = new Ink3D(byId('cvL'));
+  const E_R3 = new Ink3D(byId('cvR'));
+  const F_R2 = new Flat2D(byId('cvR'));
+  const R_ADAPTER = {
+    kind: 'dual2d',
+    get w(){ return F_R2.w; }, get h(){ return F_R2.h; },
+    // 二维接口代理
+    begin(){ F_R2.begin(); }, rect(...a){ return F_R2.rect(...a); }, line(...a){ return F_R2.line(...a); },
+    arrow(...a){ return F_R2.arrow(...a); }, circle(...a){ return F_R2.circle(...a); }, text(...a){ return F_R2.text(...a); },
+    poly(...a){ return F_R2.poly(...a); }, matrix(...a){ return F_R2.matrix(...a); }, bar(...a){ return F_R2.bar(...a); },
+    wrap(...a){ return F_R2.wrap(...a); }, regHit(...a){ return F_R2.regHit(...a); },
+    // 三维接口代理（供右视窗画 3D 树/层叠体等场景，在调用前可设 R.use3D=true）
+    use3D: false,
+    project(...a){ return E_R3.project(...a); },
+    box(...a){ E_R3.box(...a); }, ring(...a){ E_R3.ring(...a); }, slab(...a){ E_R3.slab(...a); },
+    cyl(...a){ E_R3.cyl(...a); }, hit(...a){ E_R3.hit(...a); }, setView(...a){ E_R3.setView(...a); }
+  };
+  const R3_PROXY = {
+    get items(){ return E_R3.items; }, set items(v){ E_R3.items = v; },
+    project: (...a) => E_R3.project(...a),
+    poly: (...a) => E_R3.poly(...a), line: (...a) => E_R3.line(...a), path: (...a) => E_R3.path(...a),
+    arrow: (...a) => E_R3.arrow(...a), dot: (...a) => E_R3.dot(...a), text: (...a) => E_R3.text(...a),
+    box: (...a) => E_R3.box(...a), cyl: (...a) => E_R3.cyl(...a), ring: (...a) => E_R3.ring(...a), slab: (...a) => E_R3.slab(...a),
+    hit: (...a) => E_R3.hit(...a), setView: (...a) => E_R3.setView(...a), clear: () => E_R3.clear()
+  };
+
+  // 右侧渲染器：st.r3 = true 表示当前专题右侧是 3D 结构，否则是二维图表
+  function drawRightAll(st, m, u, flow){
+    if (CONFIG.r3) {
+      R_ADAPTER._3d = true;
+      E_R3.clear();
+      drawRight(E_R3, st, m, u, flow);
+      E_R3.flush();
+    } else {
+      R_ADAPTER._3d = false;
+      drawRight(R_ADAPTER, st, m, u, flow);
+    }
+  }  E_R3.onPick = function(id){ state.selected = (state.selected === id ? null : id); refreshPanels(); };
+  E_L.onPick = function(id){ state.selected = (state.selected === id ? null : id); refreshPanels(); };
+  F_R2.onPick = function(id){ state.selected = (state.selected === id ? null : id); refreshPanels(); };
+
+  const DUR = 6.0; // 每步单轮演示 6 秒循环
+  const state = {
+    step: 0, tStep: 0, playing: true, autoNext: false,
+    param: CONFIG.sliders[0].init, param2: (CONFIG.sliders[1] ? CONFIG.sliders[1].init : 0),
+    mode: 0, selected: null
+  };
+
+  function fmtNum(v){
+    if (typeof v !== 'number') return String(v);
+    if (!isFinite(v)) return '0';
+    return Math.abs(v) >= 100 ? v.toFixed(1) : (Math.abs(v) >= 10 ? v.toFixed(2) : v.toFixed(3)).replace(/0+$/,'').replace(/\.$/,'');
+  }
+
+  // 构建五步 Tab
+  const nav = byId('stepNav');
+  CONFIG.steps.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'step-tab'; b.dataset.step = i;
+    b.innerHTML = `<span class="step-num">${i+1}</span><div style="min-width:0;flex:1"><div class="st-title">${s.short}</div><div class="st-sub">${s.sub}</div></div>`;
+    b.addEventListener('click', () => { state.autoNext = false; syncPlayBtns(); setStep(i); });
+    nav.appendChild(b);
+  });
+
+  // 构建滑块（支持 1 或 2 个）
+  const slBoxes = byId('sliderBlocks');
+  const sliderEls = [];
+  CONFIG.sliders.forEach((sl, i) => {
+    const box = document.createElement('div');
+    box.className = 'ctl-block';
+    box.innerHTML = `<div class="ctl-label"><span>${sl.label}</span><span class="ctl-val" id="slVal${i}"></span></div>`
+      + `<input type="range" class="journal-slider" id="slParam${i}" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${sl.init}">`
+      + `<div class="slider-hints">${(sl.hints || ['低', '中', '高']).map(h => `<span>${h}</span>`).join('')}</div>`;
+    slBoxes.appendChild(box);
+    const input = box.querySelector('input');
+    input.addEventListener('input', () => {
+      if (i === 0) state.param = Number(input.value); else state.param2 = Number(input.value);
+      refreshPanels();
+    });
+    sliderEls.push(input);
+  });
+
+  // 模式按钮
+  byId('modePrompt').textContent = CONFIG.modePrompt;
+  const modeBox = byId('modeBtns');
+  CONFIG.modes.forEach((m, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'mode-btn';
+    b.innerHTML = `<div class="mt">${m.title}</div><div class="ms">${m.sub || ''}</div>`;
+    b.addEventListener('click', () => {
+      state.mode = idx;
+      if (typeof m.val === 'number') state.param = m.val;
+      if (typeof m.val2 === 'number') state.param2 = m.val2;
+      sliderEls[0].value = state.param;
+      if (sliderEls[1]) sliderEls[1].value = state.param2;
+      refreshPanels();
+    });
+    modeBox.appendChild(b);
+  });
+
+  // 解决步骤 SOP
+  const sopBox = byId('sopSteps');
+  CONFIG.sop.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'sop-step';
+    d.innerHTML = `<span class="sop-n">S${i+1}</span><div class="sop-t">${s.title}</div><div class="sop-d">${s.detail}</div>`;
+    d.addEventListener('click', () => {
+      const targetStep = Math.min(4, (s.step !== undefined ? s.step : Math.min(4, i)));
+      state.autoNext = false; syncPlayBtns(); setStep(targetStep);
+    });
+    sopBox.appendChild(d);
+  });
+  sopBox.style.setProperty('--sop-n', String(CONFIG.sop.length));
+
+  // 先猜
+  byId('quizQ').textContent = '课堂先猜：' + CONFIG.quiz.q;
+  const qOpts = byId('quizOpts');
+  CONFIG.quiz.options.forEach((opt, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sketch-btn quiz-opt';
+    b.textContent = opt;
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.quiz-opt').forEach(x => x.classList.remove('active-pill'));
+      b.classList.add('active-pill');
+      const fb = byId('quizFeedback');
+      const ok = idx === CONFIG.quiz.answer;
+      fb.innerHTML = (ok ? '<b style="color:#2D5A27">✓ 判断正确：</b>' : '<b style="color:#B83B28">✗ 再对照两侧视图看一次：</b>') + CONFIG.quiz.explain;
+      byId('quizStamp').style.display = ok ? '' : 'none';
+    });
+    qOpts.appendChild(b);
+  });
+
+  function setStep(i){
+    state.step = Math.max(0, Math.min(CONFIG.steps.length - 1, i));
+    state.tStep = 0;
+    refreshPanels();
+  }
+
+  function syncPlayBtns(){
+    byId('btnPlay').textContent = state.playing ? '⏸ 暂停动画' : '▶ 播放动画';
+    byId('btnAutoNext').textContent = state.autoNext ? '五步连播：开' : '五步连播：关';
+    byId('btnAutoNext').classList.toggle('active-pill', state.autoNext);
+  }
+
+  function refreshPanels(){
+    const st = state.step, sc = CONFIG.steps[st];
+    document.querySelectorAll('.step-tab').forEach((b, i) => {
+      b.classList.toggle('active', i === st);
+      b.classList.toggle('done', i < st);
+    });
+    byId('stageBadge').textContent = `STEP 0${st + 1}`;
+    byId('viewTitleL').textContent = sc.leftTitle || '具象空间实景';
+    byId('viewTitleR').textContent = sc.rightTitle || '抽象结构表达';
+    byId('itTitle').textContent = sc.intuition_title || sc.short;
+    byId('itBody').textContent = sc.intuition || '';
+    byId('itDef').textContent = '准确定义：' + (sc.def_text || '');
+    byId('itPoints').innerHTML = (sc.points || []).map(p => `<li>${p}</li>`).join('');
+    byId('logicNote').textContent = sc.logic_note || '';
+
+    const m = compute(state);
+    byId('teleL').textContent = m.teleL || '';
+    byId('teleR').textContent = m.teleR || '';
+    byId('capL').textContent = sc.capL || sc.sub;
+    byId('capR').textContent = sc.capR || '左图实体与右图结构同步高亮（可点击联动）';
+    byId('narrText').textContent = sc.narr || (sc.intuition + ' ' + (sc.logic_note || ''));
+    byId('narrStep').textContent = `STEP 0${st + 1}`;
+    byId('fmlBox').innerHTML = `<div class="fml-main">${m.formula || sc.formula || ''}</div><div class="fml-note">${m.fmlNote || sc.fmlNote || ''}</div>`;
+    byId('calcBox').textContent = m.calc || '';
+    byId('kpiBox').innerHTML = (m.kpi || []).slice(0,3).map(k =>
+      `<div class="kpi-row"><span class="kpi-lb">${k.label}</span><span class="kpi-val">${k.value}</span><span class="kpi-sub">${k.sub || ''}</span></div>`
+    ).join('');
+    byId('stateLine').textContent = `当前：模式「${CONFIG.modes[state.mode].title}」 · 参数1 = ${CONFIG.sliders[0].fmt ? CONFIG.sliders[0].fmt(state.param) : fmtNum(state.param)}${CONFIG.sliders[1] ? ' · 参数2 = ' + (CONFIG.sliders[1].fmt ? CONFIG.sliders[1].fmt(state.param2) : fmtNum(state.param2)) : ''}${state.selected !== null ? ' · 选中 ' + state.selected : ''}`;
+
+    byId('sliderBlocks').querySelectorAll('.ctl-val').forEach((el, i) => {
+      const sl = CONFIG.sliders[i];
+      const v = i === 0 ? state.param : state.param2;
+      el.textContent = sl.fmt ? sl.fmt(v) : (fmtNum(v) + (sl.unit ? (' ' + sl.unit) : ''));
+    });
+
+    document.querySelectorAll('.mode-btn').forEach((b, i) => b.classList.toggle('active-pill', i === state.mode));
+    document.querySelectorAll('.sop-step').forEach((d, i) => {
+      d.classList.toggle('on', i === (sc.sop_index !== undefined ? sc.sop_index : Math.min(CONFIG.sop.length-1, st)));
+    });
+    byId('sopActiveTitle').textContent = '当前对应：' + (CONFIG.sop[sc.sop_index !== undefined ? sc.sop_index : 0].title);
+
+    // 三张实时状态对照卡
+    byId('cmpBox').innerHTML = (m.cards || []).slice(0,3).map(c => {
+      const tone = c.tone || 'neutral';
+      return `<div class="sketch-box st-card ${tone}"><div class="stc-top"><span class="stc-name">${c.title}</span><span class="stc-badge">${c.badge || (tone==='good'?'推荐':tone==='warn'?'注意':'参考')}</span></div><div class="stc-val">${c.val}</div><div class="stc-note">${c.note || ''}</div></div>`;
+    }).join('');
+  }
+
+  // 控制按钮
+  byId('btnPlay').addEventListener('click', () => { state.playing = !state.playing; syncPlayBtns(); });
+  byId('btnAutoNext').addEventListener('click', () => {
+    state.autoNext = !state.autoNext;
+    if (state.autoNext) state.playing = true;
+    syncPlayBtns();
+  });
+  byId('btnReplay').addEventListener('click', () => { state.tStep = 0; state.playing = true; syncPlayBtns(); });
+  const scrub = byId('scrubTime');
+  scrub.addEventListener('input', () => {
+    state.tStep = (Number(scrub.value) / 1000) * DUR;
+    state.playing = false; syncPlayBtns();
+  });
+  document.querySelectorAll('.cam-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const preset = b.dataset.cam;
+      if (preset === 'iso') E_L.setView(-0.62, 0.58, CONFIG.camZoom || 1.0);
+      else if (preset === 'top') E_L.setView(0, 1.52, (CONFIG.camZoom || 1.0) * 1.04);
+      else if (preset === 'front') E_L.setView(0, 0.10, (CONFIG.camZoom || 1.0) * 1.05);
+      else if (preset === 'reset') { E_L.setView(-0.62, 0.58, CONFIG.camZoom || 1.0); E_L.lookZ = CONFIG.lookZ || 0.35; E_L.panY = CONFIG.panY || 0; }
+      if (CONFIG.r3) {
+        if (preset === 'iso' || preset === 'reset') E_R3.setView(-0.62, 0.58, CONFIG.r3Zoom || 1.0);
+        else if (preset === 'top') E_R3.setView(0, 1.52, CONFIG.r3Zoom || 1.0);
+        else if (preset === 'front') E_R3.setView(0, 0.10, CONFIG.r3Zoom || 1.0);
+      }
+      document.querySelectorAll('.cam-btn').forEach(x => x.classList.toggle('on', x === b && preset !== 'reset'));
+    });
+  });
+
+  if (CONFIG.cam) { E_L.tyaw = E_L.yaw = CONFIG.cam[0]; E_L.tpitch = E_L.pitch = CONFIG.cam[1]; E_L.tzoom = E_L.zoom = CONFIG.cam[2]; }
+  if (typeof CONFIG.lookZ === 'number') E_L.lookZ = CONFIG.lookZ;
+  if (typeof CONFIG.panY === 'number') E_L.panY = CONFIG.panY;
+  if (CONFIG.r3Cam) { E_R3.tyaw = E_R3.yaw = CONFIG.r3Cam[0]; E_R3.tpitch = E_R3.pitch = CONFIG.r3Cam[1]; E_R3.tzoom = E_R3.zoom = CONFIG.r3Cam[2]; }
+  if (typeof CONFIG.r3LookZ === 'number') E_R3.lookZ = CONFIG.r3LookZ;
+
+  // 主循环：仅渲染当前可见页状态，drawLeft / drawRight 只读 state 与 compute 结果
+  let last = performance.now(), clock = 0, uiTick = 0;
+  function frame(now){
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now; clock += dt;
+    if (state.playing) {
+      state.tStep += dt;
+      if (state.tStep >= DUR) {
+        if (state.autoNext) { state.step = (state.step + 1) % CONFIG.steps.length; state.tStep = 0; refreshPanels(); }
+        else state.tStep = state.tStep % DUR;
+      }
+    }
+    const u = state.tStep / DUR; // 0..1 当前步循环进度（用于脉冲/阶段动画）
+    E_L.stepCam();
+    if (CONFIG.r3) E_R3.stepCam();
+    const m = compute(state);
+    // 左 3D 画布
+    E_L.clear();
+    drawLeft(E_L, state, m, u, clock);
+    E_L.flush();
+    // 右抽象画布
+    drawRightAll(state, m, u, clock);
+    uiTick += dt;
+    if (uiTick > 0.12) { uiTick = 0; scrub.value = Math.round(u * 1000); const ur = byId('uReadout'); if (ur) ur.textContent = Math.round(u * 100) + '%'; }
+    requestAnimationFrame(frame);
+  }
+  syncPlayBtns();
+  refreshPanels();
+  requestAnimationFrame(frame);
+
+  // 暴露给自动化 QA 与课堂演示
+  window.__APP__ = {
+    state, compute, setStep, refreshPanels, E_L, E_R3, F_R2, drawLeft, drawRight: drawRightAll,
+    renderOnce(){ const m = compute(state); E_L.stepCam(); E_L.clear(); drawLeft(E_L, state, m, state.tStep/DUR, 1.5); E_L.flush(); drawRightAll(state, m, state.tStep/DUR, 1.5); }
+  };
+})();
+
+</script>
+<div style="max-width:1180px;margin:28px auto 20px;padding:14px 18px;border:1px solid #d9cbb8;border-radius:12px;background:#FBF7EF;color:#4A3B2E;font:13px/1.75 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;box-sizing:border-box;"><div style="font-weight:700;color:#8C3322;margin-bottom:4px;">来源与版权说明（非官方教学辅助整理）</div><div>知识框架与考点参考 汤国安 主编《地理信息系统教程（第二版）》教材、配套课件（PPT）与 MOOC 整理重构；非官方发布、未包含教材扫描页与课件原文件。官方 MOOC：<a href="https://www.icourse163.org/course/NJNU-1206774803?tid=1450386481" target="_blank" rel="noopener" style="color:#1D5FA8;text-decoration:underline;">中国大学 MOOC 课程直达 ↗</a></div><div>自绘动画与代码允许非商业课堂教学使用；教材、课件与软件界面权利归原权利人所有，不纳入许可范围。<a href="../index.html#copyright" target="_blank" rel="noopener" style="color:#1D5FA8;text-decoration:underline;margin-left:6px;">完整版权与下架说明 ↗</a><a href="../index.html" target="_blank" rel="noopener" style="color:#1D5FA8;text-decoration:underline;margin-left:10px;">返回专题首页 ↗</a></div></div>
+</body>
+</html>

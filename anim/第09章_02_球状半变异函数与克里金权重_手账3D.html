@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>9-2 空间插值权重：球状半变异函数与普通克里金去冗余 · 手账 3D 原理动画</title>
+<style>
+
+:root{
+  --paper-bg:#FBF6EC;--paper-card:#FFFDF8;--desk-bg:#EAE0CF;--ink:#3B281B;--ink-soft:#6B4E3B;
+  --terracotta:#C25943;--amber:#C97D3D;--sage:#6E8F64;--slate:#4A7282;--line-soft:#DFD2BE;
+  --accent:#4C6E9B;--accent-soft:#E7EFF8;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;min-height:100vh;padding:14px 14px 28px;color:var(--ink);
+  background-color:var(--desk-bg);
+  background-image:radial-gradient(rgba(123,75,42,.08) 1px,transparent 1px),linear-gradient(135deg,#EFE6D5 0%,#E4D7C1 100%);
+  background-size:20px 20px,100% 100%;
+  font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-size:14px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.font-hand{font-family:"ZCOOL XiaoWei","Kaiti SC","STKaiti","KaiTi",serif;}
+.mono{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;}
+.journal-sheet{
+  background-color:var(--paper-bg);
+  background-image:radial-gradient(rgba(110,82,58,.17) 1px,transparent 1px);
+  background-size:18px 18px;
+  border:2px solid #D8C7AE;border-radius:20px;max-width:1360px;margin:0 auto;
+  padding:20px 24px 24px 30px;position:relative;
+  box-shadow:0 14px 36px rgba(59,40,27,.12),0 2px 6px rgba(59,40,27,.08),inset 0 0 40px rgba(215,193,160,.24);
+}
+.sketch-box{
+  background:var(--paper-card);border:1.8px solid var(--ink);
+  border-radius:14px 18px 15px 17px/16px 14px 18px 15px;
+  box-shadow:3px 3px 0 rgba(59,40,27,.12);position:relative;
+}
+.sketch-box-soft{background:#FDF9F0;border:1.5px dashed #B99F82;border-radius:12px;}
+.washi-tape{position:absolute;height:20px;width:90px;opacity:.82;pointer-events:none;z-index:8;box-shadow:0 1px 3px rgba(59,40,27,.1);
+  clip-path:polygon(3% 0%,97% 2%,100% 25%,96% 52%,100% 78%,97% 100%,2% 98%,0% 72%,4% 48%,0% 22%);}
+.washi-sage{background:repeating-linear-gradient(45deg,rgba(126,154,116,.72),rgba(126,154,116,.72) 6px,rgba(154,180,144,.78) 6px,rgba(154,180,144,.78) 12px);}
+.washi-amber{background:repeating-linear-gradient(-45deg,rgba(217,155,92,.65),rgba(217,155,92,.65) 7px,rgba(232,182,127,.72) 7px,rgba(232,182,127,.72) 14px);}
+.washi-terra{background:repeating-linear-gradient(45deg,rgba(198,102,82,.62),rgba(198,102,82,.62) 6px,rgba(214,128,109,.7) 6px,rgba(214,128,109,.7) 12px);}
+.washi-slate{background:repeating-linear-gradient(-45deg,rgba(74,114,130,.58),rgba(74,114,130,.58) 6px,rgba(105,145,161,.65) 6px,rgba(105,145,161,.65) 12px);}
+.notebook-rings{display:none;}
+@media (min-width:1024px){
+  .notebook-rings{display:flex;flex-direction:column;justify-content:space-evenly;position:absolute;left:-13px;top:30px;bottom:30px;width:24px;pointer-events:none;z-index:20;}
+  .ring-item{width:24px;height:11px;border-radius:999px;border:2.2px solid #5B4331;background:linear-gradient(90deg,#9A7D63 0%,#D9C4AA 45%,#6A4F3B 100%);box-shadow:0 2px 3px rgba(59,40,27,.25);}
+}
+.masthead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:2px dashed #D6C4AA;}
+.mh-left{display:flex;align-items:center;gap:13px;min-width:0;}
+.code-box{width:52px;height:52px;border-radius:13px;border:2px solid var(--ink);background:var(--accent-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;box-shadow:2px 2px 0 rgba(59,40,27,.18);}
+.code-box .c1{font-family:Georgia,serif;font-weight:800;font-size:16px;color:var(--accent);line-height:1.05;}
+.code-box .c2{font-size:9.5px;font-weight:700;color:var(--ink-soft);margin-top:2px;}
+.mh-title-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;}
+.mh-title{font-family:"KaiTi","STKaiti",serif;font-size:27px;margin:0;color:var(--ink);letter-spacing:.4px;line-height:1.25;}
+.mh-sub{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:15px;color:var(--accent);}
+.mh-tag{font-size:12.5px;color:var(--ink-soft);margin:3px 0 0;}
+.mh-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;}
+.sketch-btn{
+  border:1.8px solid var(--ink);background:#FFFDF8;color:var(--ink);border-radius:10px;padding:6px 12px;
+  font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 rgba(59,40,27,.16);transition:all .14s ease;
+  font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1.4;
+}
+.sketch-btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 rgba(59,40,27,.2);background:#FFF7E8;}
+.sketch-btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(59,40,27,.16);}
+.sketch-btn.primary{background:var(--ink);color:#FFFDF8;}
+.sketch-btn.active-pill{background:var(--accent-soft);border-color:var(--accent);color:#7E2C1B;}
+.step-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:15px 0 14px;}
+.step-tab{transition:all .18s ease;border:1.6px solid #CDBBA2;background:#F7EFE0;color:#6B4E3B;cursor:pointer;border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:9px;text-align:left;font-family:inherit;}
+.step-tab:hover{border-color:var(--ink);background:#FFF9EE;transform:translateY(-1px);}
+.step-tab.active{background:#FFFDF8;border:2px solid var(--ink);color:var(--ink);box-shadow:2.5px 2.5px 0 rgba(59,40,27,.16);transform:translateY(-1px);}
+.step-num{width:25px;height:25px;border-radius:50%;background:var(--ink);color:#FFFDF8;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:Georgia,serif;}
+.step-tab.done .step-num{background:var(--sage);}
+.step-tab.active .step-num{background:var(--accent);}
+.st-title{font-family:"KaiTi","STKaiti",serif;font-size:15.5px;font-weight:700;line-height:1.2;}
+.st-sub{font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* 左右等高双视窗 */
+.dual-stage{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;}
+.view-box{padding:13px 14px 11px;display:flex;flex-direction:column;}
+.view-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.v-tag{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:99px;color:#FFFDF8;flex-shrink:0;}
+.tag-l{background:#4A7282;}.tag-r{background:#C25943;}
+.v-title{font-family:"KaiTi","STKaiti",serif;font-size:17px;font-weight:700;flex:1;min-width:0;}
+.tele{font-family:Consolas,monospace;font-size:11px;padding:2px 8px;border-radius:7px;background:#EDF4F7;border:1px solid #B5CDD7;color:#355A68;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.canvas-stage{
+  height:365px;width:100%;position:relative;border-radius:11px;overflow:hidden;border:1.5px solid #D2C0A6;
+  background:radial-gradient(circle at 50% 35%,rgba(255,253,248,.97) 0%,rgba(247,239,224,.93) 72%,rgba(238,227,208,.9) 100%);
+  cursor:grab;user-select:none;touch-action:none;
+}
+.canvas-stage:active{cursor:grabbing;}
+.canvas-stage canvas{width:100%;height:100%;display:block;}
+.view-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;min-height:28px;flex-wrap:wrap;}
+.v-cap{font-size:12px;color:var(--ink-soft);line-height:1.45;}
+.cam-btns{display:flex;gap:4px;flex-shrink:0;}
+.cam-btn{border:1.2px solid #B99F82;background:#FBF5E8;color:#6B4E3B;border-radius:6px;font-size:11px;padding:2px 8px;cursor:pointer;font-family:inherit;}
+.cam-btn:hover,.cam-btn.on{border-color:var(--ink);background:#EFE2CA;color:var(--ink);font-weight:700;}
+
+/* 字幕旁白轨 */
+.narration-bar{margin:12px 0;display:flex;align-items:center;gap:12px;padding:10px 15px;background:#FFF8E9;border:1.6px solid #D6B88C;border-radius:12px;box-shadow:2px 2px 0 rgba(59,40,27,.08);}
+.stamp-badge{border:2px solid var(--terracotta);color:var(--terracotta);font-family:"KaiTi",serif;font-weight:800;font-size:12px;padding:2px 9px;border-radius:6px;transform:rotate(-2.5deg);flex-shrink:0;background:rgba(255,253,248,.85);box-shadow:inset 0 0 0 2px #FFFDF8, inset 0 0 0 3px rgba(194,89,67,.45);}
+#narrText{margin:0;font-size:13.5px;line-height:1.65;color:#3B281B;font-weight:600;}
+
+/* 三栏公式与状态带 */
+.tri-band{display:grid;grid-template-columns:1.1fr 1.2fr 1fr;gap:14px;align-items:stretch;margin-bottom:13px;}
+.band-card{padding:13px 15px;display:flex;flex-direction:column;}
+.bh{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-family:"KaiTi","STKaiti",serif;font-size:16.5px;font-weight:800;}
+.bh-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.band-sub{font-size:12px;color:var(--ink-soft);line-height:1.6;}
+.def-box{margin:8px 0;padding:7px 10px;background:#F6F1E5;border-left:3px solid var(--slate);border-radius:0 8px 8px 0;font-size:12.5px;line-height:1.65;}
+.b-list{margin:4px 0 0;padding-left:18px;font-size:12.5px;color:#4A3627;line-height:1.7;}
+.b-list li{margin:2px 0;}
+.fml-box{font-family:Georgia,"Times New Roman","Songti SC",serif;background:#FBF5E8;border:1.4px solid #D7C5AC;border-radius:9px;padding:9px 11px;font-size:14px;line-height:1.65;overflow-x:auto;}
+.fml-main{font-weight:700;color:#8C3322;font-size:14.5px;}
+.fml-note{font-family:"Songti SC",serif;font-size:11.5px;color:#6B4E3B;margin-top:3px;}
+.calc-box{margin-top:8px;font-family:Consolas,"Songti SC",monospace;font-size:12.5px;background:#EDF4F7;border:1px solid #BDD2DC;border-radius:8px;padding:8px 10px;color:#244E5E;line-height:1.6;word-break:break-word;}
+.logic-note{margin-top:auto;padding-top:7px;font-size:12px;color:var(--ink-soft);}
+.kpi-grid{display:grid;grid-template-columns:1fr;gap:7px;}
+.kpi-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:6px 11px;background:#FBF5E8;border:1.3px solid #E2D3BB;border-radius:9px;}
+.kpi-lb{font-size:12px;color:#6B4E3B;font-weight:700;}
+.kpi-val{font-family:Consolas,monospace;font-size:18px;font-weight:800;color:var(--accent);white-space:nowrap;}
+.kpi-sub{grid-column:1 / -1;font-size:10.8px;color:#6B4E3B;text-align:left;}
+.state-line{margin-top:auto;padding-top:8px;font-size:11.5px;color:#5E4634;font-family:Consolas,"Songti SC",monospace;}
+
+/* 控制带 */
+.control-belt{padding:13px 16px;margin-bottom:13px;display:grid;grid-template-columns:1.25fr 1fr 1.45fr;gap:18px;align-items:center;}
+.ctl-block{min-width:0;}
+.ctl-label{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:700;color:#3B281B;margin-bottom:6px;gap:6px;}
+.ctl-val{font-family:Consolas,monospace;font-weight:800;color:var(--accent);font-size:13.5px;}
+input[type="range"].journal-slider{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;background:#E8DBC5;border:1.4px solid #8A6F56;outline:none;margin:4px 0;}
+input[type="range"].journal-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:2px solid #3B281B;cursor:pointer;box-shadow:1.5px 1.5px 0 rgba(59,40,27,.25);}
+.slider-hints{display:flex;justify-content:space-between;font-size:10.5px;color:#7B614B;}
+.mode-title{font-size:12px;font-weight:800;color:#3B281B;margin-bottom:6px;}
+.mode-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.mode-btn{border:1.6px solid var(--ink);background:#FFFDF8;color:var(--ink);border-radius:9px;padding:6px 6px;cursor:pointer;font-family:inherit;box-shadow:1.5px 1.5px 0 rgba(59,40,27,.14);text-align:center;line-height:1.3;}
+.mode-btn .mt{font-size:12px;font-weight:800;}
+.mode-btn .ms{font-size:10px;color:#6B4E3B;margin-top:2px;}
+.mode-btn.active-pill{background:var(--accent-soft);border-color:var(--accent);}
+
+/* 解决步骤 SOP 带 */
+.sop-box{padding:12px 15px;margin-bottom:13px;}
+.sop-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.sop-title{font-family:"KaiTi","STKaiti",serif;font-size:16.5px;font-weight:800;}
+.sop-tip{font-size:11.5px;color:#6B4E3B;}
+.sop-steps{display:grid;grid-template-columns:repeat(var(--sop-n,6),1fr);gap:9px;}
+.sop-step{border:1.5px solid #CDBBA2;background:#FBF5E8;border-radius:10px;padding:8px 9px;cursor:pointer;transition:all .15s;}
+.sop-step:hover{border-color:var(--ink);background:#FFF9EE;}
+.sop-step.on{background:#FCEAD9;border:1.8px solid var(--terracotta);box-shadow:2px 2px 0 rgba(194,89,67,.2);}
+.sop-n{display:inline-block;font-family:Consolas,monospace;font-size:11px;font-weight:800;padding:0 6px;border-radius:4px;background:#E9DCC7;color:#3B281B;margin-bottom:4px;}
+.sop-step.on .sop-n{background:var(--terracotta);color:#fff;}
+.sop-t{font-size:12.5px;font-weight:800;line-height:1.35;margin-bottom:3px;}
+.sop-d{font-size:11px;color:#5E4634;line-height:1.5;}
+
+/* 底部先猜 + 状态对照 */
+.lower-grid{display:grid;grid-template-columns:1.05fr 1.95fr;gap:14px;align-items:stretch;}
+.quiz-box{padding:13px 15px;}
+.quiz-q{font-size:13.5px;font-weight:800;line-height:1.6;margin-bottom:10px;color:#3B281B;}
+.quiz-opts{display:flex;flex-direction:column;gap:7px;}
+.quiz-opt{justify-content:flex-start;text-align:left;font-weight:600;}
+.quiz-fb{margin-top:10px;font-size:12.5px;line-height:1.65;padding:8px 10px;border-radius:8px;background:#FBF5E8;border:1px dashed #CDBBA2;min-height:46px;}
+.status-wrap{display:flex;flex-direction:column;gap:9px;}
+.status-head{display:flex;align-items:center;justify-content:space-between;font-family:"KaiTi",serif;font-size:15.5px;font-weight:800;padding:0 2px;}
+.status-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1;}
+.st-card{padding:12px 13px;display:flex;flex-direction:column;background:#FFFDF8;}
+.st-card.good{background:#F2F7EE;border-color:#6E8F64;}
+.st-card.warn{background:#FDF1ED;border-color:#C25943;}
+.st-card.neutral{background:#FBF6EC;border-color:#CDBBA2;}
+.stc-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;}
+.stc-name{font-size:12.5px;font-weight:800;}
+.stc-badge{font-size:10px;font-weight:800;padding:1px 7px;border-radius:99px;color:#fff;}
+.st-card.good .stc-badge{background:#6E8F64;}.st-card.warn .stc-badge{background:#C25943;}.st-card.neutral .stc-badge{background:#9B8266;}
+.stc-val{font-family:Consolas,"Songti SC",monospace;font-size:18px;font-weight:800;color:var(--ink);margin-bottom:5px;}
+.stc-note{font-size:11.5px;color:#5E4634;line-height:1.6;}
+.foot{margin-top:16px;padding-top:11px;border-top:1.5px dashed #D6C4AA;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:11.5px;color:#7B614B;}
+
+@media (max-width:1060px){
+  .step-tabs{grid-template-columns:repeat(3,1fr);}
+  .tri-band{grid-template-columns:1fr 1fr;}
+  .control-belt{grid-template-columns:1fr 1fr;}
+  .sop-steps{grid-template-columns:repeat(3,1fr);}
+}
+@media (max-width:820px){
+  body{padding:6px 6px 16px;font-size:13.5px;}
+  .journal-sheet{padding:14px 12px 16px;}
+  .mh-title{font-size:22px;}
+  .step-tabs{grid-template-columns:1fr 1fr;gap:7px;}
+  .dual-stage{grid-template-columns:1fr;gap:12px;}
+  .canvas-stage{height:320px;}
+  .tri-band{grid-template-columns:1fr;}
+  .control-belt{grid-template-columns:1fr;gap:12px;}
+  .lower-grid{grid-template-columns:1fr;}
+  .sop-steps{grid-template-columns:1fr 1fr;}
+  .status-cards{grid-template-columns:1fr;}
+}
+@media print{
+  body{background:#fff!important;padding:0;}
+  .mh-actions,.cam-btns,.control-belt{display:none!important;}
+  .journal-sheet{box-shadow:none!important;border:1px solid #ccc!important;}
+}
+
+</style>
+</head>
+<body>
+<main class="journal-sheet">
+  <div class="notebook-rings" aria-hidden="true"><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div></div>
+
+  <header class="masthead">
+    <div class="mh-left">
+      <div class="code-box"><div class="c1">9·2</div><div class="c2">原理手账</div></div>
+      <div>
+        <div class="mh-title-row">
+          <span class="v-tag tag-l" id="stageBadge">STEP 01</span>
+          <h1 class="mh-title">空间插值权重：球状半变异函数与普通克里金去冗余</h1>
+          <span class="mh-sub">Spherical Variogram &amp; Ordinary Kriging Weights</span>
+        </div>
+        <p class="mh-tag">IDW 只认远近：离得近的点一堆挤在一起，权重就被叠加重复计算；克里金先量「你们彼此有多像」，自动摊薄扎堆点</p>
+      </div>
+    </div>
+    <div class="mh-actions">
+      <a class="sketch-btn" href="全册导航.html">← 全册导航</a>
+      <a class="sketch-btn" href="第09章_01_空间权重矩阵与Moran指数散点图_手账3D.html" title="上一专题">← 上一专题</a><a class="sketch-btn" href="第10章_01_分级设色与Jenks自然断点_手账3D.html" title="下一专题">下一专题 →</a>
+      <button type="button" id="btnPlay" class="sketch-btn">⏸ 暂停动画</button>
+      <button type="button" id="btnAutoNext" class="sketch-btn">五步连播：关</button>
+      <button type="button" id="btnReplay" class="sketch-btn">↺ 重播本步</button>
+    </div>
+  </header>
+
+  <nav id="stepNav" class="step-tabs" aria-label="原理五步导航"></nav>
+
+  <section class="dual-stage">
+    <div class="sketch-box view-box">
+      <div class="washi-tape washi-slate" style="top:-9px;left:18px;transform:rotate(-3deg)"></div>
+      <div class="view-h">
+        <span class="v-tag tag-l">具象 · 空间实景</span>
+        <span class="v-title" id="viewTitleL">空间实体场景</span>
+        <span class="tele" id="teleL"></span>
+      </div>
+      <div class="canvas-stage"><canvas id="cvL"></canvas></div>
+      <div class="view-f">
+        <div class="v-cap" id="capL"></div>
+        <div class="cam-btns">
+          <button type="button" class="cam-btn on" data-cam="iso">立体</button>
+          <button type="button" class="cam-btn" data-cam="top">俯视</button>
+          <button type="button" class="cam-btn" data-cam="front">侧视</button>
+          <button type="button" class="cam-btn" data-cam="reset">复位</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sketch-box view-box">
+      <div class="washi-tape washi-amber" style="top:-9px;right:20px;transform:rotate(3deg)"></div>
+      <div class="view-h">
+        <span class="v-tag tag-r">抽象 · 结构表达</span>
+        <span class="v-title" id="viewTitleR">矩阵 / 树 / 关系图</span>
+        <span class="tele" id="teleR"></span>
+      </div>
+      <div class="canvas-stage"><canvas id="cvR"></canvas></div>
+      <div class="view-f">
+        <div class="v-cap" id="capR"></div>
+        <div class="v-cap mono">双窗同步 · 点击拾取联动</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="narration-bar">
+    <span class="stamp-badge" id="narrStep">STEP 01</span>
+    <p id="narrText"></p>
+  </div>
+
+  <section class="tri-band">
+    <div class="sketch-box band-card">
+      <div class="bh"><span class="bh-dot" style="background:#4A7282"></span><span id="itTitle">空间直觉</span></div>
+      <div class="band-sub" id="itBody"></div>
+      <div class="def-box" id="itDef"></div>
+      <ul class="b-list" id="itPoints"></ul>
+    </div>
+    <div class="sketch-box band-card">
+      <div class="bh"><span class="bh-dot" style="background:#C25943"></span>核心逻辑与实时演算</div>
+      <div class="fml-box" id="fmlBox"></div>
+      <div class="calc-box" id="calcBox"></div>
+      <div class="logic-note" id="logicNote"></div>
+    </div>
+    <div class="sketch-box band-card">
+      <div class="bh"><span class="bh-dot" style="background:#6E8F64"></span>当前状态实时数值</div>
+      <div class="kpi-grid" id="kpiBox"></div>
+      <div class="state-line" id="stateLine"></div>
+    </div>
+  </section>
+
+  <section class="sketch-box control-belt">
+    <div class="ctl-block" id="sliderBlocks" style="display:flex;flex-direction:column;gap:12px;"></div>
+    <div class="ctl-block">
+      <div class="ctl-label"><span>当前步演示进度（拖动逐帧看）</span><span class="ctl-val" id="uReadout">0%</span></div>
+      <input type="range" class="journal-slider" id="scrubTime" min="0" max="1000" step="1" value="0">
+      <div class="slider-hints"><span>起始态 0%</span><span>中间态 50%</span><span>完成态 100%</span></div>
+      <div style="margin-top:10px;font-size:11.5px;color:#6B4E3B;line-height:1.6;">3D 视窗支持鼠标拖拽旋转、滚轮缩放；点画布中的标签或点可联动选中结构。</div>
+    </div>
+    <div class="ctl-block">
+      <div class="mode-title" id="modePrompt">切换场景模式</div>
+      <div class="mode-btns" id="modeBtns"></div>
+      <div class="slider-hints" style="margin-top:8px"><span>点模式载入预设参数，可再手动微调滑块</span></div>
+    </div>
+  </section>
+
+  <section class="sketch-box sop-box">
+    <div class="sop-head">
+      <span class="sop-title">相关算法与作业解决步骤</span>
+      <span class="sop-tip"><span id="sopActiveTitle"></span> · 点击任一步骤节点可跳转到对应原理动画</span>
+    </div>
+    <div class="sop-steps" id="sopSteps"></div>
+  </section>
+
+  <section class="lower-grid">
+    <div class="sketch-box quiz-box">
+      <div class="bh"><span class="bh-dot" style="background:#C25943"></span>先猜后看 · 检验直觉</div>
+      <div class="quiz-q" id="quizQ"></div>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-fb" id="quizFeedback">先凭直觉选一个答案，再对照上面的 3D 场景与数值验证。</div>
+      <div style="margin-top:8px;text-align:right"><span class="stamp-badge" id="quizStamp" style="display:none">已掌握 · 判据核对通过</span></div>
+    </div>
+    <div class="status-wrap">
+      <div class="status-head"><span>实时结构状态对照卡</span><span style="font-size:11.5px;font-family:inherit;color:#6B4E3B;font-weight:600">随滑块、模式与步骤实时刷新</span></div>
+      <div class="status-cards" id="cmpBox"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>教材依据：汤国安《地理信息系统教程》（第二版）9.5 空间插值（PDF p255–p261）：空间插值层次与方法比较、半变异函数 γ(h) 建模（块金 C₀、偏基台 C₁、变程 a）与普通克里金权重约束 Σw=1</span>
+    <span>手账 3D 原理动画 · 零外链单文件离线版 · 仅供课堂教学与学习使用</span>
+  </footer>
+</main>
+<script>
+
+// Zero-WebGL INK3D Software 3D Engine (Canvas 2D, enhanced alpha/arrow/picking/camera)
+class Ink3D {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.yaw = -0.62; this.pitch = 0.58; this.zoom = 1.0;
+    this.tyaw = -0.62; this.tpitch = 0.58; this.tzoom = 1.0;
+    this.lookZ = 0.35; this.panY = 0; this.dist = 4.8;
+    this.items = []; this.hits = [];
+    this._drag = false; this._lx = 0; this._ly = 0; this._moved = 0;
+    const el = canvas;
+    el.addEventListener('pointerdown', e => { this._drag = true; this._lx = e.clientX; this._ly = e.clientY; this._moved = 0; try { el.setPointerCapture(e.pointerId); } catch (_) {} });
+    el.addEventListener('pointermove', e => {
+      if (!this._drag) return;
+      const dx = e.clientX - this._lx, dy = e.clientY - this._ly;
+      this._lx = e.clientX; this._ly = e.clientY; this._moved += Math.abs(dx) + Math.abs(dy);
+      this.tyaw += dx * 0.008; this.tpitch = Math.max(0.04, Math.min(1.55, this.tpitch + dy * 0.007));
+      this.yaw = this.tyaw; this.pitch = this.tpitch;
+    });
+    el.addEventListener('pointerup', e => {
+      const wasClick = this._moved < 6;
+      this._drag = false;
+      if (wasClick && this.onPick) this.handlePick(e);
+    });
+    el.addEventListener('wheel', e => {
+      e.preventDefault();
+      this.tzoom = Math.max(0.55, Math.min(2.1, this.tzoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+    }, { passive: false });
+  }
+  handlePick(e) {
+    const r = this.canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    let best = null, bestD = 1e9;
+    for (const h of this.hits) {
+      const p = this.project(h.p[0], h.p[1], h.p[2]);
+      const d = Math.hypot(mx - p.sx, my - p.sy);
+      const rad = h.r || 26;
+      if (d < rad && d < bestD) { bestD = d; best = h; }
+    }
+    if (best) this.onPick(best.id, best);
+  }
+  stepCam() {
+    this.yaw += (this.tyaw - this.yaw) * 0.2;
+    this.pitch += (this.tpitch - this.pitch) * 0.2;
+    this.zoom += (this.tzoom - this.zoom) * 0.2;
+  }
+  setView(yaw, pitch, zoom) {
+    if (typeof yaw === 'number') this.tyaw = yaw;
+    if (typeof pitch === 'number') this.tpitch = pitch;
+    if (typeof zoom === 'number') this.tzoom = zoom;
+  }
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = this.canvas.clientWidth || 600, h = this.canvas.clientHeight || 365;
+    const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+    if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
+    this.w = w; this.h = h;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  project(x, y, z) {
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
+    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    const rx = x * cy - y * sy, ry = x * sy + y * cy;
+    const rz = z - this.lookZ;
+    const py = ry * cp - rz * sp, pz = ry * sp + rz * cp;
+    const persp = this.dist / (this.dist + py);
+    const scale = Math.min(this.w, this.h) * 0.36 * this.zoom * persp;
+    return { sx: this.w * 0.5 + rx * scale, sy: this.h * 0.56 + this.panY - pz * scale, depth: py, scale };
+  }
+  clear() { this.items.length = 0; this.hits.length = 0; this.resize(); this.ctx.clearRect(0, 0, this.w, this.h); }
+  hit(p, id, r) { this.hits.push({ p, id, r: r || 26 }); }
+  poly(pts, opts = {}) {
+    const proj = pts.map(p => this.project(p[0], p[1], p[2]));
+    const depth = proj.reduce((s, p) => s + p.depth, 0) / proj.length + (opts.bias || 0);
+    this.items.push({ kind: 'poly', proj, depth, opts });
+  }
+  line(a, b, opts = {}) {
+    const pa = this.project(a[0], a[1], a[2]), pb = this.project(b[0], b[1], b[2]);
+    this.items.push({ kind: 'line', pa, pb, depth: (pa.depth + pb.depth) * 0.5 + (opts.bias || 0), opts });
+  }
+  path(pts, opts = {}) {
+    for (let i = 0; i < pts.length - 1; i++) this.line(pts[i], pts[i + 1], opts);
+    if (opts.closed && pts.length > 2) this.line(pts[pts.length - 1], pts[0], opts);
+  }
+  arrow(a, b, opts = {}) {
+    const pa = this.project(a[0], a[1], a[2]), pb = this.project(b[0], b[1], b[2]);
+    this.items.push({ kind: 'arrow', pa, pb, depth: (pa.depth + pb.depth) * 0.5 + (opts.bias || -0.05), opts });
+  }
+  dot(p, opts = {}) {
+    const pp = this.project(p[0], p[1], p[2]);
+    this.items.push({ kind: 'dot', pp, depth: pp.depth + (opts.bias || -0.05), opts });
+  }
+  text(p, str, opts = {}) {
+    const pp = this.project(p[0], p[1], p[2]);
+    this.items.push({ kind: 'text', pp, str: String(str), depth: pp.depth + (opts.bias || -0.3), opts });
+  }
+  box(cx, cy, z0, sx, sy, sz, colors = {}) {
+    const x0 = cx - sx / 2, x1 = cx + sx / 2, y0 = cy - sy / 2, y1 = cy + sy / 2, z1 = z0 + sz;
+    const stroke = colors.stroke === undefined ? '#3B281B' : colors.stroke;
+    const lw = colors.lw || 1.0, bias = colors.bias || 0, alpha = colors.alpha;
+    if (alpha !== undefined && alpha < 0.999) {
+      // 半透明盒：顶面与近侧面优先绘出轮廓，避免背侧面过度叠加
+      this.poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], { fill: colors.top, stroke, lw, bias: bias - 0.01, alpha });
+      this.poly([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], { fill: colors.front, stroke, lw, bias: bias - 0.01, alpha });
+      this.poly([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], { fill: colors.side, stroke, lw, bias: bias - 0.01, alpha });
+      return;
+    }
+    this.poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], { fill: colors.top || '#E9C49A', stroke, lw, bias });
+    if (sz > 0.005) {
+      this.poly([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], { fill: colors.front || '#D6A876', stroke, lw, bias });
+      this.poly([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], { fill: colors.side || '#BE8E5B', stroke, lw, bias });
+      this.poly([[x0,y1,z0],[x0,y0,z0],[x0,y0,z1],[x0,y1,z1]], { fill: colors.side || '#BE8E5B', stroke, lw, bias });
+      this.poly([[x1,y1,z0],[x0,y1,z0],[x0,y1,z1],[x1,y1,z1]], { fill: colors.front || '#D6A876', stroke, lw, bias });
+    }
+  }
+  cyl(cx, cy, z0, r, h, color, n = 16) {
+    const top = [], bot = [];
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2;
+      top.push([cx + r * Math.cos(a), cy + r * Math.sin(a), z0 + h]);
+      bot.push([cx + r * Math.cos(a), cy + r * Math.sin(a), z0]);
+    }
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      this.poly([bot[i], bot[j], top[j], top[i]], { fill: color.side || color, stroke: color.stroke || '#3B281B', lw: 0.8 });
+    }
+    this.poly(top, { fill: color.top || color, stroke: color.stroke || '#3B281B', lw: 1.1 });
+  }
+  ring(cx, cy, z, r, segs = 40, opts = {}) {
+    const pts = [];
+    for (let i = 0; i < segs; i++) { const a = i / segs * Math.PI * 2; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, z]); }
+    if (opts.fill) this.poly(pts, opts); else this.path(pts, Object.assign({ closed: true }, opts));
+  }
+  slab(half = 1.0, z0 = 0) {
+    const h = half;
+    this.poly([[-h,-h,z0-0.06],[h,-h,z0-0.06],[h,h,z0-0.06],[-h,h,z0-0.06]], { fill: '#E5D6BE', stroke: '#8E7358', lw: 1.2, bias: 1.0 });
+    this.poly([[-h,-h,z0],[h,-h,z0],[h,h,z0],[-h,h,z0]], { fill: '#FBF5E8', stroke: '#3B281B', lw: 1.4, bias: 0.95 });
+  }
+  flush() {
+    this.items.sort((a, b) => b.depth - a.depth);
+    const ctx = this.ctx;
+    for (const it of this.items) {
+      const o = it.opts || {};
+      ctx.save();
+      if (o.alpha !== undefined) ctx.globalAlpha = Math.max(0, Math.min(1, o.alpha));
+      if (it.kind === 'poly') {
+        const proj = it.proj;
+        ctx.beginPath();
+        proj.forEach((p, idx) => idx ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy));
+        ctx.closePath();
+        if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+        if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 1.2; if (o.dash) ctx.setLineDash(o.dash); ctx.stroke(); ctx.setLineDash([]); }
+      } else if (it.kind === 'line') {
+        ctx.beginPath(); ctx.moveTo(it.pa.sx, it.pa.sy); ctx.lineTo(it.pb.sx, it.pb.sy);
+        ctx.strokeStyle = o.stroke || '#3B281B'; ctx.lineWidth = o.lw || 1.5; ctx.lineCap = 'round';
+        if (o.dash) ctx.setLineDash(o.dash);
+        ctx.stroke(); ctx.setLineDash([]);
+      } else if (it.kind === 'arrow') {
+        const pa = it.pa, pb = it.pb;
+        const dx = pb.sx - pa.sx, dy = pb.sy - pa.sy, len = Math.hypot(dx, dy);
+        if (len > 2) {
+          const ux = dx / len, uy = dy / len, hs = o.head || Math.min(11, Math.max(6, len * 0.22));
+          const bx = pb.sx - ux * hs, by = pb.sy - uy * hs;
+          ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy); ctx.lineTo(bx, by);
+          ctx.strokeStyle = o.color || o.stroke || '#C25943'; ctx.lineWidth = o.lw || 2; ctx.lineCap = 'round'; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pb.sx, pb.sy);
+          ctx.lineTo(bx - uy * hs * 0.42, by + ux * hs * 0.42);
+          ctx.lineTo(bx + uy * hs * 0.42, by - ux * hs * 0.42);
+          ctx.closePath(); ctx.fillStyle = o.color || o.stroke || '#C25943'; ctx.fill();
+        }
+      } else if (it.kind === 'dot') {
+        ctx.beginPath(); ctx.arc(it.pp.sx, it.pp.sy, o.r || 4.8, 0, Math.PI * 2);
+        if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+        if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 1.5; ctx.stroke(); }
+      } else if (it.kind === 'text') {
+        const pp = it.pp, str = it.str;
+        ctx.font = o.font || '600 11px "Noto Serif SC","Songti SC","Microsoft YaHei",serif';
+        const align = (o.anchor === 'left' || o.anchor === 'right') ? o.anchor : 'center';
+        ctx.textAlign = align; ctx.textBaseline = 'middle';
+        if (o.bg) {
+          const m = ctx.measureText(str), pw = m.width + 10, ph = 19;
+          const bx = align === 'center' ? pp.sx - pw / 2 : (align === 'left' ? pp.sx - 4 : pp.sx - pw + 4);
+          ctx.fillStyle = o.bg;
+          ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, pp.sy - ph / 2, pw, ph, 5); else ctx.rect(bx, pp.sy - ph / 2, pw, ph); ctx.fill();
+          if (o.border) { ctx.strokeStyle = o.border; ctx.lineWidth = 1; ctx.stroke(); }
+        }
+        ctx.fillStyle = o.color || '#3B281B';
+        ctx.fillText(str, pp.sx, pp.sy);
+      }
+      ctx.restore();
+    }
+  }
+}
+
+// 通用颜色与数学小工具（供各专题 scene_js 调用）
+function clamp(x, a, b){ return Math.max(a, Math.min(b, x)); }
+function lerp(a, b, t){ return a + (b - a) * t; }
+function lerp3(p, q, t){ return [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)]; }
+function ease(t){ t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+function nf(v, d){ d = (d === undefined) ? 2 : d; if (!isFinite(v)) return 'NaN_ERR'; return Number(v).toFixed(d); }
+function hexToRgb(h){ const s = h.replace('#', ''); return [parseInt(s.substr(0, 2), 16), parseInt(s.substr(2, 2), 16), parseInt(s.substr(4, 2), 16)]; }
+function rgbHex(r, g, b){ const c = n => ('0' + Math.round(clamp(n, 0, 255)).toString(16)).slice(-2); return '#' + c(r) + c(g) + c(b); }
+function mixHex(h1, h2, t){ t = clamp(t, 0, 1); const a = hexToRgb(h1), b = hexToRgb(h2); return rgbHex(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)); }
+function rampColor(t, stops){
+  t = clamp(t, 0, 1);
+  for (let i = 0; i < stops.length - 1; i++) {
+    const a = stops[i], b = stops[i + 1];
+    if (t >= a[0] && t <= b[0]) return mixHex(a[1], b[1], (t - a[0]) / Math.max(1e-6, b[0] - a[0]));
+  }
+  return stops[stops.length - 1][1];
+}
+
+
+// 二维抽象结构/矩阵/图表绘制器（统一手账线稿风，支持表格矩阵、箭头、曲线与屏幕拾取）
+class Flat2D {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.hits = [];
+    canvas.addEventListener('click', e => {
+      const r = canvas.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      for (let i = this.hits.length - 1; i >= 0; i--) {
+        const h = this.hits[i];
+        if (mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h) {
+          if (this.onPick) this.onPick(h.id);
+          break;
+        }
+      }
+    });
+  }
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = this.canvas.clientWidth || 600, h = this.canvas.clientHeight || 365;
+    const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+    if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
+    this.w = w; this.h = h;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  begin() { this.hits = []; this.resize(); this.ctx.clearRect(0, 0, this.w, this.h); }
+  regHit(x, y, w, h, id) { this.hits.push({ x, y, w, h, id }); }
+  rect(x, y, w, h, o = {}) {
+    const ctx = this.ctx;
+    ctx.save();
+    if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
+    ctx.beginPath();
+    const r = o.r || 0;
+    if (r > 0 && ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+    if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+    if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 1.3; if (o.dash) ctx.setLineDash(o.dash); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore();
+  }
+  poly(pts, o = {}) {
+    if (!pts.length) return;
+    const ctx = this.ctx;
+    ctx.save();
+    if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
+    ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    if (o.closed !== false) ctx.closePath();
+    if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+    if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 1.5; if (o.dash) ctx.setLineDash(o.dash); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore();
+  }
+  line(x1, y1, x2, y2, o = {}) {
+    const ctx = this.ctx;
+    ctx.save();
+    if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.strokeStyle = o.stroke || '#3B281B'; ctx.lineWidth = o.lw || 1.5; ctx.lineCap = 'round';
+    if (o.dash) ctx.setLineDash(o.dash);
+    ctx.stroke(); ctx.restore();
+  }
+  arrow(x1, y1, x2, y2, o = {}) {
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    this.line(x1, y1, x2, y2, { stroke: o.color || o.stroke || '#C25943', lw: o.lw || 2, dash: o.dash });
+    if (len < 4) return;
+    const ux = dx / len, uy = dy / len, hs = o.head || 9;
+    this.poly([[x2, y2], [x2 - ux * hs - uy * hs * 0.44, y2 - uy * hs + ux * hs * 0.44], [x2 - ux * hs + uy * hs * 0.44, y2 - uy * hs - ux * hs * 0.44]], { fill: o.color || o.stroke || '#C25943' });
+  }
+  circle(x, y, r, o = {}) {
+    const ctx = this.ctx;
+    ctx.save();
+    if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
+    ctx.beginPath(); ctx.arc(x, y, Math.max(0.5, r), 0, Math.PI * 2);
+    if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+    if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 1.4; if (o.dash) ctx.setLineDash(o.dash); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore();
+  }
+  text(x, y, str, o = {}) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.font = o.font === 'mono' ? `700 ${o.size || 12}px Consolas,monospace` : `${o.weight || 600} ${o.size || 12}px ${o.font === 'kai' ? '"KaiTi","STKaiti",serif' : '"Noto Serif SC","Songti SC","Microsoft YaHei",serif'}`;
+    const align = o.align === 'left' ? 'left' : (o.align === 'right' ? 'right' : 'center');
+    ctx.textAlign = align; ctx.textBaseline = 'middle';
+    if (o.bg) {
+      const m = ctx.measureText(String(str)), pw = m.width + 10, ph = (o.size || 12) + 8;
+      const bx = align === 'center' ? x - pw / 2 : (align === 'left' ? x - 4 : x - pw + 4);
+      ctx.fillStyle = o.bg;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, y - ph / 2, pw, ph, 5); else ctx.rect(bx, y - ph / 2, pw, ph); ctx.fill();
+      if (o.border) { ctx.strokeStyle = o.border; ctx.lineWidth = 1.1; ctx.stroke(); }
+    }
+    ctx.fillStyle = o.color || '#3B281B';
+    ctx.fillText(String(str), x, y);
+    ctx.restore();
+  }
+  wrap(x, y, text, maxW, lh = 18, o = {}) {
+    const ctx = this.ctx;
+    ctx.font = `${o.size || 12}px "Songti SC","Microsoft YaHei",serif`;
+    let line = '', yy = y, outLines = [];
+    for (const ch of String(text)) {
+      if (ctx.measureText(line + ch).width > maxW && line) { outLines.push(line); line = ch; } else line += ch;
+    }
+    if (line) outLines.push(line);
+    outLines.forEach((ln, i) => this.text(x, y + i * lh, ln, Object.assign({ align: 'left' }, o)));
+    return yy + outLines.length * lh;
+  }
+  matrix(x, y, cols, cw, ch, rows, o = {}) {
+    // rows: 二维数组；o.cellColor(v, r, c) 返回底色；o.fmt(v, r, c) 返回文本；o.hl [r,c] 高亮；o.labelsX/o.labelsY 行列标题
+    if (o.labelsX) {
+      for (let c = 0; c < cols; c++) this.text(x + c * cw + cw / 2, y - 13, o.labelsX[c], { size: 11, color: '#6B4E3B' });
+    }
+    if (o.labelsY) {
+      for (let r = 0; r < rows.length; r++) this.text(x - 10, y + r * ch + ch / 2, o.labelsY[r], { size: 11, color: '#6B4E3B', align: 'right' });
+    }
+    for (let r = 0; r < rows.length; r++) {
+      for (let c = 0; c < Math.min(cols, rows[r].length); c++) {
+        const v = rows[r][c];
+        const cx = x + c * cw, cy = y + r * ch;
+        const fill = o.cellColor ? o.cellColor(v, r, c) : '#FFFDF8';
+        const isHl = o.hl && ((Array.isArray(o.hl[0]) ? o.hl.some(p => p[0] === r && p[1] === c) : (o.hl[0] === r && o.hl[1] === c)));
+        this.rect(cx, cy, cw, ch, { fill, stroke: isHl ? '#C25943' : '#8A6F56', lw: isHl ? 2.6 : 1.05, r: 3 });
+        const s = o.fmt ? o.fmt(v, r, c) : String(v);
+        this.text(cx + cw / 2, cy + ch / 2, s, { size: o.size || 12, font: o.mono ? 'mono' : undefined, color: o.textColor ? o.textColor(v, r, c) : '#3B281B' });
+        if (o.hitIds && o.hitIds[r]) this.regHit(cx, cy, cw, ch, o.hitIds[r][c]);
+      }
+    }
+  }
+  bar(x, y, w, h, frac, o = {}) {
+    const f = Math.max(0, Math.min(1, frac));
+    this.rect(x, y, w, h, { fill: o.bg || '#EFE6D5', stroke: o.border || '#B99F82', lw: 1, r: h / 2 });
+    if (f > 0.005) this.rect(x + 1, y + 1, Math.max(2, (w - 2) * f), h - 2, { fill: o.fill || '#C25943', r: (h - 2) / 2 });
+  }
+}
+
+
+const PTS = [
+  {x:0.80, y:1.60, z:56}, {x:1.05, y:1.40, z:62}, {x:0.90, y:1.85, z:52},
+  {x:1.20, y:1.65, z:60}, {x:1.10, y:1.20, z:58}, {x:0.65, y:1.35, z:49},
+  {x:3.60, y:2.80, z:88}, {x:2.90, y:0.30, z:24}
+];
+const NOK = 8, X0 = {x:2.15, y:1.65}, C_TOT = 1.0;
+function gammaS(h, a, cf){
+  if (h < 1e-12) return 0;
+  const c0 = C_TOT*cf, c1 = C_TOT - c0;
+  if (h > a) return c0 + c1;
+  const u = h/a;
+  return c0 + c1*(1.5*u - 0.5*u*u*u);
+}
+function solveLin(Ain, bin){
+  const n = bin.length, M = [];
+  for (let i=0;i<n;i++) M.push(Ain[i].slice().concat([bin[i]]));
+  for (let k=0;k<n;k++){
+    let p=k; for (let i=k+1;i<n;i++) if (Math.abs(M[i][k])>Math.abs(M[p][k])) p=i;
+    const tmp=M[k]; M[k]=M[p]; M[p]=tmp;
+    const piv = Math.abs(M[k][k])<1e-12 ? 1e-12 : M[k][k];
+    M[k][k]=piv;
+    for (let j=k;j<=n;j++) M[k][j]/=piv;
+    for (let i=0;i<n;i++){
+      if (i===k) continue;
+      const f=M[i][k]; if (Math.abs(f)<1e-14) continue;
+      for (let j=k;j<=n;j++) M[i][j] -= f*M[k][j];
+    }
+  }
+  return M.map(row=>row[n]);
+}
+function krigCalc(st){
+  const a = st.param, cf = st.param2/100, n = NOK;
+  const K = [];
+  for (let i=0;i<n;i++){
+    const row = [];
+    for (let j=0;j<n;j++) row.push(gammaS(Math.hypot(PTS[i].x-PTS[j].x, PTS[i].y-PTS[j].y), a, cf));
+    row.push(1); K.push(row);
+  }
+  K.push(Array(n).fill(1).concat([0]));
+  const rhs = [];
+  for (let i=0;i<n;i++) rhs.push(gammaS(Math.hypot(PTS[i].x-X0.x, PTS[i].y-X0.y), a, cf));
+  rhs.push(1);
+  const sol = solveLin(K, rhs), w = sol.slice(0, n), mu = sol[n];
+  const dists = PTS.map(p=>Math.hypot(p.x-X0.x, p.y-X0.y));
+  const iw = dists.map(d=>1/(d*d)), is = iw.reduce((x,y)=>x+y,0), widw = iw.map(v=>v/is);
+  const sumW = w.reduce((x,y)=>x+y,0);
+  const zOK = w.reduce((s,v,i)=>s+v*PTS[i].z,0), zIDW = widw.reduce((s,v,i)=>s+v*PTS[i].z,0);
+  const clOK = w.slice(0,6).reduce((x,y)=>x+y,0), clIDW = widw.slice(0,6).reduce((x,y)=>x+y,0);
+  const varOK = w.reduce((s,v,i)=>s+v*gammaS(dists[i],a,cf),0) + mu;
+  return {a, cf, w, widw, mu, sumW, zOK, zIDW, clOK, clIDW, dists, varOK};
+}
+function parseSampleSel(st){
+  if (st.selected && /^s_(\d+)$/.test(st.selected)) return Number(st.selected.split('_')[1]);
+  return null;
+}
+function compute(st){
+  const k = krigCalc(st), sel = parseSampleSel(st);
+  const wShow = st.mode===1 ? k.widw : k.w;
+  const selTxt = sel!==null ? `样点 S${sel+1}：OK权重 ${nf(k.w[sel],4)} vs IDW ${nf(k.widw[sel],4)}（z=${PTS[sel].z} mg/kg）` : '点击左侧样点柱或右侧条形查看单点明细';
+  return {
+    kpi: [
+      {label:'扎堆簇 6 点总权重（OK vs IDW）', value:`${nf(k.clOK*100,1)}% / ${nf(k.clIDW*100,1)}%`, sub: st.mode===1 ? `当前主看 IDW：孤立 2 点仅分 ${nf((1-k.clIDW)*100,1)}%` : `当前主看 OK：孤立 2 点分得 ${nf((1-k.clOK)*100,1)}%`},
+      {label:'权重无偏约束 Σwᵢ（克里金）', value: nf(k.sumW,6), sub: st.mode===1 ? 'IDW 权重同样归一化 Σw=1' : `拉格朗日乘子 μ = ${nf(k.mu,4)}（已满足约束）`},
+      {label:'待估点预测值 Ẑ（OK vs IDW）', value:`${nf(k.zOK,2)} / ${nf(k.zIDW,2)}`, sub:'克里金局部方差 σ²_K = ' + nf(Math.max(0,k.varOK),4)}
+    ],
+    formula: '[Γ  1;  1ᵀ  0] · [w; μ] = [γ₀; 1] ，  Σwᵢ = 1 ，  Ẑ(x₀) = Σ wᵢ zᵢ',
+    fmlNote: 'Γᵢⱼ = γ(|xᵢ−xⱼ|) 是球状半变异函数矩阵（对角 γ(0)=0），γ₀ᵢ = γ(|xᵢ−x₀|)。解出的 w 即克里金权重，μ 保证 Σw=1。',
+    calc: `参数：变程 a = ${nf(k.a,1)} km，基台 C₀+C₁ = 1.00（归一），块金 C₀ = ${nf(C_TOT*k.cf,2)}、偏基台 C₁ = ${nf(1-C_TOT*k.cf,2)}。\n克里金 8 权重 w = [${k.w.map(v=>nf(v,3)).join(', ')}]，总和 Σw = ${nf(k.sumW,6)}。\n对比：簇 6 点合计权重 OK = ${nf(k.clOK*100,2)}% 对 IDW = ${nf(k.clIDW*100,2)}%（IDW 因只看距离而重复加权扎堆点）。`,
+    teleL: `a=${nf(k.a,1)}km 块金${(k.cf*100).toFixed(0)}%`,
+    teleR: `簇权重 OK ${nf(k.clOK*100,0)}% vs IDW ${nf(k.clIDW*100,0)}%`,
+    cards: [
+      {title:'去冗余效应核验', val:`IDW 簇占比高出 ${nf((k.clIDW-k.clOK)*100,1)} 个百分点`, tone:'good', badge:'信息不重复计票', note:'S7、S8 两颗孤立点在 OK 下拿到显著权重，而在 IDW 下被近处扎堆点挤占；切模式 2 条形上下并读最清楚。'},
+      {title:'负权重与无偏性', val:`最小权重 ${nf(Math.min.apply(null,k.w),4)}`, tone: Math.min.apply(null,k.w)<0?'warn':'good', badge:'BLUE 特性', note:'克里金允许部分权重为负（右图条形向左、左图红细线），靠正权重对冲后总和严格为 1，保证线性无偏。'},
+      {title: sel===null ? '块金与变程作用（可点柱选样点）' : `拾取样点 S${sel+1}（${sel<6?'扎堆簇':'孤立点'}）`, val: sel===null ? `块金占比 ${(k.cf*100).toFixed(0)}% · a=${nf(k.a,1)}km` : `OK ${nf(k.w[sel],4)} / IDW ${nf(k.widw[sel],4)}`, tone:'neutral', badge: sel===null?'γ 结构决定':`z=${PTS[sel].z}`, note: sel===null ? '块金占比拉高到 60% 时随机微尺度变异主导，克里金权重趋于平缓；变程 a 控制多远以外不再空间相关。' : `该样点到 x₀ 距离 ${nf(k.dists[sel],3)} km，观测属性 z=${PTS[sel].z} mg/kg；点击空白重置或点其他柱切换。`}
+    ]
+  };
+}
+function drawLeft(E, st, m, u, flow){
+  E.slab(1.58, -0.08);
+  const k = krigCalc(st), sel = parseSampleSel(st);
+  const wx = x => (x - 2.15)*0.68, wy = y => (y - 1.55)*0.78;
+  const barH = z => 0.08 + (z/100)*0.64;
+  const tx = wx(X0.x), ty = wy(X0.y);
+  // 扎堆簇地面虚线圈
+  E.ring(wx(1.02), wy(1.52), 0.012, 0.54, 40, {stroke:'rgba(176,95,40,0.7)', lw:1.8, dash:[5,4], alpha:0.8, bias:0.05});
+  E.text([wx(0.15), wy(0.62), 0.05], '虚线圈内：扎堆簇 S1–S6', {size:8.8, bg:'#FFF7E6', border:'#C98A3B', color:'#8A5318'});
+  // 样点间两两短虚线（表示矩阵 Γ 内部距离关系，仅在与选中样点相关时强调）
+  if (sel!==null){
+    for (let j=0;j<NOK;j++){
+      if (j===sel) continue;
+      E.line([wx(PTS[sel].x),wy(PTS[sel].y),0.02],[wx(PTS[j].x),wy(PTS[j].y),0.02],{stroke:'rgba(90,110,130,0.45)',lw:1,dash:[3,3]});
+    }
+  }
+  // 先画权重连线（按模式）
+  const drawLinks = (weights, color, dxOff, dashArr) => {
+    weights.forEach((w,i)=>{
+      const sx = wx(PTS[i].x)+dxOff, sy = wy(PTS[i].y), sz = barH(PTS[i].z);
+      const lz = (i===sel)?0.20:Math.max(0.03,(st.mode===1?k.zIDW:k.zOK)/100*0.64+0.08);
+      const col = (st.mode!==1 && w<0) ? '#C4382A' : color;
+      E.line([sx, sy, sz], [tx+dxOff, ty, lz], {stroke:col, lw: Math.max(1.2, Math.abs(w)*24), dash: dashArr || (w<0?[4,3]:null), alpha: (i===sel||sel===null)?0.92:0.45, bias:-0.15});
+    });
+  };
+  if (st.mode===0) drawLinks(k.w, '#2B9C96', 0, null);
+  else if (st.mode===1) drawLinks(k.widw, '#E0862B', 0, null);
+  else { drawLinks(k.w, '#2B9C96', -0.035, null); drawLinks(k.widw, '#E0862B', 0.035, [5,3]); }
+  // 8 个样点立体柱
+  PTS.forEach((p,i)=>{
+    const bh = barH(p.z), isSel = i===sel;
+    const col = i<6 ? '#D9984A' : '#5B8CC0';
+    E.box(wx(p.x), wy(p.y), 0, 0.14, 0.14, bh, {top: isSel?'#FFE082':col, front:mixHex(col,'#3B281B',0.14), side:mixHex(col,'#3B281B',0.25), stroke:isSel?'#C25943':'#4A3B2A', lw:isSel?2:0.8, bias:isSel?-0.2:0});
+    E.text([wx(p.x) + (i<6? (i%3-1)*0.07 : 0), wy(p.y), bh+0.08 + (i<6?(i%2)*0.05:0)], `S${i+1}`, {size:9, bg: isSel?'#FCEAD9':'#FFFDF8', border:isSel?'#C25943':'#D5C7B2', color:'#3B281B', bias:-0.35});
+    E.hit([wx(p.x), wy(p.y), bh], `s_${i}`, 24);
+  });
+  // 待估点目标柱与金环（高度按 OK 估计或模式估计值）
+  const zEst = st.mode===1 ? k.zIDW : k.zOK, hz = barH(zEst);
+  E.cyl(tx, ty, 0, 0.12, hz, {top:'#F5C85C', side:'rgba(245,200,92,0.42)', stroke:'#8C5A1E', alpha:0.88}, 24);
+  E.ring(tx, ty, hz+0.01, 0.14, 32, {fill:'#FFF3C4', stroke:'#C25943', lw:2.2, bias:-0.3});
+  E.text([tx, ty, hz+0.16], `x₀ 估计 ${nf(zEst,1)}`, {size:9.5, bg:'#FFF3C4', border:'#C25943', color:'#8C3322', bias:-0.4});
+}
+function wShowForLabel(st,k,i){ return st.mode===1 ? k.widw[i] : k.w[i]; }
+function drawRight(R, st, m, u, flow){
+  R.begin();
+  const W = R.w, H = R.h, k = krigCalc(st), sel = parseSampleSel(st);
+
+  // 上半：球状半变异函数曲线
+  R.text(18, 15, '球状半变异函数 γ(h) 曲线（归一化基台 C₀+C₁ = 1）', {size:10.5, align:'left', weight:800});
+  const vx0 = 46, vy0 = 34, vw = Math.min(360, W-110), vh = 116;
+  const hMax = 4.4, gMax = 1.25;
+  const X = h => vx0 + (h/hMax)*vw, Y = g => vy0 + vh - (g/gMax)*vh;
+  R.rect(vx0, vy0, vw, vh, {fill:'#FFFCF5', stroke:'#D4C6B0', lw:1});
+  // 变程外基台上方背景带
+  R.line(vx0, Y(1), vx0+vw, Y(1), {stroke:'#B58E3B', lw:1.3, dash:[6,4]});
+  R.text(vx0+vw-4, Y(1)-9, `基台 Sill=C₀+C₁=1.00`, {size:8.8, align:'right', color:'#8A641B', weight:700});
+  // 块金截距跳变虚线
+  R.line(X(0.03), Y(0), X(0.03), Y(C_TOT*k.cf), {stroke:'#B83B28', lw:2, dash:[3,2]});
+  R.circle(X(0.03), Y(0), 2.8, {fill:'#B83B28'});
+  R.text(vx0+62, Y(0.55*k.cf)+8, `块金 C₀=${nf(C_TOT*k.cf,2)}`, {size:8.8, color:'#B83B28', weight:700});
+  // 变程竖虚线
+  R.line(X(k.a), vy0+6, X(k.a), vy0+vh, {stroke:'#3D7B6E', lw:1.5, dash:[4,3]});
+  R.text(X(k.a)+4, vy0+vh-10, `变程 a=${nf(k.a,1)}`, {size:8.8, align:'left', color:'#2D6B5E', weight:700});
+  // 曲线本体
+  const curvePts = [];
+  for (let i=0;i<=90;i++){ const h = 0.02 + (hMax-0.02)*i/90; curvePts.push([X(h), Y(gammaS(h, k.a, k.cf))]); }
+  for (let i=1;i<curvePts.length;i++) R.line(curvePts[i-1][0], curvePts[i-1][1], curvePts[i][0], curvePts[i][1], {stroke:'#3C6E91', lw:2.4});
+  // 样点两两距离对应的 γ 点（绿）与样点-待估点距离（金）
+  for (let i=0;i<NOK;i++){
+    const ht = k.dists[i];
+    R.circle(X(ht), Y(gammaS(ht,k.a,k.cf)), 4.2, {fill:'#E9B44C', stroke:'#8C5A1E', lw:1});
+    for (let j=i+1;j<NOK;j++){
+      const hij = Math.hypot(PTS[i].x-PTS[j].x, PTS[i].y-PTS[j].y);
+      R.circle(X(hij), Y(gammaS(hij,k.a,k.cf)), 2.4, {fill:'#5E8C61'});
+    }
+  }
+  R.text(vx0+12, vy0+14, '● 金点：样点到 x₀ 距离   ● 绿点：样点间距离', {size:8.6, align:'left', color:'#5E4634', bg:'rgba(255,253,248,0.88)', weight:700});
+  R.text(vx0+vw/2, vy0+vh+12, `距离 h（km）0 → ${hMax}｜C₁ 偏基台=${nf(1-C_TOT*k.cf,2)}`, {size:8.8, color:'#5E4634'});
+
+  // 下半：权重条形对比
+  const by0 = vy0 + vh + 34;
+  R.text(18, by0-6, `样点权重（S1–S6 扎堆簇 / S7–S8 孤立）  青=OK ${st.mode===1?'(未激活)':''}  橙=IDW(p=2)`, {size:10, align:'left', weight:800});
+  const axisX = 108, scW = 540, rowH = st.mode===2 ? 22 : 21;
+  // 负值侧底纹提示
+  R.line(axisX, by0+6, axisX, by0+6+NOK*rowH, {stroke:'#5E4634', lw:1.2});
+  for (let i=0;i<NOK;i++){
+    const yy = by0 + 12 + i*rowH, isSel = i===sel;
+    R.rect(12, yy-9, W-28, rowH-1, {fill: isSel?'rgba(245,200,92,0.20)':(i<6?'rgba(217,152,74,0.07)':'rgba(91,140,192,0.06)'), r:3});
+    R.text(28, yy, `S${i+1}`, {size:9.5, font:'mono', weight:800, color:i<6?'#8A5318':'#2B5B8C'});
+    R.text(52, yy, i<6?'簇':'孤', {size:8.5, color:'#7A6A55'});
+    const drawWBar = (w, yc, hh, colPos, tag) => {
+      const pxEnd = axisX + w*scW;
+      const left = Math.min(axisX, pxEnd), ww = Math.max(0.8, Math.abs(pxEnd-axisX));
+      R.rect(left, yc-hh/2, ww, hh, {fill: w>=0?colPos:'#C4382A', stroke: w<0?'#7D2216':null, lw:0.5, r:1.5});
+      if (w>=0) R.text(pxEnd+6, yc, '+'+nf(w,3), {size:8.5, font:'mono', align:'left', color:'#3B281B', weight:700});
+      else R.text(axisX+5, yc, nf(w,3), {size:8.5, font:'mono', align:'left', color:'#B0281B', weight:800});
+    };
+    if (st.mode===0) drawWBar(k.w[i], yy, 10, '#2B9C96');
+    else if (st.mode===1) drawWBar(k.widw[i], yy, 10, '#E0862B');
+    else { drawWBar(k.w[i], yy-5, 7, '#2B9C96'); drawWBar(k.widw[i], yy+5, 7, '#E0862B'); }
+    R.regHit(12, yy-10, W-28, rowH, `s_${i}`);
+  }
+  // 右侧簇汇总卡（放在条形右侧空区 x = axisX+235 起，当 W 足够宽）
+  const cxr = axisX + 235, rwr = W - cxr - 14;
+  if (rwr > 125) {
+    const cyCard = by0 + 10;
+    R.rect(cxr, cyCard, rwr, 72, {fill:'#FFFDF8', stroke:'#CDBBA2', lw:1.2, r:6});
+    R.text(cxr+8, cyCard+14, '扎堆簇 6 点总权重', {size:9.5, align:'left', weight:800});
+    R.text(cxr+8, cyCard+32, `OK: ${nf(k.clOK*100,1)}%`, {size:9.5, align:'left', color:'#1F7E79', font:'mono', weight:800});
+    R.bar(cxr+8, cyCard+42, rwr-16, 7, k.clOK, {fill:'#2B9C96', bg:'#EAF4F3'});
+    R.text(cxr+8, cyCard+60, `IDW: ${nf(k.clIDW*100,1)}%`, {size:9.5, align:'left', color:'#B86518', font:'mono', weight:800});
+    const yy2 = cyCard + 84;
+    R.rect(cxr, yy2, rwr, 66, {fill:'#FFFDF8', stroke:'#CDBBA2', lw:1.2, r:6});
+    R.text(cxr+8, yy2+14, '孤立 2 点总权重', {size:9.5, align:'left', weight:800});
+    R.text(cxr+8, yy2+32, `OK: ${nf((1-k.clOK)*100,1)}%`, {size:9.5, align:'left', color:'#1F7E79', font:'mono', weight:700});
+    R.text(cxr+8, yy2+50, `IDW: ${nf((1-k.clIDW)*100,1)}%`, {size:9.5, align:'left', color:'#B86518', font:'mono', weight:700});
+  }
+}
+
+
+(function(){
+  'use strict';
+  window.__ERRORS__ = [];
+  window.addEventListener('error', function(e){ window.__ERRORS__.push(String(e.message || e)); });
+  const CONFIG = {"code": "9-2", "steps": [{"short": "具象痛点", "sub": "样点扎堆的麻烦", "leftTitle": "8 个观测样点柱与待估金点", "rightTitle": "样点平面布点与距离预览", "intuition_title": "找 10 个同学打听食堂饭菜：6 个是同桌死党口径一模一样，另 2 个在不同校区——你会把 90% 权重押给那 6 人吗？", "intuition": "做空间插值也是打听消息：离待估点近的消息灵通重要，但如果好几个人彼此紧挨着、知道的是同一套重复消息，就该把他们的「合计票数」打折，多听听远处独立来源的意见。", "def_text": "空间插值利用已知样点属性值 zᵢ 的线性组合估计未采样点值：Ẑ(x₀) = Σ wᵢ zᵢ。反距离加权 IDW 按距离远近直接给权重 wᵢ ∝ dᵢ^(−p)；普通克里金则依据样点间空间相关结构（半变异函数）优化权重。", "points": ["左图 S1–S6（前 6 根暖色柱）聚成一团，S7、S8 两根孤柱离得较远；金色圆环位置是要预测的待估点 x₀。", "点击任意一根样点柱可在右图查看它的单独权重数值与对估计值的贡献。"], "logic_note": "如果只看预测值 Ẑ（默认参数下 OK≈56.9、IDW≈56.2 很接近），你会误以为两种方法权重差不多；但拆开权重看，分配结构相差一倍——理解机制要看权重而不只看最后一个数。"}, {"short": "空间抽象", "sub": "球状半变异函数 γ(h)", "leftTitle": "样点间距尺与相关衰减示意", "rightTitle": "球状 γ(h) 曲线三参数", "intuition_title": "相距 10 米的两个土样成分肯定像，相距 10 公里就没准了——测一测「差多远就变得不像」", "intuition": "半变异函数 γ(h) 衡量「相距 h 的两个点，属性差一半的平方期望」：距离越近，差值平方越小（γ 小）；拉远到一定程度后差异不再随距离变化，就躺平到一条水平线（基台值）上。", "def_text": "球状（Spherical）半变异函数模型（基台 C₀+C₁=1 归一化口径）：h=0 时 γ=0；0<h≤a 时 γ(h) = C₀ + C₁·[1.5(h/a) − 0.5(h/a)³]；h>a 时 γ(h) = C₀ + C₁ = 1。块金 C₀ 为短距非空间随机噪声，C₁ 为偏基台，a 为变程。", "points": ["右上图画出了实时 γ(h) 曲线：横轴距离 h (km)、纵轴 γ，绿点是 8 个样点两两距离真实落在曲线上的位置。", "拖动变程 a 滑块看上升段「拐弯躺平」的位置左右移动；拖动块金占比看左侧纵向截距台阶 C₀ 升降。"], "logic_note": "变程 a 的物理含义：距离超过 a 的两个样点在该模型下不再具有可建模的空间相关（对应协方差降为 0）；所以 x₀ 到某样点距离若超过 a，该样点对估计的独立作用方式就会显著改变。"}, {"short": "核心机理", "sub": "解增广矩阵方程", "leftTitle": "连线粗细 = 权重绝对大小", "rightTitle": "克里金方程结构与权重条形", "intuition_title": "克里金像解一道联立方程：既要猜准 x₀ 的值，又要死守「权重加起来恰好等于 1」这条铁律", "intuition": "为什么多一行多一列多出一个 μ？因为光靠 γ 去分配权重，并不能自动保证所有权重加起来是 1（万一加起来只有 0.8，估计值就被整体缩小了 20%，产生偏差！）。加一个拉格朗日乘子 μ，专门逼 Σwᵢ=1 成立。", "def_text": "普通克里金线性方程组（半变异函数形式）：前 n 个方程满足 Σⱼ wⱼ γ(xⱼ−xᵢ) + μ = γ(xᵢ−x₀)（i=1..n），外加约束方程 Σᵢ wᵢ = 1。矩阵形式为 [Γ  1; 1ᵀ  0]·[w; μ] = [γ₀; 1]，规模为 (n+1)×(n+1)。", "points": ["左图中每条从样点柱顶连向金环的连线：线越粗表示分给该点的权重 w 越大；蓝色虚线/红棕细线表示负权重（向外反向修正）。", "下方公式卡显示实时算出的 Σwᵢ（精确到 6 位小数，恒为 1.000000）。"], "logic_note": "半变异函数形式下 Γ 的对角线元素是 γ(0)=0（同一点与自身距离为 0，半变异函数严格归零），不要误填成基台值——填错对角线等于改变了块金结构。"}, {"short": "边界对撞", "sub": "扎堆去冗余实战", "leftTitle": "切 OK / IDW 看连线此消彼长", "rightTitle": "逐点 OK 与 IDW 权重对比条形", "intuition_title": "同 6 个扎堆点，IDW 给它们加起来 86% 的话语权，克里金只给 55%——多出来的票投给了远处的孤立点", "intuition": "IDW 的公式只看每个点到 x₀ 的距离：这 6 个点离 x₀ 都不算远，于是每人都分到一份不小的权重，加起来近九成，远处两点各只剩零头。克里金知道这 6 人是一条绳上的蚂蚱（相互距离 h 小、γ 小、高度相关），自动给他们内部「均摊+抵减」，把整体预算腾出来给远处独立的 S7、S8。", "def_text": "去冗余效应（Declustering effect）：当样本在空间上聚集不均匀时，克里金权重通过相关结构矩阵自动降低密集样点组的累积权重，缓解样点密集区对插值估计的过度支配。", "points": ["切到模式 2（同屏对比）：右下条形每行上半格青色是克里金 w、下半格橙色是 IDW w；左侧连线青色与橙色并排伸到待估点。", "注意看 S1 号点（在簇里离别的簇点太近）的克里金权重变成 −0.050，向零轴左方画出了红色条形。"], "logic_note": "克里金负权重并不违反物理逻辑，因为它只是一个线性无偏组合的系数：带符号权重相乘求和后仍满足期望无偏 E[Ẑ]=E[Z]，与 IDW 恒非负但可能带偏是不同的设计哲学。"}, {"short": "解决步骤", "sub": "块金变大时向均值退化", "leftTitle": "拉大块金比例看克里金权重趋平", "rightTitle": "参数敏感性与工程操作步骤", "intuition_title": "如果测出来的值里九成都是随机误差噪声，邻居关系就不靠谱了——克里金干脆谁都不偏信，往平均靠", "intuition": "块金占比 C₀/(C₀+C₁) 调到 60% 意味着绝大部分变异是随机微尺度波动、空间结构很弱。这时所有距离下的 γ 都差不多高，克里金自然把权重摊得更均匀（趋近于均值估计），不再大胆押宝最近邻。", "def_text": "块金效应强（C₀ 占基台比例高）意味着短距离内空间自相关弱、有效空间信息少；相反块金小、变程大则空间结构连续，克里金能更有效利用邻近信息做精细内插。完整插值流程还须进行交叉验证（Leave-One-Out）检验误差。", "points": ["拖动块金占比滑块从 5% 拉到 60%，观察下方 OK 权重条形越来越平缓、负权重逐渐消失。", "右侧给出 ArcGIS Geostatistical Wizard（地统计向导）实操五步法，与算法一一对应。"], "logic_note": "教材提的「空间插值三层次」可记作：①几何确定性方法（IDW、样条，不看概率模型）→ ②地统计克里金方法（依赖半变异函数结构建模）→ ③结合地形的专业模型插值（需物理过程辅助）。"}], "sliders": [{"label": "球状模型变程 a（空间相关最大作用距离）", "min": 0.8, "max": 4.0, "step": 0.1, "init": 1.8, "unit": "km", "hints": ["1.0 km 短程相关", "1.8 km 适中变程", "3.6 km 远程相关"]}, {"label": "块金占比 C₀/(C₀+C₁)（基台归一为 1）", "min": 5, "max": 60, "step": 5, "init": 15, "unit": "%", "hints": ["5% 微尺度噪声很小", "15% 常规块金", "60% 噪声主导"]}], "modePrompt": "切换权重方案可视化方式", "modes": [{"title": "普通克里金 OK 权重", "sub": "青色连线解 (n+1) 阶克里金方程组", "val": 1.8, "val2": 15}, {"title": "反距离加权 IDW 权重", "sub": "橙色连线按 1/d² 归一化（幂 p=2）", "val": 1.8, "val2": 15}, {"title": "OK 与 IDW 同屏叠加对比", "sub": "左柱连线与右条形同时对照两法", "val": 1.8, "val2": 15}], "sop": [{"title": "布设样点并计算两两距离矩阵", "detail": "整理 n 个已知属性样点坐标与实测值 zᵢ，计算每对样点空间距离 h_ij 及各样点到待估点 x₀ 的距离 d(x_i, x₀)。", "step": 0}, {"title": "拟合球状半变异函数模型 γ(h)", "detail": "依据区域化变量空间结构选模型参数：块金值 C₀（测量误差与微尺度变异）、偏基台 C₁（空间结构变异幅度）、变程 a（空间自相关有效距离）；h=0 时 γ=0，h≥a 达到基台 C₀+C₁。", "step": 1}, {"title": "组装 n+1 阶克里金矩阵方程", "detail": "矩阵 K 主体为各样点间 γ(x_i−x_j)（i=j 时 γ(0)=0），增广最后一行/列全为 1、右下角 0（拉格朗日乘子 μ 项）；右端向量为待估点与各样点的 γ(x_i−x₀) 以及常数 1。", "step": 2}, {"title": "求解线性方程组得权重 wᵢ", "detail": "用高斯消元（部分主元消去）解增广方程组得到 n 个权重 w_i 和拉格朗日乘子 μ，严格满足普通克里金无偏约束 Σwᵢ = 1。", "step": 3}, {"title": "加权求和得插值估计 Ẑ(x₀)", "detail": "Ẑ(x₀) = Σ wᵢ zᵢ，并可进一步算克里金估计方差 σ²_K = Σ wᵢ γ(x_i−x₀) + μ 评价局部插值不确定性。", "step": 4}, {"title": "与 IDW 等方法对照评估权重合理性", "detail": "检查扎堆簇总权重是否被过度集中（IDW 易受样点密度偏倚影响），判断块金占比是否过大（块金接近基台时空间自相关弱、克里金趋近简单均值）。", "step": 5}], "quiz": {"q": "普通克里金与普通 IDW 面对「6 个样点密集扎堆在一处、另外 2 个样点远在两端」的布点格局时，两者对扎堆簇 6 点的权重分配有什么不同？为什么克里金会出现个别点权重为负？", "options": ["A. 两者完全一样，都把扎堆簇权重推得更高，因为距离近的点总是优先", "B. 克里金通过半变异函数矩阵识别扎堆点彼此高度相关、信息重复，把簇 6 点总权重压低并分给较远的独立信息点；负权重源于增广方程组的「无偏约束 Σwᵢ=1」，用以修正局部趋势与抵消冗余高估值（克里金因此称最佳线性无偏估计 BLUE）", "C. 克里金严禁任何负权重，出现负数说明电脑程序算错了必须手工改成 0"], "answer": 1, "explain": "本页实测计算默认参数下：簇 6 点合计权重克里金约 54.6%，而 IDW 高达 85.7%；克里金给两颗孤立点合计 45% 以上权重，簇内个别过近冗余点出现负权重（如 −0.050）。只要所有权重和为 1，估计式就是无偏的——负权重是数学上的正常组成，不是程序故障。"}, "r3": false, "cam": null, "camZoom": 0.78, "lookZ": 0.3, "panY": 0, "r3Cam": [-0.62, 0.58, 1.0], "r3Zoom": 1.0, "r3LookZ": 0.35};
+  const byId = id => document.getElementById(id);
+  const __SLIDER_FMTS__ = [v => Number(v).toFixed(1) + ' km',v => Number(v).toFixed(0) + '%'];
+  CONFIG.sliders.forEach((sl, i) => { if (__SLIDER_FMTS__[i]) sl.fmt = __SLIDER_FMTS__[i]; });
+
+  // 画布双引擎：左 Ink3D 3D 空间场景，右 Ink3D（支持 3D 抽象结构）+ Flat2D（支持二维矩阵/图表，绘图函数按 R.kind 选用）
+  const E_L = new Ink3D(byId('cvL'));
+  const E_R3 = new Ink3D(byId('cvR'));
+  const F_R2 = new Flat2D(byId('cvR'));
+  const R_ADAPTER = {
+    kind: 'dual2d',
+    get w(){ return F_R2.w; }, get h(){ return F_R2.h; },
+    // 二维接口代理
+    begin(){ F_R2.begin(); }, rect(...a){ return F_R2.rect(...a); }, line(...a){ return F_R2.line(...a); },
+    arrow(...a){ return F_R2.arrow(...a); }, circle(...a){ return F_R2.circle(...a); }, text(...a){ return F_R2.text(...a); },
+    poly(...a){ return F_R2.poly(...a); }, matrix(...a){ return F_R2.matrix(...a); }, bar(...a){ return F_R2.bar(...a); },
+    wrap(...a){ return F_R2.wrap(...a); }, regHit(...a){ return F_R2.regHit(...a); },
+    // 三维接口代理（供右视窗画 3D 树/层叠体等场景，在调用前可设 R.use3D=true）
+    use3D: false,
+    project(...a){ return E_R3.project(...a); },
+    box(...a){ E_R3.box(...a); }, ring(...a){ E_R3.ring(...a); }, slab(...a){ E_R3.slab(...a); },
+    cyl(...a){ E_R3.cyl(...a); }, hit(...a){ E_R3.hit(...a); }, setView(...a){ E_R3.setView(...a); }
+  };
+  const R3_PROXY = {
+    get items(){ return E_R3.items; }, set items(v){ E_R3.items = v; },
+    project: (...a) => E_R3.project(...a),
+    poly: (...a) => E_R3.poly(...a), line: (...a) => E_R3.line(...a), path: (...a) => E_R3.path(...a),
+    arrow: (...a) => E_R3.arrow(...a), dot: (...a) => E_R3.dot(...a), text: (...a) => E_R3.text(...a),
+    box: (...a) => E_R3.box(...a), cyl: (...a) => E_R3.cyl(...a), ring: (...a) => E_R3.ring(...a), slab: (...a) => E_R3.slab(...a),
+    hit: (...a) => E_R3.hit(...a), setView: (...a) => E_R3.setView(...a), clear: () => E_R3.clear()
+  };
+
+  // 右侧渲染器：st.r3 = true 表示当前专题右侧是 3D 结构，否则是二维图表
+  function drawRightAll(st, m, u, flow){
+    if (CONFIG.r3) {
+      R_ADAPTER._3d = true;
+      E_R3.clear();
+      drawRight(E_R3, st, m, u, flow);
+      E_R3.flush();
+    } else {
+      R_ADAPTER._3d = false;
+      drawRight(R_ADAPTER, st, m, u, flow);
+    }
+  }  E_R3.onPick = function(id){ state.selected = (state.selected === id ? null : id); refreshPanels(); };
+  E_L.onPick = function(id){ state.selected = (state.selected === id ? null : id); refreshPanels(); };
+  F_R2.onPick = function(id){ state.selected = (state.selected === id ? null : id); refreshPanels(); };
+
+  const DUR = 6.0; // 每步单轮演示 6 秒循环
+  const state = {
+    step: 0, tStep: 0, playing: true, autoNext: false,
+    param: CONFIG.sliders[0].init, param2: (CONFIG.sliders[1] ? CONFIG.sliders[1].init : 0),
+    mode: 0, selected: null
+  };
+
+  function fmtNum(v){
+    if (typeof v !== 'number') return String(v);
+    if (!isFinite(v)) return '0';
+    return Math.abs(v) >= 100 ? v.toFixed(1) : (Math.abs(v) >= 10 ? v.toFixed(2) : v.toFixed(3)).replace(/0+$/,'').replace(/\.$/,'');
+  }
+
+  // 构建五步 Tab
+  const nav = byId('stepNav');
+  CONFIG.steps.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'step-tab'; b.dataset.step = i;
+    b.innerHTML = `<span class="step-num">${i+1}</span><div style="min-width:0;flex:1"><div class="st-title">${s.short}</div><div class="st-sub">${s.sub}</div></div>`;
+    b.addEventListener('click', () => { state.autoNext = false; syncPlayBtns(); setStep(i); });
+    nav.appendChild(b);
+  });
+
+  // 构建滑块（支持 1 或 2 个）
+  const slBoxes = byId('sliderBlocks');
+  const sliderEls = [];
+  CONFIG.sliders.forEach((sl, i) => {
+    const box = document.createElement('div');
+    box.className = 'ctl-block';
+    box.innerHTML = `<div class="ctl-label"><span>${sl.label}</span><span class="ctl-val" id="slVal${i}"></span></div>`
+      + `<input type="range" class="journal-slider" id="slParam${i}" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${sl.init}">`
+      + `<div class="slider-hints">${(sl.hints || ['低', '中', '高']).map(h => `<span>${h}</span>`).join('')}</div>`;
+    slBoxes.appendChild(box);
+    const input = box.querySelector('input');
+    input.addEventListener('input', () => {
+      if (i === 0) state.param = Number(input.value); else state.param2 = Number(input.value);
+      refreshPanels();
+    });
+    sliderEls.push(input);
+  });
+
+  // 模式按钮
+  byId('modePrompt').textContent = CONFIG.modePrompt;
+  const modeBox = byId('modeBtns');
+  CONFIG.modes.forEach((m, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'mode-btn';
+    b.innerHTML = `<div class="mt">${m.title}</div><div class="ms">${m.sub || ''}</div>`;
+    b.addEventListener('click', () => {
+      state.mode = idx;
+      if (typeof m.val === 'number') state.param = m.val;
+      if (typeof m.val2 === 'number') state.param2 = m.val2;
+      sliderEls[0].value = state.param;
+      if (sliderEls[1]) sliderEls[1].value = state.param2;
+      refreshPanels();
+    });
+    modeBox.appendChild(b);
+  });
+
+  // 解决步骤 SOP
+  const sopBox = byId('sopSteps');
+  CONFIG.sop.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'sop-step';
+    d.innerHTML = `<span class="sop-n">S${i+1}</span><div class="sop-t">${s.title}</div><div class="sop-d">${s.detail}</div>`;
+    d.addEventListener('click', () => {
+      const targetStep = Math.min(4, (s.step !== undefined ? s.step : Math.min(4, i)));
+      state.autoNext = false; syncPlayBtns(); setStep(targetStep);
+    });
+    sopBox.appendChild(d);
+  });
+  sopBox.style.setProperty('--sop-n', String(CONFIG.sop.length));
+
+  // 先猜
+  byId('quizQ').textContent = '课堂先猜：' + CONFIG.quiz.q;
+  const qOpts = byId('quizOpts');
+  CONFIG.quiz.options.forEach((opt, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sketch-btn quiz-opt';
+    b.textContent = opt;
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.quiz-opt').forEach(x => x.classList.remove('active-pill'));
+      b.classList.add('active-pill');
+      const fb = byId('quizFeedback');
+      const ok = idx === CONFIG.quiz.answer;
+      fb.innerHTML = (ok ? '<b style="color:#2D5A27">✓ 判断正确：</b>' : '<b style="color:#B83B28">✗ 再对照两侧视图看一次：</b>') + CONFIG.quiz.explain;
+      byId('quizStamp').style.display = ok ? '' : 'none';
+    });
+    qOpts.appendChild(b);
+  });
+
+  function setStep(i){
+    state.step = Math.max(0, Math.min(CONFIG.steps.length - 1, i));
+    state.tStep = 0;
+    refreshPanels();
+  }
+
+  function syncPlayBtns(){
+    byId('btnPlay').textContent = state.playing ? '⏸ 暂停动画' : '▶ 播放动画';
+    byId('btnAutoNext').textContent = state.autoNext ? '五步连播：开' : '五步连播：关';
+    byId('btnAutoNext').classList.toggle('active-pill', state.autoNext);
+  }
+
+  function refreshPanels(){
+    const st = state.step, sc = CONFIG.steps[st];
+    document.querySelectorAll('.step-tab').forEach((b, i) => {
+      b.classList.toggle('active', i === st);
+      b.classList.toggle('done', i < st);
+    });
+    byId('stageBadge').textContent = `STEP 0${st + 1}`;
+    byId('viewTitleL').textContent = sc.leftTitle || '具象空间实景';
+    byId('viewTitleR').textContent = sc.rightTitle || '抽象结构表达';
+    byId('itTitle').textContent = sc.intuition_title || sc.short;
+    byId('itBody').textContent = sc.intuition || '';
+    byId('itDef').textContent = '准确定义：' + (sc.def_text || '');
+    byId('itPoints').innerHTML = (sc.points || []).map(p => `<li>${p}</li>`).join('');
+    byId('logicNote').textContent = sc.logic_note || '';
+
+    const m = compute(state);
+    byId('teleL').textContent = m.teleL || '';
+    byId('teleR').textContent = m.teleR || '';
+    byId('capL').textContent = sc.capL || sc.sub;
+    byId('capR').textContent = sc.capR || '左图实体与右图结构同步高亮（可点击联动）';
+    byId('narrText').textContent = sc.narr || (sc.intuition + ' ' + (sc.logic_note || ''));
+    byId('narrStep').textContent = `STEP 0${st + 1}`;
+    byId('fmlBox').innerHTML = `<div class="fml-main">${m.formula || sc.formula || ''}</div><div class="fml-note">${m.fmlNote || sc.fmlNote || ''}</div>`;
+    byId('calcBox').textContent = m.calc || '';
+    byId('kpiBox').innerHTML = (m.kpi || []).slice(0,3).map(k =>
+      `<div class="kpi-row"><span class="kpi-lb">${k.label}</span><span class="kpi-val">${k.value}</span><span class="kpi-sub">${k.sub || ''}</span></div>`
+    ).join('');
+    byId('stateLine').textContent = `当前：模式「${CONFIG.modes[state.mode].title}」 · 参数1 = ${CONFIG.sliders[0].fmt ? CONFIG.sliders[0].fmt(state.param) : fmtNum(state.param)}${CONFIG.sliders[1] ? ' · 参数2 = ' + (CONFIG.sliders[1].fmt ? CONFIG.sliders[1].fmt(state.param2) : fmtNum(state.param2)) : ''}${state.selected !== null ? ' · 选中 ' + state.selected : ''}`;
+
+    byId('sliderBlocks').querySelectorAll('.ctl-val').forEach((el, i) => {
+      const sl = CONFIG.sliders[i];
+      const v = i === 0 ? state.param : state.param2;
+      el.textContent = sl.fmt ? sl.fmt(v) : (fmtNum(v) + (sl.unit ? (' ' + sl.unit) : ''));
+    });
+
+    document.querySelectorAll('.mode-btn').forEach((b, i) => b.classList.toggle('active-pill', i === state.mode));
+    document.querySelectorAll('.sop-step').forEach((d, i) => {
+      d.classList.toggle('on', i === (sc.sop_index !== undefined ? sc.sop_index : Math.min(CONFIG.sop.length-1, st)));
+    });
+    byId('sopActiveTitle').textContent = '当前对应：' + (CONFIG.sop[sc.sop_index !== undefined ? sc.sop_index : 0].title);
+
+    // 三张实时状态对照卡
+    byId('cmpBox').innerHTML = (m.cards || []).slice(0,3).map(c => {
+      const tone = c.tone || 'neutral';
+      return `<div class="sketch-box st-card ${tone}"><div class="stc-top"><span class="stc-name">${c.title}</span><span class="stc-badge">${c.badge || (tone==='good'?'推荐':tone==='warn'?'注意':'参考')}</span></div><div class="stc-val">${c.val}</div><div class="stc-note">${c.note || ''}</div></div>`;
+    }).join('');
+  }
+
+  // 控制按钮
+  byId('btnPlay').addEventListener('click', () => { state.playing = !state.playing; syncPlayBtns(); });
+  byId('btnAutoNext').addEventListener('click', () => {
+    state.autoNext = !state.autoNext;
+    if (state.autoNext) state.playing = true;
+    syncPlayBtns();
+  });
+  byId('btnReplay').addEventListener('click', () => { state.tStep = 0; state.playing = true; syncPlayBtns(); });
+  const scrub = byId('scrubTime');
+  scrub.addEventListener('input', () => {
+    state.tStep = (Number(scrub.value) / 1000) * DUR;
+    state.playing = false; syncPlayBtns();
+  });
+  document.querySelectorAll('.cam-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const preset = b.dataset.cam;
+      if (preset === 'iso') E_L.setView(-0.62, 0.58, CONFIG.camZoom || 1.0);
+      else if (preset === 'top') E_L.setView(0, 1.52, (CONFIG.camZoom || 1.0) * 1.04);
+      else if (preset === 'front') E_L.setView(0, 0.10, (CONFIG.camZoom || 1.0) * 1.05);
+      else if (preset === 'reset') { E_L.setView(-0.62, 0.58, CONFIG.camZoom || 1.0); E_L.lookZ = CONFIG.lookZ || 0.35; E_L.panY = CONFIG.panY || 0; }
+      if (CONFIG.r3) {
+        if (preset === 'iso' || preset === 'reset') E_R3.setView(-0.62, 0.58, CONFIG.r3Zoom || 1.0);
+        else if (preset === 'top') E_R3.setView(0, 1.52, CONFIG.r3Zoom || 1.0);
+        else if (preset === 'front') E_R3.setView(0, 0.10, CONFIG.r3Zoom || 1.0);
+      }
+      document.querySelectorAll('.cam-btn').forEach(x => x.classList.toggle('on', x === b && preset !== 'reset'));
+    });
+  });
+
+  if (CONFIG.cam) { E_L.tyaw = E_L.yaw = CONFIG.cam[0]; E_L.tpitch = E_L.pitch = CONFIG.cam[1]; E_L.tzoom = E_L.zoom = CONFIG.cam[2]; }
+  if (typeof CONFIG.lookZ === 'number') E_L.lookZ = CONFIG.lookZ;
+  if (typeof CONFIG.panY === 'number') E_L.panY = CONFIG.panY;
+  if (CONFIG.r3Cam) { E_R3.tyaw = E_R3.yaw = CONFIG.r3Cam[0]; E_R3.tpitch = E_R3.pitch = CONFIG.r3Cam[1]; E_R3.tzoom = E_R3.zoom = CONFIG.r3Cam[2]; }
+  if (typeof CONFIG.r3LookZ === 'number') E_R3.lookZ = CONFIG.r3LookZ;
+
+  // 主循环：仅渲染当前可见页状态，drawLeft / drawRight 只读 state 与 compute 结果
+  let last = performance.now(), clock = 0, uiTick = 0;
+  function frame(now){
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now; clock += dt;
+    if (state.playing) {
+      state.tStep += dt;
+      if (state.tStep >= DUR) {
+        if (state.autoNext) { state.step = (state.step + 1) % CONFIG.steps.length; state.tStep = 0; refreshPanels(); }
+        else state.tStep = state.tStep % DUR;
+      }
+    }
+    const u = state.tStep / DUR; // 0..1 当前步循环进度（用于脉冲/阶段动画）
+    E_L.stepCam();
+    if (CONFIG.r3) E_R3.stepCam();
+    const m = compute(state);
+    // 左 3D 画布
+    E_L.clear();
+    drawLeft(E_L, state, m, u, clock);
+    E_L.flush();
+    // 右抽象画布
+    drawRightAll(state, m, u, clock);
+    uiTick += dt;
+    if (uiTick > 0.12) { uiTick = 0; scrub.value = Math.round(u * 1000); const ur = byId('uReadout'); if (ur) ur.textContent = Math.round(u * 100) + '%'; }
+    requestAnimationFrame(frame);
+  }
+  syncPlayBtns();
+  refreshPanels();
+  requestAnimationFrame(frame);
+
+  // 暴露给自动化 QA 与课堂演示
+  window.__APP__ = {
+    state, compute, setStep, refreshPanels, E_L, E_R3, F_R2, drawLeft, drawRight: drawRightAll,
+    renderOnce(){ const m = compute(state); E_L.stepCam(); E_L.clear(); drawLeft(E_L, state, m, state.tStep/DUR, 1.5); E_L.flush(); drawRightAll(state, m, state.tStep/DUR, 1.5); }
+  };
+})();
+
+</script>
+<div style="max-width:1180px;margin:28px auto 20px;padding:14px 18px;border:1px solid #d9cbb8;border-radius:12px;background:#FBF7EF;color:#4A3B2E;font:13px/1.75 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;box-sizing:border-box;"><div style="font-weight:700;color:#8C3322;margin-bottom:4px;">来源与版权说明（非官方教学辅助整理）</div><div>知识框架与考点参考 汤国安 主编《地理信息系统教程（第二版）》教材、配套课件（PPT）与 MOOC 整理重构；非官方发布、未包含教材扫描页与课件原文件。官方 MOOC：<a href="https://www.icourse163.org/course/NJNU-1206774803?tid=1450386481" target="_blank" rel="noopener" style="color:#1D5FA8;text-decoration:underline;">中国大学 MOOC 课程直达 ↗</a></div><div>自绘动画与代码允许非商业课堂教学使用；教材、课件与软件界面权利归原权利人所有，不纳入许可范围。<a href="../index.html#copyright" target="_blank" rel="noopener" style="color:#1D5FA8;text-decoration:underline;margin-left:6px;">完整版权与下架说明 ↗</a><a href="../index.html" target="_blank" rel="noopener" style="color:#1D5FA8;text-decoration:underline;margin-left:10px;">返回专题首页 ↗</a></div></div>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第7章 GIS基本空间分析｜GIS原理及应用 · 五段式复习笔记</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;700&family=Patrick+Hand&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{
+  --paper:#fdf4e3; --paper2:#f7ecd6; --ink:#2b2b2b;
+  --orange:#FF6B35; --cyan:#00E5FF; --purple:#FF00FF;
+  --yellow:#FFE135; --mint:#98FF98; --coral:#FF6F61; --sky:#87CEEB;
+  --purple-soft:#f6e7fb; --mint-soft:#eefbe8; --orange-soft:#fff0e6; --red-soft:#ffe8e2;
+}
+*{box-sizing:border-box;}
+svg [style*="kf-node-pop"]{transform-box:fill-box;transform-origin:center;}
+body{
+  margin:0; color:var(--ink);
+  font-family:'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif; font-size:16px; line-height:1.85;
+  background-color:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+}
+.topbar{
+  position:sticky; top:0; z-index:50; background:rgba(253,244,227,.95);
+  border-bottom:3px solid var(--ink); padding:10px 22px;
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
+}
+.topbar .brand{font-family:'ZCOOL KuaiLe','Microsoft YaHei',sans-serif; font-size:17px; font-weight:700;}
+.topbar nav a{
+  display:inline-block; margin:3px 5px; padding:4px 12px; color:var(--ink); text-decoration:none;
+  font-size:14px; font-weight:700; background:#fff; border:2px solid var(--ink);
+  border-radius:20px 8px 20px 8px/8px 20px 8px 20px;
+}
+.topbar nav a:hover{background:var(--yellow);}
+.wrap{max-width:1100px; margin:0 auto; padding:26px 22px 90px;}
+.cover{
+  background:#fffaf0; border:3px solid var(--ink); padding:34px 36px; position:relative;
+  border-radius:255px 18px 225px 18px/18px 225px 18px 255px; box-shadow:7px 7px 0 rgba(43,43,43,.14);
+}
+.cover h1{
+  margin:12px 0 10px; font-size:44px; line-height:1.25; color:var(--orange);
+  font-family:'Ma Shan Zheng','KaiTi','STKaiti',serif;
+  text-shadow:2px 2px 0 var(--yellow);
+}
+.cover .sub{font-size:18px; font-weight:700; margin:6px 0 14px;}
+.badges{display:flex; flex-wrap:wrap; gap:9px; margin-top:12px;}
+.badge{
+  display:inline-block; padding:4px 12px; font-size:13px; font-weight:700;
+  border:2px solid var(--ink); border-radius:16px 5px 16px 5px/5px 16px 5px 16px;
+  background:var(--yellow);
+}
+.badge.b2{background:var(--mint);} .badge.b3{background:var(--cyan);} .badge.b4{background:var(--sky);}
+.card, .sec, .animbox, .ex, .plain, .toc{
+  border:3px solid var(--ink);
+  border-radius:255px 15px 225px 15px/15px 225px 15px 255px;
+  box-shadow:5px 5px 0 rgba(43,43,43,.13);
+}
+.sec{
+  background:var(--paper); padding:26px 30px; margin-top:30px;
+}
+.sec-head{display:flex; align-items:baseline; gap:12px; border-bottom:3px dashed var(--ink); padding-bottom:10px; margin-bottom:16px;}
+.sec-num{
+  font-family:'ZCOOL KuaiLe','Microsoft YaHei',sans-serif; font-size:18px; font-weight:700;
+  background:var(--orange); color:#fff; padding:4px 14px; border:2px solid var(--ink); border-radius:18px;
+}
+.sec h2{
+  font-family:'Ma Shan Zheng','KaiTi','STKaiti',serif; font-size:34px; margin:0; color:var(--ink);
+}
+.sec h3{
+  font-family:'ZCOOL KuaiLe','Microsoft YaHei',sans-serif; font-size:22px; margin:24px 0 8px;
+  color:#c74612;
+}
+.sec h4{font-size:17px; margin:16px 0 4px; color:#1d6f78;}
+p{margin:8px 0;}
+.lead{font-size:17px; font-weight:600; background:#fff; padding:12px 16px; border-left:8px solid var(--cyan); border-radius:8px;}
+.toc{background:#fff; padding:22px 30px; margin-top:22px;}
+.toc h3{margin:0 0 8px; font-family:'ZCOOL KuaiLe','Microsoft YaHei',sans-serif; font-size:20px;}
+.toc ol{margin:6px 0; padding-left:24px;}
+.toc a{color:#14636b; text-decoration:none; font-weight:700;}
+.toc a:hover{text-decoration:underline;}
+.plain{
+  background:#fff; padding:18px 24px; margin:16px 0; position:relative; box-shadow:4px 4px 0 rgba(0,229,255,.35);
+}
+.tag-pill{
+  display:inline-block; font-family:'ZCOOL KuaiLe','Microsoft YaHei',sans-serif;
+  font-size:14px; font-weight:700; padding:2px 10px; border:2px solid var(--ink);
+  border-radius:12px; margin-right:8px; background:var(--yellow);
+}
+.plain .tag-pill{background:var(--yellow);}
+.formula{
+  background:#fffdf7; border:2.5px dashed var(--orange); border-radius:16px;
+  padding:12px 18px; margin:14px 0; text-align:center; overflow-x:auto;
+}
+.formula .fcap{text-align:left; font-size:13px; color:#6b4b32; margin-top:4px;}
+.animbox{
+  background:#fff; padding:16px 20px 12px; margin:18px 0;
+}
+.animbox .cap{
+  display:inline-block; background:var(--sky); color:var(--ink); font-weight:700;
+  border:2px solid var(--ink); border-radius:14px; padding:2px 12px; margin-bottom:10px; font-size:15px;
+}
+.animbox svg{background:linear-gradient(180deg,#fffdf7 0%,#fff 100%); border:1.5px dashed #bbb; border-radius:12px;}
+.animbox .adesc{font-size:14px; color:#3d3d3d; margin-top:8px;}
+.ex{
+  background:var(--purple-soft); padding:18px 24px; margin:16px 0;
+  border-color:var(--ink);
+}
+.ex .etag{display:inline-block; background:#e9d3f5; border:2px solid var(--ink); padding:1px 10px; border-radius:10px; font-weight:700; font-size:14px; margin-bottom:6px;}
+.note,.warn,.errata{
+  padding:12px 16px; margin:12px 0; border-left:7px solid var(--sky); background:#eef8fc; border-radius:8px;
+}
+.warn{background:#fff6df; border-left-color:var(--orange);}
+.errata{background:var(--red-soft); border-left-color:#d83b2d; border-top:2px dashed #d83b2d; border-right:2px dashed #d83b2d; border-bottom:2px dashed #d83b2d;}
+.note strong.ntitle,.warn strong.ntitle,.errata strong.ntitle{display:block; margin-bottom:3px; font-size:15px;}
+table{width:100%; border-collapse:collapse; margin:14px 0; font-size:14.5px; background:#fff;}
+th,td{border:2px solid var(--ink); padding:8px 10px; text-align:left; vertical-align:top;}
+th{background:var(--yellow);}
+tr:nth-child(even) td{background:#fffaf0;}
+ul,ol{margin:6px 0 10px; padding-left:26px;}
+li{margin:4px 0;}
+.cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:14px 0;}
+.mini-card{background:#fff; border:2.5px solid var(--ink); border-radius:18px 6px 18px 6px; padding:12px 14px; box-shadow:3px 3px 0 rgba(43,43,43,.12);}
+.mini-card .mt{font-weight:700; font-size:16px; color:#c74612; margin-bottom:4px;}
+.qa-item{background:#fff; border:2px solid var(--ink); border-radius:12px; padding:10px 14px; margin:8px 0;}
+.qa-item .q{font-weight:700; color:#125e66; margin-bottom:4px;}
+.src-tag{display:inline-block; font-size:12px; padding:1px 7px; border-radius:6px; border:1px solid var(--ink); font-weight:700; background:var(--mint);}
+.src-v2{background:var(--sky);} .src-v3{background:var(--purple-soft);}
+#anim-toggle{
+  position:fixed; right:22px; bottom:22px; z-index:60; cursor:pointer;
+  background:var(--yellow); color:var(--ink); font-weight:700; font-size:15px;
+  border:3px solid var(--ink); border-radius:20px 8px 20px 8px; padding:9px 16px;
+  box-shadow:3px 3px 0 rgba(43,43,43,.25);
+}
+body.paused *{animation-play-state:paused !important;}
+.muted{color:#5b5347; font-size:13.5px;}
+.code-ish{font-family:Consolas,'Courier New',monospace; background:#fff6df; padding:0 5px; border-radius:4px;}
+@media print{
+  .topbar,#anim-toggle{display:none !important;}
+  body{background:#fff;}
+  .sec,.card,.animbox,.ex,.plain{box-shadow:none; break-inside:avoid;}
+  .sec{break-inside:auto;}
+  body.paused *{animation-play-state:running !important;}
+}
+
+
+@keyframes kf-fade-pulse{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes kf-soft-glow{0%,100%{opacity:.1}50%{opacity:.5}}
+@keyframes kf-dash-move{to{stroke-dashoffset:-36}}
+@keyframes kf-stroke-pulse{0%,100%{stroke-width:2;opacity:.5}50%{stroke-width:4.5;opacity:1}}
+@keyframes kf-ring-grow{0%{transform:scale(.18);opacity:.9}80%{transform:scale(1);opacity:0}100%{transform:scale(1);opacity:0}}
+@keyframes kf-node-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes kf-node-pop{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes kf-cell-flash{0%,100%{opacity:0}20%,45%{opacity:.72}70%{opacity:0}}
+@keyframes kf-grid-scan{0%,15%{transform:translate(0,0)}25%,40%{transform:translate(var(--x1),0)}50%,65%{transform:translate(var(--x1),var(--y1))}75%,90%{transform:translate(0,var(--y1))}100%{transform:translate(0,0)}}
+@keyframes kf-layer-glow{0%,100%{opacity:0}12%,28%{opacity:.68}40%{opacity:0}}
+@keyframes kf-shift-x{0%,100%{transform:translateX(0)}55%,85%{transform:translateX(var(--dx))}}
+@keyframes kf-shift-xy{0%,100%{transform:translate(0,0)}55%,85%{transform:translate(var(--dx),var(--dy))}}
+@keyframes kf-swing{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
+@keyframes kf-scale-breathe{0%,100%{transform:scale(.92)}50%{transform:scale(1.08)}}
+@keyframes kf-bar-breathe{0%,100%{transform:scaleY(.92)}50%{transform:scaleY(1.04)}}
+@keyframes kf-morph{0%,100%{transform:translate(0,0) rotate(0deg) skewX(0deg) scale(1)}45%,75%{transform:translate(var(--tx),var(--ty)) rotate(var(--rot)) skewX(var(--sk)) scale(var(--sc))}}
+@keyframes kf-ov-a{0%,100%{transform:translateX(0)}60%,88%{transform:translateX(170px)}}
+@keyframes kf-ov-b{0%,100%{transform:translateX(0)}60%,88%{transform:translateX(-220px)}}
+@keyframes kf-inter-glow{0%,48%,100%{opacity:0}60%,86%{opacity:.75}}
+@keyframes kf-card-1{0%,30%,100%{opacity:1}40%,60%{opacity:.35}70%,90%{opacity:1}}
+@keyframes kf-card-2{0%,20%,100%{opacity:.45}32%,55%{opacity:1}65%{opacity:.45}}
+@keyframes kf-card-3{0%,55%,100%{opacity:.45}66%,88%{opacity:1}}
+
+</style>
+<script>window.MathJax={tex:{inlineMath:[["$","$"]],displayMath:[["$$","$$"]]},chtml:{fontURL:"https://fastly.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"}};</script>
+<script src="https://fastly.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js" async></script>
+</head><body>
+<div class="topbar"><div class="brand">GIS原理及应用 · 第07章复习笔记</div><nav><a href="#s1">原理</a><a href="#s2">逻辑</a><a href="#s3">过程</a><a href="#s4">复盘</a><a href="#s5">口径</a><a href="#toc">目录</a></nav></div>
+<div class="wrap">
+<div class="cover">
+<div>地理信息系统原理及应用（课程代码 30801503 · 专业基础课）· 第 7 章</div>
+<h1>第7章 GIS基本空间分析</h1>
+<div class="sub">度量 · 叠置 · 缓冲 · 窗口 · 网络：五大基本空间分析的原理、算子与建模口径</div>
+<p>本章是汤国安《地理信息系统教程》（第二版）第 7 章「GIS 基本空间分析」（课件称「GIS 空间分析」），在课程体系中上承第 3、4 章空间数据模型与结构、第 6 章空间数据获取处理，下启第 8 章数字地形分析、第 9 章空间统计分析与第 10 章地理信息可视化。考研常考五大基本空间分析的定义与区别、距离与几何度量计算、多边形叠置与破碎多边形处理、缓冲区两种建立方法、窗口统计与山顶点提取、网络组成与路径资源分配。</p>
+<div class="badges"><span class="badge">PPT S1–S74（共 74 页，课件名「GIS空间分析」）</span><span class="badge b2">教材 第 7 章 PDF p174–p204（印刷页码 p170–p200，章名「GIS 基本空间分析」）</span><span class="badge b3">5 段式结构</span><span class="badge b4">配套 8 题练习 MD</span></div>
+</div>
+<div class="toc" id="toc"><h3>本章导航</h3><ol>
+<li><a href="#s1">原理</a>（概念、组成与核心规律）</li>
+<li><a href="#s2">逻辑</a>（机制因果、方法边界与手算算例）</li>
+<li><a href="#s3">过程</a>（ArcGIS Pro 软件映射与处理流程）</li>
+<li><a href="#s4">复盘</a>（核心清单、易混对比与考研答题要点）</li>
+<li><a href="#s5">口径</a>（来源页码、证据分级、教材勘误与适用边界）</li>
+</ol><p class="muted">配套练习文件：第07章_GIS基本空间分析_练习8题.md（8 道不同题型，含分步解答与答案速查表）。本页动画支持循环播放与右下角一键暂停。</p></div>
+<section class="sec" id="s1">
+<div class="sec-head"><span class="sec-num">壹 · 原理</span><h2>原理：空间分析的定位、分类体系与对象度量概念</h2></div>
+<p class="lead">先把「什么是空间分析、空间分析分哪几类、几何与距离量什么」的概念框架立稳。考研名词解释与简答题的第一句话往往就出在数据模型、维度和分析级别这三套分类口径上，混写分类标准是最常见的丢分源头。</p>
+<h3>7.1 空间分析的定义、与一般信息系统的区别</h3>
+<p>空间分析（spatial analysis）是从空间数据中获取有关地理对象的空间位置、空间形态、空间分布、空间关系、时空演变和空间相互作用等信息，并预测其发展趋势的分析技术。它强调以一系列空间算法为支撑、以地学原理为依托。裁剪（本质是叠置）、查找事故点最近的医院（邻域分析）、多因子选址适宜性评价，底层都使用空间分析。它与一般管理信息系统（MIS）的核心分界在于：GIS 能对地理信息做空间位置与空间关系的提取、表现和传输。</p>
+<p>教材概括的空间分析与建模通用过程分四步：先对收集的数据做可视化和描述性分析；再基于基本查询和统计做初步数据探索性分析；接着提出问题并为现象选择合理的空间分析和统计方法建模；最后通过分析模型挖掘现象隐含的规律。</p>
+<div class="plain"><span class="tag-pill">直观理解</span><span>普通属性查询回答「这条记录的内容是什么」；空间分析回答「它在哪、周围有什么、影响多远、和邻区什么关系、沿网络怎么走」。判断一个操作是否属于空间分析，看它是否用到了坐标、几何关系或空间邻域，而不只看软件菜单放在哪个工具箱。</span></div>
+<h3>空间数据区别于传统属性数据的四个特殊性（简答题必背）</h3>
+<ol><li><strong>空间关系更复杂</strong>：不仅有一对一属性对应，还有邻近、包含、拓扑连通、相交、方向等多元空间关系，且随比例尺和投影改变。</li><li><strong>空间数据模型类型更多</strong>：场模型、对象模型、网络模型、时空模型并存；同一模型用矢量还是栅格表达，算法实现也随之改变。</li><li><strong>空间现象机理更复杂</strong>：地学过程常具非线性、阈值效应、空间异质性和距离衰减，经典统计独立同分布假设往往不成立。</li><li><strong>描述与建模具有多样性</strong>：同一对象可按点、线、面或像元抽象，同一问题可用确定性函数、统计模型或机器学习模型表达。</li></ol>
+<h3>三套分类标准（按什么分、分成什么，必须一一对应）</h3>
+<table><thead><tr><th>划分视角</th><th>类别构成</th><th>各类核心特征与典型例子</th></tr></thead><tbody><tr><td>按数据模型（4 类）</td><td>基于场模型的空间分析</td><td>面向连续现象，最常用栅格（Grid）数据结构，也含等高线与 TIN；如地形坡度、土壤侵蚀多因子场计算</td></tr><tr><td>按数据模型（4 类）</td><td>基于对象模型的空间分析</td><td>面向离散地物，主要基于矢量点线面；如多边形叠置、矢量缓冲区、距离查询</td></tr><tr><td>按数据模型（4 类）</td><td>基于网络模型的空间分析</td><td>网络模型是特殊的对象模型，更强调拓扑连通与交互规则（链、结点、转向限制）；如路径与资源分配</td></tr><tr><td>按数据模型（4 类）</td><td>基于时空模型的空间分析</td><td>显式纳入时间维度，处理长时间序列与高时间密度时空数据</td></tr><tr><td>按数据维度（3 类）</td><td>二维空间分析</td><td>不带 Z 值的二维矢量，或像元值表示一般属性信息的普通栅格</td></tr><tr><td>按数据维度（3 类）</td><td>2.5 维空间分析</td><td>等高线、Grid、TIN 等表面模型只能表达地形表面、不能直接表达地形内部实体，故称为 2.5 维</td></tr><tr><td>按数据维度（3 类）</td><td>多维空间分析</td><td>带高程的点线面与体数据（真三维），以及带时间维度的时空数据</td></tr><tr><td>按分析级别（3 类）</td><td>基本空间分析</td><td>解决影响范围、邻域与空间关系等基本问题：叠置、缓冲、窗口、网络分析等</td></tr><tr><td>按分析级别（3 类）</td><td>空间统计分析</td><td>把经典统计学引入空间问题，含基于对象模型的空间统计和基于场模型的地统计（第 9 章主体）</td></tr><tr><td>按分析级别（3 类）</td><td>智能化空间分析</td><td>引入机器学习、人工智能处理多源、动态、海量时空大数据的分析方法</td></tr></tbody></table>
+<div class="note"><strong class="ntitle">「基本」「高级」「智能」是相对概念</strong>教材 p172（PDF p176）指出：在 GIS 发展之初，网络分析属于扩展的 GIS 高级空间分析；随着应用普及与复杂网络方法发展，传统网络分析已归入<strong>基本空间分析</strong>。另外原书该处小标题印为「(1) 基础空间分析」，正文与 PPT S11 均用「基本空间分析」，统一记作「基本空间分析」。PPT S5 大纲把 7.1.1、7.1.2 误排为「1.1.1、1.1.2」，S6–S7 正文编号才是正确的 7.1.1、7.1.2。</div>
+<div class="animbox" id="anim-7-1"><span class="cap">动画演示 · 空间分析三种分类视角知识树</span><svg viewBox="0 0 860 418" style="width:100%;height:auto;display:block"><defs><marker id="mk-c7a1_1" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" style="fill:var(--coral)"/></marker></defs><line x1="430" y1="80" x2="170.0" y2="118" style="stroke:var(--coral);stroke-width:2.4" marker-end="url(#mk-c7a1_1)"/><line x1="430" y1="80" x2="430.0" y2="118" style="stroke:var(--coral);stroke-width:2.4" marker-end="url(#mk-c7a1_1)"/><line x1="430" y1="80" x2="690.0" y2="118" style="stroke:var(--coral);stroke-width:2.4" marker-end="url(#mk-c7a1_1)"/><rect x="315" y="24" width="230" height="56" rx="15" style="fill:var(--orange);stroke:var(--ink);stroke-width:3"/><text x="430" y="59" font-size="17" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">空间分析分类</text><rect x="82.0" y="118" width="176.0" height="62" rx="14" style="fill:var(--yellow);stroke:var(--ink);stroke-width:2.8"/><text x="170.0" y="155" font-size="14" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">按数据模型</text><path d="M92.0,180 L92.0,342.0" style="fill:none;stroke:#8b8375;stroke-width:2"/><line x1="92.0" y1="234.0" x2="102.0" y2="234.0" style="stroke:#8b8375;stroke-width:2"/><rect x="102.0" y="214" width="156.0" height="40" rx="10" style="fill:#fff;stroke:var(--ink);stroke-width:2"/><text x="180.0" y="238.0" font-size="12.5" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">场模型栅格主导</text><line x1="92.0" y1="288.0" x2="102.0" y2="288.0" style="stroke:#8b8375;stroke-width:2"/><rect x="102.0" y="268" width="156.0" height="40" rx="10" style="fill:#fff;stroke:var(--ink);stroke-width:2"/><text x="180.0" y="292.0" font-size="12.5" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">对象模型矢量主导</text><line x1="92.0" y1="342.0" x2="102.0" y2="342.0" style="stroke:#8b8375;stroke-width:2"/><rect x="102.0" y="322" width="156.0" height="40" rx="10" style="fill:#fff;stroke:var(--ink);stroke-width:2"/><text x="180.0" y="346.0" font-size="12.5" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">网络模型特殊对象</text><rect x="342.0" y="118" width="176.0" height="62" rx="14" style="fill:var(--mint);stroke:var(--ink);stroke-width:2.8"/><text x="430.0" y="155" font-size="14" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">按数据维度</text><path d="M352.0,180 L352.0,342.0" style="fill:none;stroke:#8b8375;stroke-width:2"/><line x1="352.0" y1="234.0" x2="362.0" y2="234.0" style="stroke:#8b8375;stroke-width:2"/><rect x="362.0" y="214" width="156.0" height="40" rx="10" style="fill:#fff;stroke:var(--ink);stroke-width:2"/><text x="440.0" y="238.0" font-size="12.5" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">二维平面建模</text><line x1="352.0" y1="288.0" x2="362.0" y2="288.0" style="stroke:#8b8375;stroke-width:2"/><rect x="362.0" y="268" width="156.0" height="40" rx="10" style="fill:#fff;stroke:var(--ink);stroke-width:2"/><text x="440.0" y="292.0" font-size="12.5" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">2.5维表面模型</text><line x1="352.0" y1="342.0" x2="362.0" y2="342.0" style="stroke:#8b8375;stroke-width:2"/><rect x="362.0" y="322" width="156.0" height="40" rx="10" style="fill:#fff;stroke:var(--ink);stroke-width:2"/><text x="440.0" y="346.0" font-size="12.5" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">多维含时间三维</text><rect x="602.0" y="118" width="176.0" height="62" rx="14" style="fill:var(--cyan);stroke:var(--ink);stroke-width:2.8"/><text x="690.0" y="155" font-size="14" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">按分析级别</text><path d="M612.0,180 L612.0,342.0" style="fill:none;stroke:#8b8375;stroke-width:2"/><line x1="612.0" y1="234.0" x2="622.0" y2="234.0" style="stroke:#8b8375;stroke-width:2"/><rect x="622.0" y="214" width="156.0" height="40" rx="10" style="fill:#fff;stroke:var(--ink);stroke-width:2"/><text x="700.0" y="238.0" font-size="12.5" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">基本空间分析</text><line x1="612.0" y1="288.0" x2="622.0" y2="288.0" style="stroke:#8b8375;stroke-width:2"/><rect x="622.0" y="268" width="156.0" height="40" rx="10" style="fill:#fff;stroke:var(--ink);stroke-width:2"/><text x="700.0" y="292.0" font-size="12.5" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">空间统计分析</text><line x1="612.0" y1="342.0" x2="622.0" y2="342.0" style="stroke:#8b8375;stroke-width:2"/><rect x="622.0" y="322" width="156.0" height="40" rx="10" style="fill:#fff;stroke:var(--ink);stroke-width:2"/><text x="700.0" y="346.0" font-size="12.5" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">智能化空间分析</text></svg><div class="adesc">三套分类标准各管一个维度：数据模型看用什么抽象表达世界，维度看表达了几维空间，级别看方法复杂程度。答题先写清分类依据，再列子类。</div></div>
+<h3>7.2 空间对象的基本度量：量什么、怎么量</h3>
+<p>基本度量（几何度量、距离量算、方向量算）是所有后续空间分析的底层算子。叠置求交点、缓冲求距离半径、网络求边权与中心距离，都要回到长度、面积、周长、曲率、弯曲度、质心、形状和距离公式。</p>
+<table><thead><tr><th>度量项</th><th>教材定义与核心式（已按原图校核修正）</th><th>关键点与易错处</th></tr></thead><tbody><tr><td>长度 L</td><td>矢量：折线相邻点欧氏距离累加（二维去 Δz 项）；栅格：8 方向骨架线通过格数累加，对角线步长乘 √2</td><td>矢量选点应「拐弯加密、平直减稀」；栅格骨架对角线乘 √2 正是为缓解 8 邻域网格锯齿偏长</td></tr><tr><td>面积与周长</td><td>矢量梯形法求代数和；有内岛/孔洞时外多边形面积减内岛面积。周长为闭合边界线段长度累加</td><td>面积要减内岛，边界总长要加内岛边界长；栅格面积按像元计数并分配边界像元，周长按外部边界边数乘分辨率</td></tr><tr><td>曲率 K</td><td>曲线切线方向角相对弧长的变化率，描述<strong>局部</strong>弯曲剧烈程度；显式 K = y″/(1+y′²)^(3/2)</td><td>前提是曲线光滑；离散坐标点表示的线须先做光滑插值再求导算曲率</td></tr><tr><td>弯曲度 S</td><td>S = L / l：曲线长度 L 与两端点直线距离 l 之比</td><td>描述<strong>整体</strong>迂回程度，无需光滑微分；交通中弯曲度越小越顺直便利；符号 S 与面积 S 重名，做题写全字母含义</td></tr><tr><td>质心（三种口径）</td><td>几何中心（形状对称轴中心）；平均中心/重心（离散目标平均位置）；加权平均中心</td><td>加权式 X_G=ΣW_iX_i/ΣW_i，Y_G=ΣW_iY_i/ΣW_i；用于宏观经济重心、人口变迁与市场区位</td></tr><tr><td>凸度 CI</td><td>教材以圆为参照衡量多边形接近圆的程度，文字称取值 1 至 99、圆为 100</td><td>原书印刷公式与文字方向矛盾（详见下条勘误警示），答题先写物理含义再写规范化指标</td></tr><tr><td>最小边界几何</td><td>凸包：包含全部点且任意两点连线都在内部的最小凸多边形；包络线矩形 MBR：边水平或竖直的最小外接矩形</td><td>MBR 只是外接矩形的一种，不一定面积最小或边长最小；教材还列最小面积矩形与最小边长矩形（另有外接圆）</td></tr><tr><td>距离量算</td><td>匀质空间：闵可夫斯基广义距离（q=1 曼哈顿、q=2 欧氏、q→∞ 契比雪夫）；非匀质空间：函数距离（成本/旅行时间）</td><td>点线面体 4 类对象两两组合共 10 种距离形式：点点、点线、点面、点体、线线、线面、线体、面面、面体、体体</td></tr><tr><td>方向量算</td><td>定量：方位角、象限角；定性：4 方向、8 方向、16 方向描述法（有序尺度 ordinal 数据）</td><td>教材把 x 设为纵轴正北、y 设为横轴正东，方位角从正北顺时针量，公式 arctan[(y_B−y_A)/(x_B−x_A)] 须做象限修正</td></tr></tbody></table>
+<div class="errata"><strong class="ntitle">几何与距离公式原图核对出的 6 处错印（本页先记结论，第 5 段有完整对照表）</strong>教材原图存在多处公式排版错误，直接背原式会在计算题里算错：①PDF p176 长度式把根号只套在 z 项且括号不闭合，正确应对整段平方和开根号；②PDF p177 梯形面积把乘积括号印成了加号「(x_(i+1)−x_i) + (y_(i+1)+y_i)」；③PDF p178 参数曲率分母印成 (1+y′²)^(3/2)，应为 (x′²+y′²)^(3/2)；④PDF p178–179 凸度印成 CI=kP/S 与栅格 CI=P/√S，与「圆为 100、越不规则越接近 1」文字及图 7.4 方向相反；⑤PDF p180 闵氏通式漏绝对值、q=1 曼哈顿式漏求和号 Σ；⑥PDF p182 写「B 相对于 A A 的方位角」多一个 A，且 tan⁻¹ 未交代四象限修正公式。</div>
+</section>
+<section class="sec" id="s2">
+<div class="sec-head"><span class="sec-num">贰 · 逻辑</span><h2>逻辑：五大基本空间分析的因果机制、公式与手算算例</h2></div>
+<p class="lead">空间分析四大主力（叠置、缓冲、窗口、网络）加上基本度量，逻辑主线都是「几何关系怎么建立、属性或数值怎么传递、结果会引入什么新误差」。这一段配齐公式、机制边界与可复算的手算例，并配 5 幅自循环动画。</p>
+<h3>逻辑一：几何量与距离计算的因果链</h3>
+<p>折线长度本质是「弦长逼近弧长」：坐标点越密越接近真实曲线，但数据量随之增大，所以折中方案是在曲率大的拐弯处加密、平直段减稀。栅格长度沿 8 邻域骨架走，横向或纵向一格贡献分辨率 d，斜向一格贡献 √2 d，这种简化计算快但对弯曲边缘存在阶梯化偏差。</p>
+<p>闵可夫斯基距离把三种常见距离统一进同一个参数 q 家族，区别只在于「各个坐标差如何聚合」。q=1 逐维差绝对值相加（只能横竖走的街区）；q=2 平方和开方（欧氏直线）；q→∞ 取单维最大差（切比雪夫棋盘王步数）。非匀质空间里地面摩擦、路况、风向不均一，等时线不再是圆，而形成<strong>各向异性</strong>函数距离表面（如考虑西北风的污染扩散）。方位角方面，由于教材 x 指北、y 指东，ΔN = x_B − x_A、ΔE = y_B − y_A，正切值是 ΔE/ΔN 而不是 ΔN/ΔE。</p>
+<div class="formula">$$ d_{ij}(q)=\left[\sum_{l=1}^{n}\left|x_{li}-x_{lj}\right|^{q}\right]^{1/q},\qquad d_{ij}(1)=\sum_{l=1}^{n}\left|x_{li}-x_{lj}\right|,\qquad d_{ij}(\infty)=\max_{1\le l\le n}\left|x_{li}-x_{lj}\right| $$ <div class="fcap">闵可夫斯基距离规范式（已补回原书漏掉的绝对值符号与 q=1 的求和号）</div></div>
+<div class="formula">$$ \alpha=\begin{cases}\arctan(\Delta E/\Delta N), & \Delta N 大于 0,\ \Delta E 大于 0\\ \arctan(\Delta E/\Delta N)+180^{\circ}, & \Delta N 小于 0\\ \arctan(\Delta E/\Delta N)+360^{\circ}, & \Delta N 大于 0,\ \Delta E 小于 0\end{cases}\qquad (\Delta N=x_B-x_A,\ \Delta E=y_B-y_A) $$ <div class="fcap">教材坐标约定下的四象限方位角修正（ΔN=0 或 ΔE=0 时分别为 E 90°、W 270°、N 0°、S 180°）</div></div>
+<div class="errata"><strong class="ntitle">凸度指标 CI 的正名与反向口径</strong>等周不等式给出 P² ≥ 4πS，即等面积图形中圆周长最小，因此比值 P/√S 在圆时取最小值 2√π ≈ 3.545，图形越细长扭曲 P/√S 越大。原书矢量式印 CI=kP/S（未开方、未归一化）、栅格式印 CI=P/√S，却同时写「圆=100、最不规则=1」，两者在数学方向、量纲和数值范围上互不相容。若按教材文字本意（越圆越接近 100），规范指标应采用等面积圆周长与实际周长之比 CI = 100 × 2√(πS)/P（圆为 100，越不规则越趋近 0），或紧凑度 4πS/P² × 100（正方形约 78.5）；若软件直接算周长面积比或 P/√S，则要把解释反过来：数值越大表示越不圆、越不规则。考研作答把两套口径写清就不会被歧义扣分。</div>
+<div class="ex"><span class="etag">曲率与面积核验算例 · 折线面积、曲率与弯曲度综合算例（含原书错式对照）</span><p>已知多边形外环顶点按顺序为 (0,0)、(8,0)、(8,6)、(3,8)、(0,5)，内有一孔洞顶点 (2,2)、(4,2)、(4,4)、(2,4)（单位 m）。(1) 求净面积与外边界周长；(2) 检验若按原书 PDF p177 印的加号式计算会得到什么结果；(3) 求曲线 y=x²/4 在 x=2 处的曲率；(4) 半径 R=20 m、圆心角 90° 的圆弧道路，求长度、弦长与弯曲度。</p><ol><li>外环按鞋带公式（交叉相乘式）求面积：逐边叉积 x_i·y_(i+1) − x_(i+1)·y_i 依次为：P1(0,0)→P2(8,0) 得 0；P2(8,0)→P3(8,6) 得 8×6−8×0 = 48；P3(8,6)→P4(3,8) 得 8×8−3×6 = 64−18 = 46；P4(3,8)→P5(0,5) 得 3×5−0×8 = 15；P5(0,5)→P1(0,0) 闭合边得 0。代数和 = 0+48+46+15+0 = 109，外环面积 = 109/2 = <strong>54.5 m²</strong>。</li><li>孔洞为正方形边长 2 m，面积 4 m²。净面积 = 外环面积 − 孔洞面积 = 54.5 − 4 = <strong>50.5 m²</strong>。外环各边长：8、6、√[(3−8)²+(8−6)²]=√29≈5.385 m、√(3²+3²)=3√2≈4.243 m、5 m，外周长 = 19 + √29 + 3√2 ≈ <strong>28.628 m</strong>（若问含内岛的总边界长度，再加内岛周长 8 m，得 36.628 m）。</li><li>检验原书 PDF p177 印的加号式 0.5×Σ[(x_(i+1)−x_i)+(y_(i+1)+y_i)]：五边括号之和依次为 (8−0)+(0+0)=8、(8−8)+(0+6)=6、(3−8)+(8+6)=9、(0−3)+(5+8)=10、(0−0)+(0+5)=5，总和 = 8+6+9+10+5 = 38，乘 1/2 得 <strong>19.0 m²</strong>，与真实外环面积 54.5 m² 相差甚远。原因即原式把两个括号之间的乘法误植成了加号。</li><li>曲率：y = x²/4 → y′ = x/2，x=2 时 y′ = 1；y″ = 1/2。代入显函数曲率式 K = y″/(1+y′²)^(3/2) = 0.5/(1+1)^(3/2) = 0.5/(2√2) = √2/8 ≈ <strong>0.1768 m⁻¹</strong>。</li><li>圆弧道路：弧长 L = Rθ = 20×(π/2) = 10π ≈ 31.416 m；两端点弦长 l = 2R·sin(θ/2) = 40·sin45° = 20√2 ≈ 28.284 m；弯曲度 S = L/l = π/(2√2) ≈ <strong>1.111</strong>。曲率 1/R = 0.05 m⁻¹ 是局部微分量，弯曲度 1.111 是全程比值，两者含义不同。</li></ol><p><strong>结论：</strong>净面积 50.5 m²，外周长约 28.628 m；原书加号式误得 19.0；抛物线在 x=2 处曲率约 0.1768 m⁻¹；90° 圆弧弯曲度约 1.111。</p></div>
+<h3>逻辑二：叠置分析：空间求交、拓扑重建与属性挂接</h3>
+<p>叠置分析（overlay analysis）把同一区域、基于相同坐标系统与相同基准面的多个专题图层叠合，既生成新的空间几何关系，又建立新的属性组合关系。注意「相同坐标系、相同基准面、同一区域」三前提是教材原文明确列出的，考研简答漏写会扣分。按操作形式分图层擦除、交集操作、图层合并；按要素几何类型分点与多边形、线与多边形、多边形叠置。</p>
+<table><thead><tr><th>叠置类型</th><th>几何处理步骤</th><th>结果属性与几何数量规律</th><th>典型实例</th></tr></thead><tbody><tr><td>点与多边形</td><td>先算多边形对点的包含关系，再做属性互注</td><td>通常不改变点位置；可把多边形标识赋给点（统计每个多边形内点数），或把点属性聚合到多边形</td><td>农作物产量点与乡镇区划叠置，查每镇作物种类与产量</td></tr><tr><td>线与多边形</td><td>求线与多边形边界交点，把跨区线切分成落入不同多边形的新弧段</td><td>新线数<strong>可大于原线数</strong>；新弧段同时继承原线属性与所在多边形标识及附加属性</td><td>河网与乡镇界线叠置，统计各乡镇内河流长度与河网密度</td></tr><tr><td>多边形叠置</td><td>求全部边界交点→装配新多边形→建拓扑→赋唯一 ID→判断各新多边形落在原各图层的哪个多边形内</td><td>属性继承的前提是<strong>原多边形内部属性均质、分割后属性不变</strong>；输出多边形数可能远大于输入数之和</td><td>土地利用图与土壤图、行政区图叠置做规划适宜性评价</td></tr></tbody></table>
+<p>多边形叠置的核心病害是<strong>破碎多边形（碎屑多边形、伪多边形，sliver）</strong>：沿两输入图层共同边界因数字化误差不重合、源图误差或遥感解译误差，切分出大量细长、无实际地学意义的小多边形。教材给出两种消除办法：一是<strong>模糊容差值</strong>（距离容差内的点强制捕捉到一起；容差过大误删正确小多边形，过小剔不干净碎屑）；二是<strong>最小制图单元（最小面积阈值）</strong>，把小于指定面积的多边形合并到邻接多边形。</p>
+<div class="animbox" id="anim-7-2"><span class="cap">动画演示 · 矢量多边形叠置分割与碎屑消除过程</span><svg viewBox="0 0 860 300" style="width:100%;height:auto;display:block"><defs><marker id="mk7c2" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" style="fill:#c74612"/></marker></defs>
+<rect x="20" y="16" width="250" height="268" rx="14" style="fill:#fffdf7;stroke:#2b2b2b;stroke-width:2"/>
+<rect x="305" y="16" width="250" height="268" rx="14" style="fill:#fffdf7;stroke:#2b2b2b;stroke-width:2"/>
+<rect x="590" y="16" width="250" height="268" rx="14" style="fill:#fffdf7;stroke:#2b2b2b;stroke-width:2"/>
+<text x="145" y="44" font-size="14.5" font-weight="bold" text-anchor="middle" style="fill:#2b2b2b">① 共同边界两次数字化错位</text>
+<rect x="45" y="82" width="200" height="150" style="fill:#dbeafe;fill-opacity:.7;stroke:#2563a8;stroke-width:2.5"/>
+<rect x="151" y="82" width="94" height="150" style="fill:#ffedd5;fill-opacity:.72;stroke:none"/>
+<path d="M149,82 L147,130 L152,180 L149,232" style="fill:none;stroke:#2563a8;stroke-width:2.5"/>
+<path d="M156,82 L155,130 L158,180 L156,232" style="fill:none;stroke:#c74612;stroke-width:2.5;stroke-dasharray:6 4"/>
+<text x="145" y="258" font-size="12.5" text-anchor="middle" style="fill:#2b2b2b">蓝实线与橙虚线本应重合</text>
+<text x="145" y="276" font-size="12.5" text-anchor="middle" style="fill:#5b5347">错位带宽度远小于正常图斑</text>
+<line x1="273" y1="150" x2="301" y2="150" style="stroke:#c74612;stroke-width:3" marker-end="url(#mk7c2)"/>
+<line x1="558" y1="150" x2="586" y2="150" style="stroke:#c74612;stroke-width:3" marker-end="url(#mk7c2)"/>
+<text x="430" y="44" font-size="14.5" font-weight="bold" text-anchor="middle" style="fill:#2b2b2b">② 求交分割生成碎屑多边形</text>
+<polygon points="330,82 425,82 428,232 330,232" style="fill:#dbeafe;stroke:#2563a8;stroke-width:2"/>
+<polygon points="441,82 530,82 530,232 444,232" style="fill:#e5f6df;stroke:#1d7a5f;stroke-width:2"/>
+<polygon points="425,82 441,82 439,160 444,232 428,232" style="fill:#ff9f1c;stroke:#d63031;stroke-width:2;animation:kf-fade-pulse 1.5s ease-in-out infinite"/>
+<text x="430" y="258" font-size="12.5" text-anchor="middle" style="fill:#2b2b2b">橙色细条为伪多边形（sliver）</text>
+<text x="430" y="276" font-size="12.5" text-anchor="middle" style="fill:#5b5347">输出多边形数多于输入数之和</text>
+<text x="715" y="44" font-size="14.5" font-weight="bold" text-anchor="middle" style="fill:#2b2b2b">③ 容差与最小制图单元消除</text>
+<rect x="625" y="72" width="180" height="86" style="fill:#dbeafe;stroke:#2563a8;stroke-width:2"/>
+<rect x="714" y="72" width="91" height="86" style="fill:#e5f6df;stroke:#1d7a5f;stroke-width:2"/>
+<line x1="714" y1="72" x2="714" y2="158" style="stroke:#2b2b2b;stroke-width:2.4"/>
+<ellipse cx="714" cy="115" rx="26" ry="44" style="fill:none;stroke:#d63031;stroke-width:2.5;animation:kf-stroke-pulse 1.8s ease-in-out infinite"/>
+<text x="715" y="180" font-size="12.5" text-anchor="middle" style="fill:#1d7a5f" font-weight="bold">碎屑已并入相邻图斑</text>
+<text x="608" font-size="12" text-anchor="start" style="fill:#2b2b2b">
+<tspan x="608" y="204">法 1 模糊容差：容差内顶点强制捕捉</tspan>
+<tspan x="608" y="225" style="fill:#b45309">容差过大易误删真实小图斑</tspan>
+<tspan x="608" y="250">法 2 最小制图单元：过小面并邻区</tspan>
+<tspan x="608" y="270" style="fill:#b45309">阈值过高会损失真实地物细节</tspan>
+</text></svg><div class="adesc">第一阶段共同边界微小错位，第二阶段求交切分后交界处长出橙色碎屑多边形，第三阶段通过模糊容差或最小制图单元把碎屑并入相邻图斑。所有文字固定，橙色闪烁指示碎屑位置。</div></div>
+<h3>栅格叠置三类方法与三维叠置</h3>
+<p>栅格叠置通式为 E = f(x₁, x₂, …, xₙ)，即同一空间位置（同一行列号对应像元）上第 1 至第 n 层属性值经函数 f 运算得到输出层像元值 E。输出结果有四类：算术运算结果、各层属性极值、逻辑条件组合、其他模型运算结果。与矢量叠置相比，栅格叠置像元对齐逐格运算，不产生破碎多边形、运算规则统一，但要求像元网格行列对齐，且受像元尺寸限制存在混合像元与边界概化。</p>
+<ul><li><strong>布尔逻辑运算</strong>：AND（交，交集）、OR（并）、XOR（异或，有且仅有一个层为真，即并集去掉三者交集对应的奇偶重叠区）、NOT（非）。教材图 7.16 文氏图把 A·OR·B 等符号写成程序逻辑记号，可对照理解：XOR(A,B,C) 在文氏图中对应「恰好属于奇数个集合」的区域（注意教材 S 原文与常见软件 Symbol 的 XOR 定义核对：二变量 XOR 为两圆去掉交集，三变量扩展教材按文氏图符号涂黑，做题以题给文氏图阴影为准）。</li><li><strong>重分类（Reclassify）</strong>：把原有多种属性类别按规则合并或转换成新类。教材强调重分类时多个相邻接的同类别图形单元应获得相同新名称并合并成新图形单元（矢量重分类合并边界视角）。</li><li><strong>数学运算复合法</strong>：含算术加减（教材图 7.18 例：D = A + B + C，E = |B − C|，F = D − E）与函数复合运算，如通用土壤流失方程写成 E = F(R, C, S, L, SR)，R 降雨、C 植被覆盖、S 坡度、L 坡长、SR 土壤抗蚀性（正文括号偶写 SRL，符号以 SR 统一）。<strong>边界警告</strong>：土壤类型、排水性能、地貌等名义属性若直接拿原始类别编码加减，结果毫无意义，必须先转成数值量化的土地适宜性分值。</li><li><strong>三维叠置</strong>：三维点、线、体之间的相交（交集）、联合（并集）、交集取反（差异运算）。用于天际线分析、可视分析、地质体模拟和填挖方计算。</li></ul>
+<div class="note"><strong class="ntitle">关于教材「注解属性、尺度属性、网络属性等不能作为输入属性值」</strong>教材 p179（PDF p183）原文如此表述，指向叠置输出直接继承与运算的简单数值或类别属性字段；答题时可按教材口径引述，同时说明实际 GIS 软件（如 Intersect）对输入字段默认处理是保留普通属性字段，而标注、网络连通权重等需专门机制处理，不宜把该句无限推广成「带尺度含义的高程属性不能做叠置」。</div>
+<h3>逻辑三：缓冲区分析：欧氏邻域、角平分线与凸角圆弧之争</h3>
+<div class="formula">$$ B=\left\{P(x,y)\mid d(x,A)\le r\right\} $$ <div class="fcap">给定空间对象集合 A 的矢量缓冲数学定义：距离 A 不超过半径 r 的所有点构成集合 B（d 一般为欧氏距离，也可换其他距离）</div></div>
+<p>缓冲区是地理目标影响范围或服务范围在尺度上的表现，是一种<strong>因变量</strong>，随所研究要素的形态而改变。完整工作分两阶段：先建立缓冲区多边形，再拿缓冲区图层与其他图层做叠置、网络、设施查找等<strong>区域分析</strong>。有时人们把建立阶段叫「缓冲区操作」、后续应用叫「缓冲区分析」，答题时两阶段都要写到。</p>
+<ul><li><strong>按对象分三类</strong>：点缓冲（单个点圆域、同距多缓冲、属性值作距离参数的变半径缓冲）；线缓冲（单个/多个/属性距离；双侧对称、双侧不对称、单侧缓冲）；面缓冲（外缓冲、内缓冲、内外两侧缓冲）。此外还有分级缓冲与可变距离缓冲。</li><li><strong>距离参数来源</strong>：固定常数距离（同距缓冲）或要素属性字段值（如按医院规模等级给不同半径：教材图 7.25 医院服务范围例，深色为各医院缓冲叠合区，外围空白是未被覆盖区域）。</li><li><strong>重叠处理</strong>：多特征缓冲之间的叠置用拓扑识别把落在内部的重叠弧段消去；同一要素复杂缓冲图形的自重叠用边界线段逐条求交，截断后删除落在重叠区内的线段、保留区外线段，可形成含内部岛洞的缓冲多边形。</li></ul>
+<h3>思考题必考：角平分线法与凸角圆弧法的原理、优缺点对比</h3>
+<p>教材 7.4.1 明确说线、面缓冲建立「最常见的两种方法为<strong>角平分线法</strong>和<strong>凸角圆弧法</strong>」。注意教材思考题基础第 1 题问的「两种建立缓冲区方法」指这两种几何构造法，<strong>不是</strong>矢量缓冲与栅格缓冲之分。原书只给出两个名称和「线边界作平行线、考虑端点原则」，未展开优缺点推导，以下对比依据几何原理严格推导，并在数值上用脚本复核。</p>
+<table><thead><tr><th>对比维度</th><th>角平分线法</th><th>凸角圆弧法</th></tr></thead><tbody><tr><td>几何做法（外凸角）</td><td>两侧平行偏移线在尖角延长线方向按角平分线交点直接连接成尖角（斜接 miter）</td><td>以原折线拐点为圆心、缓冲距离 r 为半径作圆弧连接两侧平行线（round）</td></tr><tr><td>内凹角处理</td><td>两内侧平行线求交点，截去多余延长线段</td><td>同样按内侧平行线交点截断，内凹角均为相交截断</td></tr><tr><td>外凸角极端几何量</td><td>尖角顶点到拐点距离（斜接尖距）M = r / sin(θ/2)，θ 为拐弯内侧夹角；θ=90° 时 M = 1.414 r，θ=30° 时 M ≈ 3.86 r</td><td>圆弧上任意点到原拐点的距离恒为 r，外凸边界严格不超出半径 r 的欧氏圆盘</td></tr><tr><td>优点</td><td>构造只需直线求交，计算速度快、边数少，生成的多边形顶点少、存储量小，边界直角规整</td><td>缓冲区严格满足欧氏邻域定义 B={d≤r}，几何形态圆滑逼真，不会因急转弯产生远离原线的畸变尖刺</td></tr><tr><td>缺点</td><td>内角 θ 很小时尖角延伸极远，超出真实影响半径，且尖刺交汇处自相交处理复杂</td><td>圆弧用多边形逼近需要加密采样点（折线化），生成的节点和边较多，计算与存储开销稍大</td></tr><tr><td>软件实际口径</td><td>属于教材原理分类中的斜接式构造；若用于缓冲区边界还会使范围偏大</td><td>ArcGIS Pro 的 Buffer 矢量工具本质按欧氏精确缓冲生成（凸角圆弧过渡），line_end_type 参数只控制线端点 ROUND 圆头或 FLAT 平头</td></tr></tbody></table>
+<div class="animbox" id="anim-7-3"><span class="cap">动画演示 · 角平分线法与凸角圆弧法缓冲构建对比</span><svg viewBox="0 0 860 340" style="width:100%;height:auto;display:block"><rect x="20" y="14" width="404" height="326" rx="14" style="fill:#fffdf7;stroke:#2b2b2b;stroke-width:2"/>
+<rect x="436" y="14" width="404" height="326" rx="14" style="fill:#fffdf7;stroke:#2b2b2b;stroke-width:2"/>
+<text x="222" y="42" font-size="15.5" font-weight="bold" text-anchor="middle" style="fill:#c74612">角平分线法：外凸角平行线延伸求交</text>
+<text x="638" y="42" font-size="15.5" font-weight="bold" text-anchor="middle" style="fill:#1d7a5f">凸角圆弧法：外凸角作圆弧过渡</text>
+<path d="M65,190 L180,190 L180,80" style="fill:none;stroke:#cbd5e1;stroke-width:9;stroke-linecap:round"/>
+<polygon points="65,245 235,245 235,80 125,80 125,135 65,135" style="fill:#fff0e6;fill-opacity:.88;stroke:#c74612;stroke-width:2.5"/>
+<circle cx="180" cy="190" r="55" style="fill:none;stroke:#2563a8;stroke-width:2;stroke-dasharray:6 5"/>
+<line x1="180" y1="190" x2="235" y2="245" style="stroke:#d63031;stroke-width:1.8;stroke-dasharray:4 3"/>
+<circle cx="180" cy="190" r="4.5" style="fill:#2b2b2b"/>
+<circle cx="125" cy="135" r="4" style="fill:#2b2b2b"/>
+<circle cx="235" cy="245" r="5" style="fill:#d63031"/>
+<text x="170" y="178" font-size="13" font-weight="bold" text-anchor="end" style="fill:#2b2b2b">O</text>
+<text x="116" y="129" font-size="13" font-weight="bold" text-anchor="end" style="fill:#2b2b2b">内角 I</text>
+<text x="242" y="253" font-size="13" font-weight="bold" text-anchor="start" style="fill:#d63031">尖角 M</text>
+<circle cx="180" cy="190" r="6" style="fill:#FFE135;stroke:#d63031;stroke-width:2"><animate attributeName="cx" values="180;235;235;180" keyTimes="0;0.45;0.6;1" dur="4s" repeatCount="indefinite"/><animate attributeName="cy" values="190;245;245;190" keyTimes="0;0.45;0.6;1" dur="4s" repeatCount="indefinite"/></circle>
+<text x="36" y="290" font-size="12.5" text-anchor="start" style="fill:#2b2b2b">外凸角尖距 M = r / sin(θ/2)，直角弯达 1.414 r</text>
+<text x="36" y="313" font-size="12.5" text-anchor="start" style="fill:#b45309">内角越小尖刺越长；内角处直接截断为尖角</text>
+<path d="M481,190 L596,190 L596,80" style="fill:none;stroke:#cbd5e1;stroke-width:9;stroke-linecap:round"/>
+<path d="M 481 245 L 596 245 A 55 55 0 0 0 651 190 L 651 80 L 541 80 L 541 135 L 481 135 Z" style="fill:#eefbe8;fill-opacity:.95;stroke:#1d7a5f;stroke-width:2.5"/>
+<path d="M 596 245 L 651 245 L 651 190" style="fill:none;stroke:#d63031;stroke-width:1.8;stroke-dasharray:5 4"/>
+<line x1="596" y1="190" x2="634.89" y2="228.89" style="stroke:#1d7a5f;stroke-width:1.8;stroke-dasharray:4 3"/>
+<circle cx="596" cy="190" r="4.5" style="fill:#2b2b2b"/>
+<circle cx="541" cy="135" r="4" style="fill:#2b2b2b"/>
+<text x="586" y="178" font-size="13" font-weight="bold" text-anchor="end" style="fill:#2b2b2b">O</text>
+<text x="532" y="129" font-size="13" font-weight="bold" text-anchor="end" style="fill:#2b2b2b">内角 I</text>
+<text x="664" y="248" font-size="12" text-anchor="start" style="fill:#d63031">虚角为被削去尖刺</text>
+<circle r="6.5" style="fill:#FFE135;stroke:#1d7a5f;stroke-width:2.2"><animateMotion dur="3.5s" repeatCount="indefinite" path="M 596 245 A 55 55 0 0 0 651 190"/></circle>
+<text x="452" y="290" font-size="12.5" text-anchor="start" style="fill:#2b2b2b">圆弧上任一点到拐点 O 的距离恰好等于 r</text>
+<text x="452" y="313" font-size="12.5" text-anchor="start" style="fill:#1d7a5f">边界平滑且不超半径；现代软件默认圆弧欧氏缓冲</text></svg><div class="adesc">同一 L 形道路弯折（缓冲半径 r 对应图中 55 像素）：左图平行线延伸在外凸角交出尖角 M，M 落在蓝色虚线欧氏圆之外，黄球沿角平分线滑动演示尖距增长；右图用圆心在 O、半径 r 的圆弧替代尖角，黄球沿圆弧运动，红色虚角显示被削去的多余区域。</div></div>
+<p>矢量缓冲与栅格缓冲的差别要分清：<strong>矢量缓冲带内每一点都视为同一带宽等级</strong>（硬边界）；而很多地学现象随距离呈连续衰减或增强，栅格更适合建模连续变化缓冲区。常用两条路：一是求<strong>欧氏距离表面</strong>（像元值 = 距最近地物的连续欧氏距离），再做五级、九级分类渲染或连续渲染（效果类似多环缓冲）；二是求<strong>成本距离</strong>构建带成本缓冲（考虑介质非匀质与摩擦代价，例如西北风使工厂污染物影响范围向西北扩展更大，教材图 7.27）。三维缓冲（教材高射炮例）在三维空间构建球体缓冲区，再与三维飞行路径做三维叠置评估威胁段。</p>
+<h3>逻辑四：窗口分析：中心像元、窗口形状与局部算子</h3>
+<p>窗口分析基于地物间的空间关联（中心像元属性受邻域像元影响），在<strong>一般在单个栅格图层上</strong>开辟有固定分析半径的局部窗口做统计或函数运算，把结果赋予窗口中心像元，逐像元扫描全图得到新栅格图层，从而实现水平方向扩展分析。三要素缺一不可：<strong>中心点（结果归属像元）</strong>、<strong>分析窗口大小与类型</strong>、<strong>运算方式</strong>。</p>
+<table><thead><tr><th>窗口形状</th><th>几何定义与参数</th><th>典型地学作用举例</th></tr></thead><tbody><tr><td>矩形窗口</td><td>以目标栅格为中心向周围八方向扩展一层或多层，如 3×3 平滑窗</td><td>3×3 均值平滑消除 DEM 或影像椒盐噪声；DEM 九点法坡度坡向计算</td></tr><tr><td>圆形窗口</td><td>以目标栅格为圆心的等距离搜索区</td><td>统计等半径范围内的平均高程、设施邻域覆盖密度，避免矩形边角距离偏大带来的方向偏差</td></tr><tr><td>环形窗口</td><td>指定内半径与外半径之间的环带</td><td>分环带梯度分析（如城市热岛距中心不同距离环带梯度），或排除中心近邻遮挡物的影响</td></tr><tr><td>扇形窗口</td><td>指定起始角与终止角组成的扇形区域（NbrWedge）</td><td>按盛行风向方向统计上风向邻域信息（如顺风污染物扩散邻域、特定坡向扇区分析）</td></tr><tr><td>其他窗口</td><td>正六边形等特殊形状邻域</td><td>按蜂窝采样格局或特定蜂窝空间结构做邻域统计</td></tr></tbody></table>
+<p>统计运算教材列了 11 项（编号有排版交叉）：Mean 平均值、Maximum 最大值、Minimum 最小值、Median 中值、Sum 求和、Standard deviation 标准差、（7）「其他，诸如值域、模等」、Range 范围/值域（与第 7 项中的值域重复）、Majority 多数（频率最高值）、Minority 少数（频率最低值）、Variety 种类（不同值的个数）。函数运算按通式在窗口内加权并过函数 f 得到新值，应用分两类：<strong>滤波运算</strong>（图像卷积、Robert 梯度、拉普拉斯算子等高通或低通滤波）与<strong>地形参数运算</strong>（坡度坡向、平面曲率、剖面曲率、水流方向矩阵、水流累积矩阵：后几项将在第 8 章展开）。图 7.30 流程图还列出「测度运算、追踪分析」，教材正文未对追踪分析单列小节展开。</p>
+<div class="note"><strong class="ntitle">「追踪分析」术语补充口径（教材列入 11 个专业术语但正文未展开）</strong>专业术语表（PDF p204）收有「追踪分析」。结合水文与栅格邻域运算常识，追踪分析（tracing / flow tracing）指沿既定流向关系（如 D8 水流方向矩阵指示的下游邻接像元链，或网络/管网连通流向）从起始像元逐格追踪上游汇流来源或下游路径去向的扩展运算，用于提取流域边界、汇流路径、污染迁移路径。考研若单独考该名词解释，写出「沿流向或连通拓扑在相邻像元间连续追踪传递」并举例流域出口向上游追踪汇水区即可。</div>
+<div class="errata"><strong class="ntitle">窗口统计中值公式与函数通式的原图错印</strong>①PDF p196 中值公式：原书印 n 为奇数时 Med = a_{(n−1)/2}。排序序列 a₁…aₙ 奇数项正确中位下标是 (n+1)/2；按原书 n=9 会取 a₄=21 而非真正的中位数 a₅=22。偶数项原书印 Med = ½(a_{n/2} + a_{(n+2)/2})，注意 (n+2)/2 就等于 n/2 + 1，<strong>偶数式是对的，不要误纠</strong>。另原书默认 a₁…aₙ 已排序却没写出「先按从小到大排序」这一前提。②PDF p197 窗口函数通式：公式编号印成「(8.3)」（第 7 章串印成第 8 章编号，且本章前面公式均未编号）；式中 Σ 求和下限 i−m、上限 i+m，跨度 2m+1 格，与正文「m×n 是分析窗口大小」矛盾；求和哑指标直接写 i、j 与左边中心像元 C_(ij) 的下标 i、j 重名冲突；被加项写 c_(ij)λ_(ij) 未写邻域相对偏移。规范理解应写成 C_(i,j) = f( Σ_r Σ_s c_(i+r, j+s) · λ_(r,s) )，窗口实际尺寸若半宽取 r₀ 则宽为 2r₀+1。图 7.31 图题漏「图」字，印作「7.31 DEM 局部移动窗口」。</div>
+<div class="ex"><span class="etag">窗口统计演算 · 3×3 窗口统计手算与中值错式验证</span><p>取一段 3×3 高程窗口，9 个像元值为 20、19、25、21、28、24、22、23、20（单位 m）。求均值、中位数、值域 Range 与种类数 Variety，并指出按教材原印奇数下标算出的错误中值。</p><ol><li>求和 Sum = 20+19+25+21+28+24+22+23+20 = 202 m。均值 Mean = 202/9 ≈ 22.444 m。</li><li>先从小到大排序：19、20、20、21、<strong>22</strong>、23、24、25、28。n = 9 为奇数，正确中位位置为第 (9+1)/2 = 5 个值，中位数 Med = a₅ = <strong>22 m</strong>。</li><li>若照抄原书下标 (n−1)/2 = 4，会取第 4 个值 a₄ = <strong>21 m</strong>，比正确中位数小 1 m。</li><li>最大值 28、最小值 19，值域 Range = 28 − 19 = <strong>9 m</strong>；9 个值里 20 重复出现 1 次，其余 7 个值各不同，不同值个数 Variety = 9 − 1 = <strong>8</strong>；最高频值为 20（出现 2 次），故多数 Majority = <strong>20</strong>。</li></ol><p><strong>结论：</strong>Mean ≈ 22.444 m，Median = 22 m（原书错式得 21 m），Range = 9 m，Variety = 8，Majority = 20。</p></div>
+<h3>逻辑五：网络分析：链、结点、阻强与资源流动</h3>
+<p>网络是由链和结点组成、带有环路并伴随支配流动约束条件的线网图形。GIS 网络不仅具图论中边与结点的抽象拓扑含义，还有空间定位的地理意义和目标复合的层次意义。网络分析的数学基础是<strong>图论和运筹学</strong>，根本目的是模拟网络状态与资源流动分配、研究网络结构与流动效率优化。</p>
+<table><thead><tr><th>组成类别</th><th>具体要素</th><th>定义与状态/结构属性</th></tr></thead><tbody><tr><td>线状要素（1 类）</td><td>链（弧段、通道）</td><td>网络中流动的通道骨架，如街道、河流、水管、电缆甚至无线电通讯网；状态属性包括<strong>阻力（阻强）和需求</strong></td></tr><tr><td>点状要素 ①</td><td>障碍（障碍点）</td><td>禁止网络链上流动或对资源、通信联络起阻断作用的点</td></tr><tr><td>点状要素 ②</td><td>拐角点</td><td>出现在网络链所有分割结点上的转向位置，状态属性为转向阻力，如拐弯时间或转向限制（不允许左拐）</td></tr><tr><td>点状要素 ③</td><td>结点</td><td>网络链与链之间的连接点，位于链两端，如车站、港口、电站；状态属性包括阻力和需求</td></tr><tr><td>点状要素 ④</td><td>中心</td><td>接受或分配资源的位置，如水库、商业中心、电站；状态属性为<strong>资源容量</strong>和<strong>阻力限额</strong>（中心到链的最大距离或时间限制）</td></tr><tr><td>点状要素 ⑤</td><td>站点</td><td>路径选择中资源增减的位置，如库房、汽车站；状态属性为需要运输的资源需求量（如货物件数）</td></tr></tbody></table>
+<p>网络三类特殊非空间属性（高频简答）：</p>
+<ol><li><strong>阻强（阻碍强度，阻力大小）</strong>：资源在网络中流动克服的阻力，如时间、费用、距离代价。链阻强与弧长、方向、属性及结点类型有关；拐角阻强取决于两条相连弧段的转向条件。单行线逆向方向阻强赋为无穷大或<strong>负值</strong>以禁止通行（负阻强在算法中作为跳过标记，不意味着真实花费为负）。不同类型阻强必须<strong>统一量纲</strong>（例如都折算成时间分钟数或费用元数）才能相加比较。<strong>最优路径就是最小阻力（最小累计阻强）路线</strong>，不必是几何距离最短路线。</li><li><strong>资源容量</strong>：网络中心为满足各链需求能够容纳或提供的资源总量，或与其他中心之间可交换的资源总量上限（如水库总容水量、宾馆容客量、货运站仓储能力）。</li><li><strong>资源需求量</strong>：网络中具体链、结点可收集或需要向某一中心索取的资源量（如街道流动人口、水管供水量、停靠点装卸货物件数）。</li></ol>
+<p>矢量网络建立分三步：先把多层点文件和线文件加入建立空空间图形网络；再建立点与线之间的拓扑关系（结点–弧段拓扑和弧段–结点拓扑）；最后赋阻强、链连通性、中心容量、需求量等网络属性，把全部数据存放在地理数据库（Geodatabase）中维护。教材提到的「邻接点链表」是辅助路径分析查找相连弧段的加速数据结构。</p>
+<h3>网络分析四大应用与栅格网络分析</h3>
+<ul><li><strong>路径分析（5 小类）</strong>：①静态最佳路径（权值预先给定固定）；②<strong>动态分段技术</strong>（给定由多段联系组成的路径，标注公里桩点或定位某公路上某一点、标注从某公里数到另一公里数的路段，<strong>不需要把路段几何物理切割</strong>：对应现代线性参考 Line Event 的起止 M 测度值）；③N 条最佳路径（除最佳路径外求若干条代价较小的次优路径，防止封路等情况只能走一条）；④最短路径（给定起终点及必经中间点、中间连线求最小花费路径）；⑤动态最佳路径（权重随时间路况变化或临时出现障碍点，需动态实时重算）。</li><li><strong>资源分配</strong>：由中心及状态属性和网络组成，把全部连通链按中心容量与网线、结点需求量并依据阻强分配给中心，分配沿最佳路径进行。两种方式：由中心向四周输出（outward），或由四周向中心集中（inward）。当网络元素分配给某中心时，中心资源量按该元素需求扣减，资源耗尽分配即停止。分配准则（教材图 7.37）：把已有路径累计阻碍强度加上该弧段自身阻碍强度，取总阻碍强度最小的路径所属中心。教材算例：13 号弧至 210 中心 Cost = 3+2 = 5，至 215 中心 Cost = 2+2+2 = 6，5 小于 6 故分给中心 210；若两中心累计阻强相等，可任取其一或参考其他条件决定。用于计算中心地等时区、等交通距离区、等费用区、商业中心吸引范围与港口腹地。</li><li><strong>最佳选址</strong>：本质是资源分配的延伸，设施一般限定在结点、链上或若干候选地点中。三步：对若干候选地点与现有中心一起做资源分配划分服务区并显示方案；对每种方案计算所有参与运行链的网络运行花费总和或平均值；选花费总和或平均值最小且满足约束的方案为最佳选址。实际选址（学校看生源与安静程度、商场看消费水平与文化素质）还需叠加社会人文与地形遮挡等综合因素。</li><li><strong>地址匹配</strong>：实质是地理位置查询与地址编码。输入三类数据：地址表、含地址范围（起止门牌号区间）的街道网络、待查询地址的属性值；利用街道段门牌号区间按比例内插定位到街道旁位置。服务于邮政、通讯、供水、供电、治安、消防、医疗等。</li></ul>
+<p><strong>栅格网络分析（7.6.2）</strong>：教材为栅格方法辩护的逻辑是：矢量网络把连接拓扑关系显式存为点线数据，在庞大且频繁动态变化的网络（故障维修中断、线路和权重随时改变）下，维护更新显式拓扑和几何数据十分困难；一旦权重改变，预先组织好的顶点两两路径长度表就需整体重算，数据组织成本高。栅格利用「属性明显、位置隐含、图数一体」的特点，平面点集天然隐含全部拓扑与几何信息，结合<strong>地图代数</strong>把网络看作带距离刻度的连通管系统：从起点注入高压水，最先从终点射出的水流轨迹就是最短路径。其数据组织与最优路径求解同步进行，无需预先显式建全顶点关系表，因而对动态变化适应性强、初始化门槛低。</p>
+<div class="warn"><strong class="ntitle">栅格网络分析的适用边界（辩证看待，不要绝对化）</strong>教材强调栅格网络适合动态维护与地图代数成本距离建模，但不应反推出「矢量网络毫无价值」：在规则道路网交通出行、精确车道转向限制、多式联运班次时刻表场景中，矢量网络数据集（Network Dataset）+ Dijkstra/A* 类最短路算法仍是主流精确工具；栅格成本距离法在八邻域像元跳跃下存在方向量化偏差，且路径精度受像元分辨率控制。答题宜写「二者互补」。</div>
+<div class="ex"><span class="etag">容量与阻强联立算例 · 资源分配容量与阻强综合算例（在教材 13 号弧例上延伸）</span><p>某供水网络两中心 210、215 需向连通链供水。中心 210 原总容量 50，已分配需求合计 42；中心 215 剩余可用容量充足（剩余 20）。已知 13 号弧自身阻强 2、需求量 7，接入 210 前的累计路径阻强为 3；接入 215 前需经过两段弧阻强 2、2，13 号弧自身阻强同样为 2。另有 14 号弧需求量 5，接入 210 前的累计路径阻强为 4（自身阻强 2），接入 215 前的累计路径阻强为 6（自身阻强 2）。求两弧的分配结果与分配后各中心剩余容量。</p><ol><li>13 号弧比较两路总阻强：至中心 210 为 3 + 2 = 5；至中心 215 为 (2+2) + 2 = 6。最小阻强中心为 210。</li><li>校验 210 剩余容量：50 − 42 = 8 ≥ 13 号弧需求量 7，容量足够，故 13 号弧分给中心 210。分配后中心 210 剩余容量降为 8 − 7 = <strong>1</strong>。</li><li>14 号弧先比阻强：至中心 210 为 4 + 2 = 6；至中心 215 为 6 + 2 = 8。仅看阻强应选 210，但 210 剩余容量仅 1 小于需求量 5，容量约束不满足，不能硬分给 210。</li><li>转查中心 215：累计阻强 8，剩余容量 20 ≥ 需求量 5，故 14 号弧分配给中心 215，分配后 215 剩余容量变为 20 − 5 = <strong>15</strong>。</li></ol><p><strong>结论：</strong>13 号弧分给中心 210（分配后 210 剩 1），14 号弧因 210 容量不足而分给中心 215（分配后 215 剩 15）。</p></div>
+<div class="animbox" id="anim-7-4"><span class="cap">动画演示 · 闵可夫斯基三种距离与测绘方位角象限修正</span><svg viewBox="0 0 860 360" style="width:100%;height:auto;display:block"><defs><marker id="mk7c1" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" style="fill:#2b2b2b"/></marker></defs>
+<rect x="20" y="14" width="404" height="336" rx="14" style="fill:#fffdf7;stroke:#2b2b2b;stroke-width:2"/>
+<text x="222" y="40" font-size="16" font-weight="bold" text-anchor="middle" style="fill:#2b2b2b">匀质空间三种距离对比（A→B）</text>
+<rect x="80" y="105" width="160" height="160" style="fill:#f3e8ff;fill-opacity:.55;stroke:#7c5cbf;stroke-width:2;stroke-dasharray:6 5"/>
+<path d="M80,205 L240,205 L240,105" style="fill:none;stroke:#c74612;stroke-width:3.5;stroke-dasharray:10 7;animation:kf-dash-move 1.4s linear infinite"/>
+<line x1="80" y1="205" x2="240" y2="105" style="stroke:#2563a8;stroke-width:3"/>
+<circle cx="80" cy="205" r="5" style="fill:#2b2b2b"/><circle cx="240" cy="105" r="6" style="fill:#FFE135;stroke:#2b2b2b;stroke-width:2;animation:kf-node-pop 3s ease-in-out infinite"/>
+<text x="62" y="226" font-size="13" font-weight="bold" text-anchor="middle" style="fill:#2b2b2b">A</text>
+<text x="248" y="101" font-size="13" font-weight="bold" text-anchor="start" style="fill:#2b2b2b">B(dx, dy)</text>
+<text x="160" y="88" font-size="12" text-anchor="middle" style="fill:#7c5cbf">正方形边长取 max 坐标差</text>
+<line x1="40" y1="292" x2="62" y2="292" style="stroke:#2563a8;stroke-width:3"/>
+<text x="70" y="297" font-size="12.5" text-anchor="start" style="fill:#2b2b2b">欧氏 d(2)：两点连线长度</text>
+<line x1="40" y1="311" x2="62" y2="311" style="stroke:#c74612;stroke-width:3;stroke-dasharray:6 4"/>
+<text x="70" y="316" font-size="12.5" text-anchor="start" style="fill:#2b2b2b">曼哈顿 d(1)：两轴差绝对值之和</text>
+<line x1="40" y1="330" x2="62" y2="330" style="stroke:#7c5cbf;stroke-width:2.5;stroke-dasharray:5 4"/>
+<text x="70" y="335" font-size="12.5" text-anchor="start" style="fill:#2b2b2b">契比雪夫 d(∞)：最大单维差</text>
+<rect x="436" y="14" width="404" height="336" rx="14" style="fill:#fffdf7;stroke:#2b2b2b;stroke-width:2"/>
+<text x="638" y="40" font-size="16" font-weight="bold" text-anchor="middle" style="fill:#2b2b2b">平面方位角：x 正北纵轴、y 正东横轴</text>
+<line x1="545" y1="205" x2="545" y2="112" style="stroke:#2b2b2b;stroke-width:2.2" marker-end="url(#mk7c1)"/>
+<line x1="545" y1="205" x2="545" y2="292" style="stroke:#2b2b2b;stroke-width:2" marker-end="url(#mk7c1)"/>
+<line x1="545" y1="205" x2="462" y2="205" style="stroke:#2b2b2b;stroke-width:2" marker-end="url(#mk7c1)"/>
+<line x1="545" y1="205" x2="632" y2="205" style="stroke:#2b2b2b;stroke-width:2" marker-end="url(#mk7c1)"/>
+<circle cx="545" cy="205" r="4.5" style="fill:#2b2b2b"/>
+<text x="545" y="80" font-size="13" font-weight="bold" text-anchor="middle" style="fill:#2b2b2b">N（x 轴）</text>
+<text x="545" y="313" font-size="13" font-weight="bold" text-anchor="middle" style="fill:#2b2b2b">S</text>
+<text x="445" y="210" font-size="13" font-weight="bold" text-anchor="end" style="fill:#2b2b2b">W</text>
+<text x="636" y="210" font-size="13" font-weight="bold" text-anchor="start" style="fill:#2b2b2b">E（y 轴）</text>
+<g>
+<line x1="545" y1="205" x2="545" y2="123" style="stroke:#d63031;stroke-width:4;stroke-linecap:round"/>
+<circle cx="545" cy="123" r="6" style="fill:#d63031"/>
+<animateTransform attributeName="transform" type="rotate" values="36.87 545 205;143.13 545 205;243.43 545 205;323.13 545 205;36.87 545 205" keyTimes="0;0.25;0.5;0.75;1" dur="8s" repeatCount="indefinite"/>
+</g>
+<path d="M545,148 A57,57 0 0 1 581,163" style="fill:none;stroke:#b45309;stroke-width:2.5;stroke-dasharray:4 3"/>
+<text x="590" y="146" font-size="14" font-weight="bold" style="fill:#b45309">α</text>
+<text x="694" font-size="12" text-anchor="start" style="fill:#2b2b2b" font-weight="bold">
+<tspan x="694" y="104">象限与修正规则</tspan>
+<tspan x="694" y="130" font-weight="normal">ΔN≥0 且 ΔE≥0</tspan>
+<tspan x="694" y="149" font-weight="normal">α 取正切反值</tspan>
+<tspan x="694" y="175" font-weight="normal">ΔN 小于 0</tspan>
+<tspan x="694" y="194" font-weight="normal">反值加 180°</tspan>
+<tspan x="694" y="220" font-weight="normal">ΔN 为正 ΔE 为负</tspan>
+<tspan x="694" y="239" font-weight="normal">反值加 360°</tspan>
+<tspan x="694" y="266" font-weight="normal" style="fill:#b45309">ΔN=x 差值</tspan>
+<tspan x="694" y="285" font-weight="normal" style="fill:#b45309">ΔE=y 差值</tspan>
+</text>
+<text x="452" y="338" font-size="11.5" text-anchor="start" style="fill:#5b5347">注：反值指 arctan(ΔE/ΔN) 主值（负值带符号代入）</text></svg><div class="adesc">左图同一起终点 A→B：蓝色直线为欧氏距离、橙色流动虚线为曼哈顿折线距离、紫色虚线框表示边长取最大单维差的契比雪夫距离尺度。右图罗盘演示从正北 x 轴顺时针量测方位角，红线依次扫过四个象限代表方位角，右侧列出负北差加 180°、第四象限加 360° 的修正规则。</div></div>
+<div class="animbox" id="anim-7-5"><span class="cap">动画演示 · 3×3 移动窗口扫描与山顶点提取流程</span><svg viewBox="0 0 860 340" style="width:100%;height:auto;display:block"><defs><marker id="mk7c4" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" style="fill:#c74612"/></marker></defs>
+<text x="158" y="40" font-size="14.5" font-weight="bold" text-anchor="middle" style="fill:#2b2b2b">5×5 高程栅格与 3×3 移动窗口</text>
+<rect x="48" y="58" width="44" height="44" style="fill:#fff7e0;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="70.0" y="85" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">12</text>
+<rect x="92" y="58" width="44" height="44" style="fill:#fdf4e3;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="114.0" y="85" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">15</text>
+<rect x="136" y="58" width="44" height="44" style="fill:#fff7e0;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="158.0" y="85" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">14</text>
+<rect x="180" y="58" width="44" height="44" style="fill:#fdf4e3;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="202.0" y="85" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">18</text>
+<rect x="224" y="58" width="44" height="44" style="fill:#fff7e0;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="246.0" y="85" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">16</text>
+<rect x="48" y="102" width="44" height="44" style="fill:#fdf4e3;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="70.0" y="129" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">11</text>
+<rect x="92" y="102" width="44" height="44" style="fill:#fff7e0;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="114.0" y="129" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">20</text>
+<rect x="136" y="102" width="44" height="44" style="fill:#fdf4e3;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="158.0" y="129" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">19</text>
+<rect x="180" y="102" width="44" height="44" style="fill:#fff7e0;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="202.0" y="129" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">25</text>
+<rect x="224" y="102" width="44" height="44" style="fill:#fdf4e3;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="246.0" y="129" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">17</text>
+<rect x="48" y="146" width="44" height="44" style="fill:#fff7e0;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="70.0" y="173" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">10</text>
+<rect x="92" y="146" width="44" height="44" style="fill:#fdf4e3;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="114.0" y="173" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">21</text>
+<rect x="136" y="146" width="44" height="44" style="fill:#FFE135;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="158.0" y="173" font-size="14" text-anchor="middle" font-weight="bold" style="fill:#2b2b2b">28</text>
+<rect x="180" y="146" width="44" height="44" style="fill:#fdf4e3;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="202.0" y="173" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">24</text>
+<rect x="224" y="146" width="44" height="44" style="fill:#fff7e0;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="246.0" y="173" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">19</text>
+<rect x="48" y="190" width="44" height="44" style="fill:#fdf4e3;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="70.0" y="217" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">13</text>
+<rect x="92" y="190" width="44" height="44" style="fill:#fff7e0;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="114.0" y="217" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">22</text>
+<rect x="136" y="190" width="44" height="44" style="fill:#fdf4e3;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="158.0" y="217" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">23</text>
+<rect x="180" y="190" width="44" height="44" style="fill:#fff7e0;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="202.0" y="217" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">20</text>
+<rect x="224" y="190" width="44" height="44" style="fill:#fdf4e3;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="246.0" y="217" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">15</text>
+<rect x="48" y="234" width="44" height="44" style="fill:#fff7e0;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="70.0" y="261" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">14</text>
+<rect x="92" y="234" width="44" height="44" style="fill:#fdf4e3;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="114.0" y="261" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">16</text>
+<rect x="136" y="234" width="44" height="44" style="fill:#fff7e0;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="158.0" y="261" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">17</text>
+<rect x="180" y="234" width="44" height="44" style="fill:#fdf4e3;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="202.0" y="261" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">18</text>
+<rect x="224" y="234" width="44" height="44" style="fill:#fff7e0;stroke:#9ca3af;stroke-width:1.3"/>
+<text x="246.0" y="261" font-size="14" text-anchor="middle" font-weight="normal" style="fill:#2b2b2b">12</text>
+<rect x="48" y="58" width="132" height="132" rx="5" style="fill:none;stroke:#d63031;stroke-width:4">
+<animate attributeName="x" values="48;92;136;136;136;92;48;48;48" keyTimes="0;0.12;0.24;0.36;0.5;0.64;0.78;0.9;1" dur="8s" repeatCount="indefinite"/>
+<animate attributeName="y" values="58;58;58;102;146;146;146;102;58" keyTimes="0;0.12;0.24;0.36;0.5;0.64;0.78;0.9;1" dur="8s" repeatCount="indefinite"/>
+</rect>
+<text x="158" y="302" font-size="13" font-weight="bold" text-anchor="middle" style="fill:#c74612">黄格第 3 行第 3 列高程 28 为山顶点</text>
+<line x1="284" y1="166" x2="326" y2="166" style="stroke:#c74612;stroke-width:3" marker-end="url(#mk7c4)"/>
+<rect x="338" y="16" width="502" height="308" rx="14" style="fill:#fffdf7;stroke:#2b2b2b;stroke-width:2"/>
+<text x="589" y="44" font-size="15" font-weight="bold" text-anchor="middle" style="fill:#2b2b2b">山顶点提取的四步窗口分析流程</text>
+<rect x="360" y="70" width="34" height="34" style="fill:#eef8fc;stroke:#2b2b2b;stroke-width:1.4"/>
+<text x="377.0" y="92" font-size="13" text-anchor="middle" style="fill:#2b2b2b">20</text>
+<rect x="394" y="70" width="34" height="34" style="fill:#eef8fc;stroke:#2b2b2b;stroke-width:1.4"/>
+<text x="411.0" y="92" font-size="13" text-anchor="middle" style="fill:#2b2b2b">19</text>
+<rect x="428" y="70" width="34" height="34" style="fill:#eef8fc;stroke:#2b2b2b;stroke-width:1.4"/>
+<text x="445.0" y="92" font-size="13" text-anchor="middle" style="fill:#2b2b2b">25</text>
+<rect x="360" y="104" width="34" height="34" style="fill:#eef8fc;stroke:#2b2b2b;stroke-width:1.4"/>
+<text x="377.0" y="126" font-size="13" text-anchor="middle" style="fill:#2b2b2b">21</text>
+<rect x="394" y="104" width="34" height="34" style="fill:#FFE135;stroke:#2b2b2b;stroke-width:1.4"/>
+<text x="411.0" y="126" font-size="13" text-anchor="middle" style="fill:#2b2b2b">28</text>
+<rect x="428" y="104" width="34" height="34" style="fill:#eef8fc;stroke:#2b2b2b;stroke-width:1.4"/>
+<text x="445.0" y="126" font-size="13" text-anchor="middle" style="fill:#2b2b2b">24</text>
+<rect x="360" y="138" width="34" height="34" style="fill:#eef8fc;stroke:#2b2b2b;stroke-width:1.4"/>
+<text x="377.0" y="160" font-size="13" text-anchor="middle" style="fill:#2b2b2b">22</text>
+<rect x="394" y="138" width="34" height="34" style="fill:#eef8fc;stroke:#2b2b2b;stroke-width:1.4"/>
+<text x="411.0" y="160" font-size="13" text-anchor="middle" style="fill:#2b2b2b">23</text>
+<rect x="428" y="138" width="34" height="34" style="fill:#eef8fc;stroke:#2b2b2b;stroke-width:1.4"/>
+<text x="445.0" y="160" font-size="13" text-anchor="middle" style="fill:#2b2b2b">20</text>
+<text x="411" y="190" font-size="12.5" font-weight="bold" text-anchor="middle" style="fill:#2b2b2b">该窗口最大值 = 28</text>
+<text x="411" y="212" font-size="12" text-anchor="middle" style="fill:#5b5347">原值等于邻域最大</text>
+<text x="411" y="230" font-size="12" text-anchor="middle" style="fill:#5b5347">判定为局部高点</text>
+<rect x="484" y="64" width="340" height="50" rx="9" style="fill:#eef8fc;stroke:#2b2b2b;stroke-width:1.6"/>
+<text x="654" y="85" font-size="13" font-weight="bold" text-anchor="middle" style="fill:#2b2b2b">① 焦点统计求邻域最大</text>
+<text x="654" y="104" font-size="11.5" text-anchor="middle" style="fill:#4b5563">Focal Statistics，MAXIMUM，NbrRectangle 3×3</text>
+<rect x="484" y="124" width="340" height="50" rx="9" style="fill:#fff6df;stroke:#2b2b2b;stroke-width:1.6"/>
+<text x="654" y="145" font-size="13" font-weight="bold" text-anchor="middle" style="fill:#2b2b2b">② 栅格计算器条件判别</text>
+<text x="654" y="164" font-size="11.5" text-anchor="middle" style="fill:#4b5563">Con 或比较算子：原 DEM 等于最大栅格取 1</text>
+<rect x="484" y="184" width="340" height="50" rx="9" style="fill:#ffe8e2;stroke:#2b2b2b;stroke-width:1.6"/>
+<text x="654" y="205" font-size="13" font-weight="bold" text-anchor="middle" style="fill:#2b2b2b">③ 剔除平顶与边界伪点</text>
+<text x="654" y="224" font-size="11.5" text-anchor="middle" style="fill:#4b5563">连片平地同值、边缘截断像元需坡度或高差约束</text>
+<rect x="484" y="244" width="340" height="50" rx="9" style="fill:#eefbe8;stroke:#2b2b2b;stroke-width:1.6"/>
+<text x="654" y="265" font-size="13" font-weight="bold" text-anchor="middle" style="fill:#2b2b2b">④ 转点要素并整理坐标</text>
+<text x="654" y="284" font-size="11.5" text-anchor="middle" style="fill:#4b5563">Raster to Point 转点，导出属性表经纬度与高程</text></svg><div class="adesc">左侧红框在 5×5 栅格内按 3×3 窗口顺序滑动扫描；右侧给出窗口分析提山顶点的完整四步：Focal Statistics 最大值统计、Con 比较原值等于最大值、剔除平顶与边缘伪点、Raster to Point 转点输出。黄色像元 (第3行, 第3列) 高程 28 是全图唯一 3×3 局部最高点。</div></div>
+</section>
+<section class="sec" id="s3">
+<div class="sec-head"><span class="sec-num">叁 · 过程</span><h2>过程：ArcGIS Pro 3.0 中文工具映射、参数与标准操作流</h2></div>
+<p class="lead">考研综合应用题和课程实验都考「选什么工具、填什么关键参数、先后顺序为什么不能颠倒」。以下工具名称按 ArcGIS Pro 3.0 中文界面标准译名记录，括号给出英文工具名与 arcpy 函数名，参数名用英文原字段以便对照界面。</p>
+<div class="note"><strong class="ntitle">软件命名口径说明</strong>工具箱 .tbx 内部本地化元数据在本机无读取权限，工具中文名按 ArcGIS Pro 3.0 标准中文译名核对，英文工具名与 arcpy 函数名为精确标识。运行空间分析工具前，统一在 Pro「地理处理」窗格或「环境设置」里检查：输出坐标系（与输入一致）、像元大小 cell_size、捕捉栅格 snap raster、处理范围 extent、XY 容差 cluster_tolerance。栅格叠加类算子主要位于 Spatial Analyst Tools（空间分析工具箱），使用前确认 Spatial Analyst 扩展许可已启用。</div>
+<h3>工具映射总表（按五大任务查用）</h3>
+<table><thead><tr><th>分析任务</th><th>ArcGIS Pro 中文工具（英文 / arcpy）</th><th>核心英文参数与取值</th><th>对应教材原理与注意事项</th></tr></thead><tbody><tr><td>长度、面积、周长量算</td><td>计算几何属性 Calculate Geometry Attributes（arcpy.management.CalculateGeometryAttributes）</td><td>geometry_property（如 AREA_GEODESIC 测地线面积、PERIMETER_LENGTH_GEODESIC 测地线周长）；area_unit / length_unit（面积或长度单位）</td><td>测地线量算适合投影跨度大或需考虑椭球面变形的区域；普通 PLANAR 为投影平面量算</td></tr><tr><td>最小边界几何</td><td>最小边界几何 Minimum Bounding Geometry（arcpy.management.MinimumBoundingGeometry）</td><td>geometry_type：CONVEX_HULL 凸包、ENVELOPE 包络矩形、RECTANGLE_BY_AREA 最小面积矩形、RECTANGLE_BY_WIDTH 最小边长矩形；group_option：ALL / LIST</td><td>直接对应教材凸包与三类外接矩形；group_option 控制全层合一外框还是按字段分组生成</td></tr><tr><td>质心提取</td><td>要素转点 Feature To Point（arcpy.management.FeatureToPoint）</td><td>point_location：CENTROID（几何质心）或 INSIDE（内部点，保证落在面内）</td><td>凹多边形或带弯月形面几何质心可能落在面外，需落在面内选 INSIDE</td></tr><tr><td>加权平均中心与重心</td><td>平均中心 Mean Center（arcpy.stats.MeanCenter）与方向分布 Directional Distribution（arcpy.stats.DirectionalDistribution，空间统计工具箱）</td><td>weight_field（权重字段，对应教材 W_i）；Directional Distribution 的 ellipse_size 标准差椭圆倍率</td><td>教材 X_G、Y_G 加权式即 Mean Center 加 weight_field；标准差椭圆可看分布方向与离散程度</td></tr><tr><td>矢量叠置（交）</td><td>相交 Intersect（arcpy.analysis.Intersect）</td><td>in_features（输入图层列表）；join_attributes：ALL / NO_FID / ONLY_FID；cluster_tolerance（模糊容差）；output_type：INPUT / LINE / POINT</td><td>对应多边形叠置与点线叠置求交；cluster_tolerance 是容差消除碎屑的直接入口</td></tr><tr><td>矢量叠置（并、擦、恒等）</td><td>联合 Union（arcpy.analysis.Union）、擦除 Erase（arcpy.analysis.Erase）、标识 Identity（arcpy.analysis.Identity）</td><td>join_attributes 同上；output_type 仅 Union/Intersect 部分版本有；Erase 有 xy_tolerance</td><td>Union 保留全部图层并集并切分重叠；Erase 从输入层擦去落在擦除层内的部分（用于避开居民区）；Identity 保留输入层全部要素并叠加落在其内的叠置层属性</td></tr><tr><td>属性连接（不切割几何）</td><td>空间连接 Spatial Join（arcpy.analysis.SpatialJoin）</td><td>match_option：CONTAINS 包含、INTERSECT 相交、CLOSEST 最近；join_type：KEEP_ALL 保留全部目标要素 / KEEP_COMMON 仅共有</td><td>点与多边形统计每区点数时，以区为 target_features、match_option 选完全包含并用汇总规则求点数字段 Count</td></tr><tr><td>碎屑消除与合并</td><td>消除 Eliminate（arcpy.management.Eliminate）与融合 Dissolve（arcpy.management.Dissolve）</td><td>Eliminate 的 eliminate_option：LENGTH（与共享最长公共边界的邻区合并）或 AREA（并入面积最大邻区）；ex_where_clause 排除不处理要素</td><td>最小制图单元流程：先按面积字段筛选小于阈值多边形，再用 Eliminate 合并。Dissolve 是按属性字段合并相邻图斑，不会自动处理属性不同的碎屑</td></tr><tr><td>矢量缓冲区</td><td>缓冲区 Buffer（arcpy.analysis.Buffer）</td><td>buffer_distance_or_field：固定线性单位（如 500 Meters）或字段名；line_side：FULL / LEFT / RIGHT；line_end_type：ROUND / FLAT；dissolve_option：NONE / ALL / LIST</td><td>line_side 对应线单侧/双侧缓冲；负缓冲距离实现面内缓冲；dissolve_option 控制多要素重叠缓冲是否融合（消除内部重叠弧段）</td></tr><tr><td>多环分级缓冲</td><td>多环缓冲区 Multiple Ring Buffer（arcpy.analysis.MultipleRingBuffer）</td><td>distances（距离序列，如 2 4 6 8）；distance_unit；dissolve_option；outside_polygons_option（是否保留最外环外环带）</td><td>直接实现分级缓冲环带（如 0–2、2–4、4–6 km），生成区间环带面而非嵌套累积面</td></tr><tr><td>栅格欧氏与成本距离缓冲</td><td>欧氏距离 Euclidean Distance（arcpy.sa.EucDistance）、成本距离 Cost Distance（arcpy.sa.CostDistance）+ 重分类 Reclassify</td><td>EucDistance 的 maximum_distance、cell_size；CostDistance 的 in_source_data、in_cost_raster；Reclassify 的 remap（RemapRange）与 missing_values</td><td>EucDistance 输出连续距离表面；CostDistance 用成本栅格模拟非匀质摩擦（风向影响可把摩擦成本按风向差异赋入 in_cost_raster）。成本栅格不可含负值，禁行区设 NoData</td></tr><tr><td>栅格叠置与布尔选择</td><td>栅格计算器 Raster Calculator（空间分析工具箱）与条件函数 Con（arcpy.sa.Con）</td><td>地图代数表达式；逻辑运算 &（AND）、|（OR）、~（NOT），条件式 Con(条件栅格, 真值, 假值)</td><td>单条件选址提取用 Con；XOR 在栅格计算器中可写 ((A==1)&(B==0))|((A==0)&(B==1)) 组合</td></tr><tr><td>重分类与加权叠加</td><td>重分类 Reclassify（arcpy.sa.Reclassify）与加权叠加 Weighted Overlay（arcpy.sa.WeightedOverlay，叠加分析工具）</td><td>Reclassify 的 reclass_field（通常为 VALUE）；Weighted Overlay 的 in_weight 权重表（各因子百分比之和等于 100%）</td><td>Weighted Overlay 先把各因子重分类到公共适宜度量表（如 1–9），再加权求和；NoData 因子位置默认直接置 NoData</td></tr><tr><td>窗口统计与滤波</td><td>焦点统计 Focal Statistics（arcpy.sa.FocalStatistics）与滤波器 Filter（arcpy.sa.Filter）</td><td>neighborhood：NbrRectangle(w,h,"CELL")、NbrCircle(r,"CELL")、NbrAnnulus(r_in,r_out,"CELL")、NbrWedge(r,start,end,"CELL")；statistics_type：MEAN/MAXIMUM/MINIMUM/MEDIAN/SUM/STD/RANGE/MAJORITY/MINORITY/VARIETY</td><td>Filter 参数 filter_type：LOW 低通平滑、HIGH 高通锐化，对应教材滤波运算；下方单独提示 ignore_nodata 参数含义</td></tr><tr><td>网络最短路径与服务区</td><td>Network Analyst 选项卡：新建路径 Route、新建服务区 Service Area（或 arcpy.na.MakeRouteAnalysisLayer、MakeServiceAreaAnalysisLayer）</td><td>MakeRouteAnalysisLayer 的 network_data_source、travel_mode、impedance_attribute；Service Area 的 travel_direction（FROM_FACILITY 由中心向外 / TO_FACILITY 向中心集中）与 cutoff（阻力限额）</td><td>前提是先建好网络数据集 Network Dataset（含边成本属性、单行线限制属性、拐角转弯限制要素类）</td></tr><tr><td>最佳选址（位置分配）</td><td>位置分配 Location-Allocation（arcpy.na.MakeLocationAllocationAnalysisLayer）</td><td>problem_type：MINIMIZE_IMPEDANCE 最小化阻抗、MAXIMIZE_COVERAGE 最大化覆盖等；number_to_locate 要选设施数；cutoff 阻抗截断</td><td>对应教材「选址本质为资源分配延伸」，候选设施点加载到候选设施类、需求点加载到需求点类后 Solve</td></tr><tr><td>动态分段（线性参考）</td><td>定位沿线事件 Locate Features Along Routes（arcpy.lr.LocateFeaturesAlongRoutes）与创建路径事件图层 Make Route Event Layer</td><td>MakeRouteEventLayer 的 in_route_features、route_id_field、in_event_table、measure_field（单事件 M 值）或 from_measure_field 与 to_measure_field（线事件起止桩号）</td><td>用路线 M 测度值直接定位公里桩或区间路段，无需物理分割路线几何</td></tr><tr><td>地址匹配（地理编码）</td><td>创建定位器 Create Locator 与地理编码地址 Geocode Addresses（arcpy.geocoding.GeocodeAddresses）</td><td>Create Locator 的 in_reference_data（含起止门牌区间字段的街道线）、in_role（如 StreetAddress 街道地址角色）</td><td>对应输入「地址表 + 含门牌区间的街道网 + 查询地址」，沿街道段按门牌比例内插定位</td></tr></tbody></table>
+<div class="warn"><strong class="ntitle">Focal Statistics 中 ignore_nodata 参数极易记反</strong>Focal Statistics 的 NODATA 处理参数 ignore_nodata 有两个取值：设为 DATA（默认）表示<strong>忽略</strong>邻域内的 NoData 像元，只用有效像元参与均值或极值统计；设为 NODATA 表示若窗口内含 NoData 像元，中心输出像元也置为 NoData（严格不跨越缺失区扩散）。参数名叫 ignore_nodata 却取 DATA / NODATA 枚举值，须结合英文语义核对，不要把「设 DATA」误解成「只统计 Data 以外的东西」。</div>
+<h3>五个可直接照做的上机流程</h3>
+<h3>流程 A：多边形叠置 + 碎屑多边形治理 + 面积统计</h3>
+<ol><li>数据准备：确认土地利用图层 A 与行政区图层 B 投影坐标系相同（用「投影 Project」统一，不直接用「定义投影 Define Projection」改标签）。检查几何无自相交（拓扑检查规则 Must Not Overlap / Must Not Have Gaps 或修复几何 Repair Geometry）。</li><li>执行叠置：打开「相交 Intersect」，输入要素选 A、B；join_attributes 选 ALL；把 cluster_tolerance 设为小于正常图斑最小间距但大于数字化错位量的值（例如 1 米，具体值须按数据精度核定），输出类型 INPUT。</li><li>几何清理与碎屑筛查：在属性表新建双精度字段 area_m2，用「计算几何属性」计算测地线面积；按属性选择面积小于最小制图单元（如 200 m²）的碎屑多边形。</li><li>消除碎屑：运行「消除 Eliminate」，输入为步骤 2 结果，预选中的碎屑作为输入选择，eliminate_option 选 LENGTH（优先并入共享最长公共边界的相邻图斑，避免跨区硬塞）或 AREA。</li><li>统计汇总：用「摘要统计 Statistics」（arcpy.analysis.Statistics）按行政区代码与地类代码分组对净面积求和 SUM，得到「各区各地类面积统计表」。</li></ol>
+<h3>流程 B：污染源矢量多环分级缓冲与栅格连续/成本缓冲对比</h3>
+<ol><li>矢量多环缓冲：「多环缓冲区 Multiple Ring Buffer」，distances 输入各分级临界半径（如 2、4、6、8，单位千米），生成互不重叠的分级环带面，符号系统按环带半径分级设色。若要求同心累积覆盖圆，则改用「缓冲区 Buffer」分批距离并设 dissolve_option=ALL。</li><li>叠加受影响对象：将缓冲环带与居民点、土地利用图层做「空间连接 Spatial Join」或「相交 Intersect」，统计落入每个影响等级环带的居民点数量或耕地面积。</li><li>栅格连续缓冲：「欧氏距离 Euclidean Distance」以污染源为源，设 cell_size（如 100 m）与 maximum_distance（如 8000 m），输出连续距离栅格 D；「重分类 Reclassify」用 RemapRange 把 [0,2000)、[2000,4000)…分为 1–4 级，NoData 保留为背景。</li><li>非匀质成本缓冲：构建成本栅格 C（平地成本基准 1，顺风向或地形通畅方向成本折算调低，禁行水体或保护屏障区设 NoData）；运行「成本距离 Cost Distance」输入源和 C，得到考虑介质摩擦的累积成本表面，再做重分类或连续渲染，对比欧氏圆与成本各向异性扩散形态的差别。</li></ol>
+<h3>流程 C：格网 DEM 窗口分析提取山顶点</h3>
+<ol><li>准备 DEM：确认格网 DEM 像元无异常空洞（必要时先用「焦点统计 MEAN」局部填补，记录填补范围）；投影为米制坐标系（若经纬度度单位直接算邻域距离与坡度会严重失真）。</li><li>邻域最大值：「焦点统计 Focal Statistics」，neighborhood 选 NbrRectangle(3, 3, "CELL")（山峰平缓时可按地貌试验 5×5，窗口越大滤掉的小山包越多），statistics_type 选 MAXIMUM，ignore_nodata 选 DATA，得邻域最大高程栅格 Fmax。</li><li>条件判别：「栅格计算器 Raster Calculator」输入表达式 Con("dem" == "fmax", 1)（也可写 ("dem" == "fmax")），输出山顶候选二值栅格 Cand。</li><li>去伪过滤：对 DEM 用「坡度 Slope」（DEGREE）计算坡度，或用「焦点统计 RANGE」计算局部高差；用栅格计算器把 Cand 与「坡度大于阈值（如 2°）或局部高差大于阈值」相乘，剔除大面积平地同值造成的连片假山顶；位于栅格外边界一圈且邻域被截断的候选点酌情检查剔除。</li><li>转点输出：「栅格转点 Raster to Point」把值为 1 的像元转成山顶点要素类，value_field 选原 DEM 高程字段或 VALUE，再用「计算几何属性」计算 POINT_X、POINT_Y 获取坐标。</li></ol>
+<h3>流程 D：交通网络数据集上的最短路径与资源分配（服务区）</h3>
+<ol><li>构建网络数据集：在地理数据库要素数据集内对道路中心线创建 Network Dataset；在边成本属性中设置阻强（如行车时间 TravelTime = 长度/限速，注意统一量纲），配置单行线限制属性（Length 大于 0 等限制表达式或方向字段）与转弯限制要素类，完成构建。</li><li>新建路径与加载位置：打开 Network Analyst → 新建路径（Route）；在阻抗属性 impedance_attribute 选时间或距离成本；用「添加位置 Add Locations」加载起点、终点及必经中途点，勾选按行驶顺序重排或保留顺序。</li><li>处理障碍与动态权重：临时封路点加载到「点障碍 Point Barriers」，封路路段加载到线障碍；若做动态最佳路径，先用实时路况更新阻强属性再求解。</li><li>求解：点击「运行 Solve」（或 arcpy.na.Solve），在输出路线属性表读取 Total_Length 与 Total_TravelTime；在 Route 图层符号系统中开启「显示方向」核查单行线是否违规。</li><li>资源分配/服务区：切换「新建服务区 Service Area」，travel_direction 按业务选 FROM_FACILITY（中心向外供给）或 TO_FACILITY（向中心汇流），cutoff 填阻力限额（如 10、20 分钟），并设置把相邻服务区不重叠切分（分割选项）或生成环带，导出服务区多边形与未覆盖需求点。</li></ol>
+<div class="animbox" id="anim-7-6"><span class="cap">动画演示 · 网络分析建模与求解标准流程</span><svg viewBox="0 0 880 332" style="width:100%;height:auto;display:block"><defs><marker id="mk-c7a6_6" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" style="fill:var(--coral)"/></marker></defs><line x1="105.6" y1="216.0" x2="774.4" y2="216.0" style="stroke:#b9dfea;stroke-width:4;stroke-dasharray:8 6"/><rect x="36.0" y="60" width="139.2" height="108" rx="16" style="fill:#fffdf7;stroke:var(--orange);stroke-width:3;animation:kf-node-pop 4s 0.00s ease-in-out infinite"/><circle cx="54.0" cy="78" r="11" style="fill:var(--orange);stroke:var(--ink);stroke-width:1.8"/><text x="54.0" y="83" font-size="12" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">1</text><text x="105.6" y="123" font-size="15" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">源点线入库</text><line x1="177.2" y1="114.0" x2="200.2" y2="114.0" marker-end="url(#mk-c7a6_6)" style="stroke:var(--coral);stroke-width:3"/><rect x="203.2" y="60" width="139.2" height="108" rx="16" style="fill:#fffdf7;stroke:var(--cyan);stroke-width:3;animation:kf-node-pop 4s 0.40s ease-in-out infinite"/><circle cx="221.2" cy="78" r="11" style="fill:var(--cyan);stroke:var(--ink);stroke-width:1.8"/><text x="221.2" y="83" font-size="12" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">2</text><text x="272.79999999999995" y="123" font-size="15" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">建网络拓扑</text><line x1="344.4" y1="114.0" x2="367.4" y2="114.0" marker-end="url(#mk-c7a6_6)" style="stroke:var(--coral);stroke-width:3"/><rect x="370.4" y="60" width="139.2" height="108" rx="16" style="fill:#fffdf7;stroke:var(--purple);stroke-width:3;animation:kf-node-pop 4s 0.80s ease-in-out infinite"/><circle cx="388.4" cy="78" r="11" style="fill:var(--purple);stroke:var(--ink);stroke-width:1.8"/><text x="388.4" y="83" font-size="12" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">3</text><text x="440.0" y="123" font-size="15" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">配阻强限制</text><line x1="511.6" y1="114.0" x2="534.6" y2="114.0" marker-end="url(#mk-c7a6_6)" style="stroke:var(--coral);stroke-width:3"/><rect x="537.6" y="60" width="139.2" height="108" rx="16" style="fill:#fffdf7;stroke:var(--yellow);stroke-width:3;animation:kf-node-pop 4s 1.20s ease-in-out infinite"/><circle cx="555.6" cy="78" r="11" style="fill:var(--yellow);stroke:var(--ink);stroke-width:1.8"/><text x="555.5999999999999" y="83" font-size="12" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">4</text><text x="607.1999999999999" y="123" font-size="15" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">加载点障碍</text><line x1="678.8" y1="114.0" x2="701.8" y2="114.0" marker-end="url(#mk-c7a6_6)" style="stroke:var(--coral);stroke-width:3"/><rect x="704.8" y="60" width="139.2" height="108" rx="16" style="fill:#fffdf7;stroke:var(--mint);stroke-width:3;animation:kf-node-pop 4s 1.60s ease-in-out infinite"/><circle cx="722.8" cy="78" r="11" style="fill:var(--mint);stroke:var(--ink);stroke-width:1.8"/><text x="722.8" y="83" font-size="12" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">5</text><text x="774.4" y="123" font-size="15" style="fill:#2b2b2b" font-weight="bold" text-anchor="middle">求解与比选</text><circle r="9" style="fill:var(--coral);stroke:var(--ink);stroke-width:2.2"><animateMotion dur="5.5s" repeatCount="indefinite" path="M105.6,216.0 L774.4,216.0"/></circle><text x="440" y="298" font-size="13" style="fill:#2b2b2b" font-weight="normal" text-anchor="middle">路径求解不只看几何长度：最小阻强 = 时间、费用、距离按统一量纲折算后的累计阻抗</text></svg><div class="adesc">网络分析在软件里不能跳过「网络数据集构建与阻强配置」直接对普通折线求最短路。先源要素入库，再建拓扑与连通规则，然后统一阻强量纲与转向限制，加载需求点与障碍后求解，最后把结果带回地图与服务区、叠置联合决策。</div></div>
+</section>
+<section class="sec" id="s4">
+<div class="sec-head"><span class="sec-num">肆 · 复盘</span><h2>复盘：数字清单、易混对比、专业术语与思考题答题卡</h2></div>
+<p class="lead">按考研名解、简答、计算、综合论述四类题型收拢得分点：先背 11 个专业术语的标准解释，再过一遍易混对比表，最后把教材 8 道思考题（基础 5 + 拓展 3）的答题卡逐题过熟。</p>
+<h3>一、11 个专业术语标准解释（对应教材 PDF p204 与 PPT S72）</h3>
+<table><thead><tr><th>专业术语</th><th>规范定义（可直接写入名词解释）</th></tr></thead><tbody><tr><td>空间分析</td><td>以地学原理为依托、在一系列空间算法支持下，根据地理对象空间分布特征，获取地理实体或现象的位置、形态、空间关系、时空演变与相互作用信息并预测发展趋势的分析技术</td></tr><tr><td>叠置分析</td><td>将基于相同坐标系、相同基准面与同一区域的多个专题数据层面进行叠合，产生综合原有多层几何关系与属性组合的新数据层面的空间分析方法</td></tr><tr><td>重分类</td><td>将原有栅格（或图斑）属性的多种类别按一定规则合并或转换成新类别，使相邻同类别单元获相同新名称并可合并为新图形单元的属性转换方法</td></tr><tr><td>缓冲区分析</td><td>根据点线面等地物要素建立其周围一定宽度（半径或条件）的影响或服务范围，并通过与其他图层叠置等操作进行区域分析的方法</td></tr><tr><td>窗口分析</td><td>对栅格数据中的目标像元开辟固定大小与形状的局部窗口，以指定统计或函数方式处理邻域像元并把结果赋予中心像元，逐点扫描实现空间扩展分析的方法</td></tr><tr><td>追踪分析</td><td>沿水流方向矩阵、管网连通方向等既定拓扑流向，在相邻像元或链段之间连续追踪上游汇流来源或下游去向路径的分析运算（教材术语表收录，正文未单列展开）</td></tr><tr><td>网络分析</td><td>基于图论和运筹学模拟网络状态及资源沿链与结点网络的流动和分配，研究网络结构、流动效率与资源配置优化的分析领域</td></tr><tr><td>阻强（阻碍强度）</td><td>描述资源在网络链或拐角结点流动时所克服阻力大小的非空间属性（如时间、费用）；不同链阻强须统一量纲，逆向单行线或禁行段可赋负值或无穷大以跳过，最小累计阻强路线即最优路径</td></tr><tr><td>资源需求量</td><td>网络系统中具体链、结点可收集的或需向特定中心索取的资源量（如供水管供水量、停靠点装卸货件数）；中心按分配对象需求量扣减自身资源容量，耗尽即停止分配</td></tr><tr><td>动态分段</td><td>对由多段联系组成的路径，利用路径测度（公里桩或 M 值）直接标注公里点、定位路径上某点或标出起止测度区间的路段，而不需把路段几何物理切割的技术</td></tr><tr><td>地址匹配</td><td>实质为地理位置查询与地址编码的网络分析功能：以地址表、含起止门牌区间等地址范围的街道网络与待查询地址属性值为输入，将地址定位到街道旁坐标位置</td></tr></tbody></table>
+<h3>二、八组高频易混概念对照</h3>
+<table><thead><tr><th>对比组</th><th>概念 A</th><th>概念 B</th><th>一句话分界判据</th></tr></thead><tbody><tr><td>曲率 vs 弯曲度</td><td>曲率 K：切线方向角对弧长变化率，局部微分量，要求曲线光滑</td><td>弯曲度 S=L/l：曲线长与端点弦长之比，全程宏观比值</td><td>局部转弯剧烈程度看曲率（先插值光滑）；整条路迂回程度看弯曲度</td></tr><tr><td>质心 vs 重心/平均中心</td><td>几何质心由多边形几何边界形状决定</td><td>平均中心/重心/加权中心由离散点坐标和权重 W_i 决定</td><td>研究形状几何中心用 Feature To Point；研究人口经济分布偏移用加权中心</td></tr><tr><td>凸包 vs MBR</td><td>凸包为包含所有点且凸性约束的最小凸多边形，边可任意倾斜</td><td>MBR 包络矩形的边严格水平或竖直</td><td>MBR 不一定是面积最小外接矩形；旋转的细长条带 MBR 面积可比最小面积矩形大很多</td></tr><tr><td>几何距离 vs 函数距离</td><td>匀质空间中距离只与相对位置坐标有关（欧氏/曼哈顿等）</td><td>非匀质空间受摩擦成本、路况、风向影响，呈各向异性函数距离</td><td>看等时线形状：圆形说明各向同性欧氏；不规则椭圆形说明存在摩擦差异</td></tr><tr><td>矢量叠置 vs 栅格叠置</td><td>矢量做几何求交与拓扑装配，会产生碎屑多边形</td><td>栅格做同坐标像元逐格函数 f(x₁,…,xₙ) 运算，不产生碎屑多边形</td><td>矢量边界精但碎屑多；栅格运算统一快但受像元分辨率与混合像元制约</td></tr><tr><td>欧氏缓冲 vs 成本缓冲</td><td>欧氏缓冲只与直线空间距离有关，等距线为圆或平行线</td><td>成本缓冲含单位介质摩擦代价（风向、坡度、路况），扩散方向不均</td><td>污染受风向影响明显时欧氏缓冲会偏离真实影响方向，应优先成本距离</td></tr><tr><td>角平分线法 vs 凸角圆弧法</td><td>平行线沿角平分线延伸相交，凸角出现尖刺，尖距 M=r/sin(θ/2)</td><td>凸角以拐点为圆心 r 为半径画圆弧，边界点到拐点距离恒为 r</td><td>后者严格符合欧氏缓冲定义，软件 Buffer 默认就是圆弧式</td></tr><tr><td>最短路径（欧氏直线） vs 网络最短路径</td><td>欧氏距离路径为直线，只取决于起终点坐标</td><td>网络最短路径受路径连通、边权阻强与转向规则约束，必须同时考虑路径</td><td>网络里的「最短路径」通常指最小阻力（最小时间/费用）路径，不一定最短几何长度</td></tr></tbody></table>
+<h3>三、关键数字与参数硬记忆清单</h3>
+<div class="cards"><div class="mini-card"><div class="mt">4 类对象 10 种距离</div><div>点、线、面、体两两组合（含自身配对）：C(4,2) + 4 = 6 + 4 = 10 种距离形式，默写时注意是 10 种不是 16 种（不区分 AB 与 BA 顺序）。</div></div><div class="mini-card"><div class="mt">5 类点要素 + 1 类线要素</div><div>矢量网络线要素只有「链」1 类；点要素 5 类：障碍、拐角点、结点、中心、站点（助记顺序：先挡路、再拐弯、接头处、出资源中心、装卸资源站点）。</div></div><div class="mini-card"><div class="mt">5 类窗口形状与 11 项统计</div><div>矩形、圆形、环形、扇形、其他（如正六边形）；统计运算教材列 11 项（含重复的值域项与合并的第 7 项），常用统计为均值、极值、中值、求和、标准差、值域、多数、少数、种类数。</div></div><div class="mini-card"><div class="mt">8 方向骨架对角线乘 √2</div><div>栅格线状地物长度按骨架格数累加，正交步长为 1 格边长，对角步长乘 √2 ≈ 1.414。</div></div><div class="mini-card"><div class="mt">资源分配两方向 + 一步扣减</div><div>分配方向：由中心向四周输出（向外）与由四周向中心集中（向内）；每分配一个元素，中心可用资源容量按需求量扣减，耗尽停止。</div></div></div>
+<h3>四、教材课后思考题答题卡（基础 5 题 + 拓展 3 题全解）</h3>
+<div><div class="qa-item"><div class="q">基础 1：说明缓冲区分析的原理与用途，并对比本章中两种建立缓冲区方法的优缺点。</div><div>①原理：对点线面实体建立周围一定宽度影响/服务范围区域，数学上为 B={P: d(P,A)≤r}，是随要素形态改变的因变量；过程包含缓冲区建立与区域分析（叠置、设施查找等）两阶段。②用途：河道禁伐带、道路扩建拆迁标识、水库搬迁范围、环境敏感带、医院/商业服务范围与噪音影响区划定。③两种方法指角平分线法与凸角圆弧法：角平分线法在拐点按平行线角平分线求交，计算快、边数少，但外凸角尖距 M=r/sin(θ/2)，急转弯时尖刺严重超出半径 r，破坏欧氏缓冲精度；凸角圆弧法以拐点为圆心 r 为半径作圆弧连接平行线，内角仍求交截断，优点是严格不超出欧氏缓冲半径、形态圆滑，缺点是多边形逼近圆弧时节点增多、计算量稍大。</div></div><div class="qa-item"><div class="q">基础 2：栅格数据与矢量数据在多层面叠置方法与结果上有什么差异？叠置分析的地学意义是什么？</div><div>①方法差异：矢量叠置基于点线面坐标与多边形边界几何求交（包含判断或交点切分）、拓扑重建与属性关联，步骤为几何求交→装配多边形→建拓扑赋 ID→判属→挂接属性；栅格叠置基于像元行列对齐按函数 E=f(x₁,…,xₙ) 逐格运算，含布尔逻辑、重分类和数学函数复合。②结果差异：矢量保留精确边界线、能输出原多边形属性组合，但会产生碎屑多边形且结果多边形数可能远大于输入之和，须做容差或最小制图单元清理；栅格结果仍是规则格网、不产生碎屑多边形、计算与模拟简单有效，但有像元概化、混合像元与边界锯齿误差，名义属性须先量化成数值适宜性才能做算术运算。③地学意义：把单要素图层的隐含空间关系转化为显式的多要素空间组合与属性关系，揭示单因子无法呈现的区位约束（如特定土壤上的土地利用、行政区内河流长度统计），为区划、资源环境评价、选址和规划提供多因子综合依据。</div></div><div class="qa-item"><div class="q">基础 3：网络分析对空间数据有哪些基本要求？</div><div>①构成要求：基础数据为点与线组成的网络数据。线要素须有链（通道）；点要素须按业务表达障碍、拐角点、结点、中心、站点五类，并配置必要辅助结构（如邻接点链表）。②拓扑与连通要求：建立结点–弧段、弧段–结点拓扑关系，明确链之间的连通性、转向规则与禁行关系。③属性要求：赋阻强（链与拐角阻力，不同阻强类型须统一量纲，单行逆向或禁行链赋负值或无穷大）、资源容量与阻力限额（中心）、资源需求量（链与结点）；这些非空间属性一般表格化存储于数据库。④组织要求：空间要素与网络属性整体存放在地理数据库（现代 Pro 交通分析表现为地理数据库中的网络数据集）并随网络变化维护。</div></div><div class="qa-item"><div class="q">基础 4：举例说明不同形状的空间分析窗口在地学分析中的作用。</div><div>按五类窗口各举一例：①矩形窗口（3×3 等）：最常用、行列对齐计算快，用于 3×3 均值平滑去噪、九点法 DEM 坡度提取、3×3 邻域最大值提山顶候选点；②圆形窗口：向各方向等距搜索，避免矩形四角搜索距离过远造成的偏差，用于等半径邻域内高程均值统计或林地火灾周边等距危险物统计；③环形窗口（内外半径）：排除近邻中心像元干扰或分环带梯度分析，如排除中心建筑本体后统计其外围环带热岛温度，或城市用地随中心距离的分环带密度梯度；④扇形窗口（起止方位角）：只在上风向或特定坡向扇区内统计，如模拟盛行西北风条件下污染源上风向/下风向特定方向邻域扩散输入，或特定坡向地貌参数统计；⑤其他（正六边形）：在蜂窝格网或蜂窝邻接模型中做等距离邻域统计。</div></div><div class="qa-item"><div class="q">基础 5：试分析栅格数据在 GIS 空间分析中的优点与局限性。</div><div>优点：①属性明显、位置隐含、图数一体，平面点集天然隐含邻接拓扑，无需复杂显式拓扑装配；②叠置按像元做函数运算简单有效，不产生碎屑多边形；③适合表达连续场（高程、温度、欧氏距离与成本距离表面）和衰减过程，便于函数复合模拟（如土壤侵蚀多因子逐格计算）；④窗口分析局部算子统一，易与遥感影像处理、地图代数结合；⑤在动态变化网络与成本寻路中，数据组织与路径求解可同步进行。局限性：①精度与像元尺寸绑定，边界呈锯齿化，长度（需 8 方向骨架加 √2 权）、面积周长存在量算误差；②像元分辨率降低会造成细节丢失、混合像元与边界归属模糊，不能像矢量那样精确表达单个离散地物边界和复杂拓扑归属；③高分辨率下数据量大、存储与逐格运算开销高，全图窗口扫描成本随窗口增大上升；④表达真三维内部实体不如体数据或三维体模型直接（二维栅格常作为 2.5 维表面）。</div></div><div class="qa-item"><div class="q">拓展 1：设污染源影响度 F_I 随距离 r_i 呈指数变化，已知影响半径 d₀、分级指标值 f（i=1…5），试述污染源缓冲区分析步骤和方法。</div><div>注意原题符号 f₀ 下标与 i 混印歧义，作答时声明「设第 i 级分级阈值序列为 f₁…fₘ」。①建立指数衰减模型：影响度随距离衰减可写 F(r)=F_max·exp(−k·r)（或写成对数形式 lg F = a − b·r），利用实测不同距离点的影响度数据回归拟合参数 F_max 与衰减系数 k，影响半径 d₀ 为衰减至背景阈值（或最小影响阈值）的距离。②由分级指标反算分级距离：对相邻分界指标值 f_i 由指数方程反解距离 r_i = −ln(f_i / F_max)/k，检查半径序列单调递增且最大分级半径不超过 d₀。③矢量方法：用「多环缓冲区 Multiple Ring Buffer」以 r₁…rₘ 为分级距离建立环带面（或逐半径 Buffer 后叠置互切），赋级别属性字段并剔除重叠，与受受体图层叠置统计受影响面积和人口。④栅格方法：求距污染源欧氏距离表面 D，按衰减公式 F(D)=F_max·exp(−k·D) 用栅格计算器计算连续影响度表面，再用 Reclassify 按 f_i 阈值重分类成 5 个影响等级；若考虑风向或地形介质摩擦，则先构建成本表面再做分级。</div></div><div class="qa-item"><div class="q">拓展 2：核电站选址要求临近海湾、交通便捷、坡度小于 5°、地质安全并避开居民区，设计 GIS 应用模型（框图）并说明操作与算子。</div><div>①数据层：海岸线/海湾矢量面、公路交通网、DEM、区域地质构造与断层活动性图、地震烈度或地质灾害危险分区、居民点/城镇建设用地分布图，全部统一投影与像元。②因子派生（算子）：海湾层用 Buffer（外扩适宜取水与冷却距离区间上下限，内外缓冲叠置求环带）或用欧氏距离分带；交通网用 Buffer 或欧氏距离/成本距离衡量交通便捷度；DEM 用坡度算子 Slope（DEGREE）派生坡度；地质安全区把活动断层做安全缓冲 Buffer 并与高危险区做擦除 Erase 取安全侧；居民区做安全距离 Buffer 后用 Erase 或 Con 置 0 剔除。③标准化与叠置：将各评价层 Reclassify 到统一适宜度量表（如 1–9），硬约束层（坡度小于 5°、地质安全、避开居民区安全半径）写成布尔约束层 C，评价层用 Weighted Overlay 加权叠加或栅格计算器加权求和后乘约束掩膜（Con 或栅格相乘）。④输出与验证：提取适宜高值区转面（Raster to Polygon）、Eliminate 清理碎屑、面积统计（Calculate Geometry / Statistics），输出选址适宜性分区图并野外踏勘复核。框图顺序：数据源与预处理 → 5 因子各自派生框 → 重分类（约束层单列为布尔层）→ 布尔约束求交 AND → 评价因子加权叠加 → 适宜区筛选与制图评价。</div></div><div class="qa-item"><div class="q">拓展 3：以格网 DEM 为数据源，利用栅格窗口分析提取山丘地区的山顶点（软件不限）。</div><div>①原理：山顶点是局部高程极大值点，其高程高于周围规定邻域内的所有其他像元，属于典型的移动窗口极值统计与条件比较问题。②步骤：在 DEM 局部移动 3×3（或更大如 5×5，按地貌起伏选定）矩形窗口 → 用焦点统计最大值 Focal Statistics(MAXIMUM) 计算每像元邻域最大高程栅格 Fmax → 用栅格计算器或条件算子 Con 判别原 DEM 像元值等于 Fmax 的像元并赋 1（其余赋 NoData 或 0）→ 对候选点做后处理去伪（剔除大范围平地同高程造成的连片假点、剔除栅格边缘截断造成的伪极值点、必要时叠加坡度或局部相对高差阈值保留显著山丘顶点）→ 栅格转点 Raster to Point 输出山顶点矢量图层并附高程字段与坐标。③窗口影响说明：窗口太小会把微地形噪点都判成山顶，窗口越大提取的山顶越稀疏、只剩区域级高山头，应通过试验选取与目标丘体尺度匹配的窗口。</div></div></div>
+</section>
+<section class="sec" id="s5">
+<div class="sec-head"><span class="sec-num">伍 · 口径</span><h2>口径：资料来源双标、证据分级、教材与课件勘误总表</h2></div>
+<p class="lead">本章教材原图核查出 13 处可确证的印刷错误，是全书中公式错印最集中的章节之一。复习时公式一律以下表「校核正解」为准，遇到与旧辅导资料不一致时按「规范原理 + 指出原书误植」作答最稳妥。</p>
+<h3>一、来源页码双标与章节对应</h3>
+<table><thead><tr><th>知识模块</th><th>教材位置（PDF 页码 / 印刷页码）</th><th>课件 PPT 页码（第7章：GIS空间分析.pptx）</th></tr></thead><tbody><tr><td>章名与概述、空间分析定义与四步过程</td><td>7.1.1，PDF p174（印 p170）</td><td>S1–S6（PPT 章名「GIS空间分析」，S5 大纲误写 1.1.1、1.1.2）</td></tr><tr><td>空间分析三种分类（模型、维度、级别）</td><td>7.1.2，PDF p174–p176（印 p170–p172）</td><td>S7–S11</td></tr><tr><td>几何度量：长度、面积周长、曲率弯曲度、质心、形状凸度、最小边界几何</td><td>7.2.1，PDF p176–p180（印 p172–p176）</td><td>S13–S22</td></tr><tr><td>距离量算（闵氏、函数距离、10 种距离）与方向量算</td><td>7.2.2–7.2.3，PDF p180–p182（印 p176–p178）</td><td>S23–S30</td></tr><tr><td>叠置分析概念、矢栅叠置、布尔/重分类/复合与三维叠置</td><td>7.3–7.3.2，PDF p182–p189（印 p178–p185）</td><td>S32–S44</td></tr><tr><td>缓冲区定义、矢量/栅格/三维缓冲、两种缓冲建立方法</td><td>7.4–7.4.2，PDF p189–p194（印 p185–p190）</td><td>S46–S53（S53 写「基于2中射程距离」，「中」为「种」误字）</td></tr><tr><td>窗口分析概述、三要素、五种窗口、统计与函数运算</td><td>7.5–7.5.3，PDF p194–p197（印 p190–p193）</td><td>S55–S59</td></tr><tr><td>网络分析定义、组成属性、四大应用与栅格网络分析</td><td>7.6–7.6.2，PDF p198–p204（印 p194–p200）</td><td>S61–S71</td></tr><tr><td>专业术语与课后思考题</td><td>PDF p204（印 p200）：术语 11 个，基础 5 题、拓展 3 题</td><td>S72–S74</td></tr></tbody></table>
+<h3>二、证据分级说明</h3>
+<ul><li><strong>A 级（原图直接确证）</strong>：本段勘误表第 1–11 条全部经 PDF 页面按 160–180 DPI 原图渲染目视核对，确认括号、加减号、上下标、分母项与公式编号确为教材印刷如此，并非文本提取乱码误判。</li><li><strong>B 级（原理规范推导）</strong>：针对原书只列名称未展开的内容（如角平分线法与凸角圆弧法优缺点、追踪分析运算内涵、凸度规范化公式），依据几何与数学原理给出规范推导，并与教材原文分写，不冒充教材原句。</li><li><strong>C 级（软件映射口径）</strong>：第 3 段 ArcGIS Pro 3.0 工具名、英文工具名、arcpy 函数与英文参数为现代软件标准映射；中文工具名采用 Pro 3.0 通行标准译名。教材 p196 提到的「ArcGIS 中建立的几何网络格式是 Geodatabase」：Geodatabase 是数据库容器；现代 Pro 中交通路径与服务区分析基于<strong>网络数据集 Network Dataset</strong>（Network Analyst），而几何网络 Geometric Network 主要用于给排水、电力管网的流向追踪，二者不可混称。</li></ul>
+<h3>三、教材与课件勘误总表（13 条）</h3>
+<table><thead><tr><th>序号</th><th>出处</th><th>原书/原 PPT 原样印刷（已核原图）</th><th>校核正解与依据</th></tr></thead><tbody><tr><td>1</td><td>PDF p176（印 172）长度公式</td><td>L = Σ[(x_(i+1)−x_i)² + [(y_(i+1)−y_i)² + [(z_(i+1)−z_i)²]^(1/2) = Σ l_i（根号与右方括号只套最后一项 z，前两项未开根号，且求和写 l=0 到 n−1 内部下标却用 i）</td><td>规范式 L = Σ_{i=0}^{n−1} √[(x_(i+1)−x_i)² + (y_(i+1)−y_i)² + (z_(i+1)−z_i)²] = Σ l_i；二维线去掉 Δz 项，根号覆盖三项平方之和</td></tr><tr><td>2</td><td>PDF p177（印 173）梯形面积式</td><td>S = ½ Σ_{I=0}^{n−1} (x_(i+1)−x_i) + (y_(i+1)+y_i)（两括号间印成加号 +，且求和指标大写 I 与变量下标小写 i 不一）</td><td>两括号应为<strong>相乘</strong>：S = ½ |Σ_{i=0}^{n−1} (x_(i+1)−x_i)(y_(i+1)+y_i)|（绝对值消除顺逆时针符号差异），等价于鞋带公式 S = ½|Σ(x_i·y_(i+1) − x_(i+1)·y_i)|</td></tr><tr><td>3</td><td>PDF p177（印 173）栅格周长句</td><td>「周长由格网单元分辨率乘以格网单元的总数来确。」句末漏「定」字，且「格网单元的总数」按字面理解会变成全部像元总数</td><td>应为「来确<strong>定</strong>」；周长物理量是<strong>外边界边数</strong>（外部暴露的单元边界边总数，含孔洞边界按口径处理）乘以格网单元边长（分辨率），不是乘整个区域的像元总数</td></tr><tr><td>4</td><td>PDF p178（印 174）参数曲线曲率式</td><td>K = (x′y″ − x″y′) / (1 + y′²)^(3/2)</td><td>参数方程分母应为 (x′² + y′²)^(3/2)，原书把 x′² 误植成了 1（误套了显函数分母）。分子 x′y″ − x″y′ 与标准 x′y″ − y′x″ 等价无误；比较弯曲程度大小可写 |K|</td></tr><tr><td>5</td><td>PDF p178（印 174）曲率正文</td><td>「对于用离散点表示的现状物体，要先进行光滑插值」</td><td>「现状物体」为「线状物体」错别字（原图确认印「现状」）</td></tr><tr><td>6</td><td>PDF p178–179 与图 7.4（印 174–175）凸度公式</td><td>矢量式与图 7.4 框内均印 CI = kP/S，栅格公式（PDF p179 下半页）印 CI = P/√S；正文同时写「周长与面积比」「1 最不像圆、99 接近圆、圆为 100」</td><td>公式方向与文字、图 7.4 自相矛盾且矢量式量纲不统一：等周不等式决定 P/√S 圆最小（2√π）、越不规则越大。若表达教材文字本意（圆=100），宜用 CI = 100×2√(πS)/P；若直接用 P/√S 或周长面积比，则值越大越不圆</td></tr><tr><td>7</td><td>PDF p180–181（印 176–177）闵氏距离式</td><td>通式印 d_(ij)(q) = [Σ_{l=1}^n (x_(li)−x_(lj))^q]^(1/q) 无绝对值竖线；q=1 式印 d_(ij)(1) = |x_(li)−x_(lj)| 无求和号</td><td>q 为奇数（尤其 q=1）时坐标差可正可负，通式必须写 |x_(li)−x_(lj)|^q；曼哈顿距离是多维坐标差绝对值之和，q=1 正确式为 Σ_{l=1}^n |x_(li)−x_(lj)|（q=2 平方式与 q→∞ max 式无误）</td></tr><tr><td>8</td><td>PDF p181（印 177）契比雪夫句</td><td>「此时成为契比雪夫距离」（图 7.7 上方）</td><td>「成为」系「称为」错别字；公式 d_(ij)(∞) = max{|x_(li)−x_(lj)|} 本身正确</td></tr><tr><td>9</td><td>PDF p182（印 178）方位角正文</td><td>「B 相对于ＡA 的方位角计算公式为 α = tan⁻¹[(y_B−y_A)/(x_B−x_A)] α 最后值的确定根据…」</td><td>「ＡA」多出一个 A 字母；坐标约定（x 纵轴正北、y 横轴）与图 7.9 一致，tan⁻¹ 主值须补四象限规则：ΔN 小于 0 加 180°、ΔN 大于 0 且 ΔE 小于 0 加 360°</td></tr><tr><td>10</td><td>PDF p196（印 192）中值公式与图题</td><td>奇数项 Med = a_{(1/2)(n−1)}，偶数项 Med = ½(a_{n/2} + a_{(n+2)/2})；图题印「7.31 DEM 局部移动窗口」缺「图」字</td><td>奇数项下标应为 (n+1)/2 即 a_{(n+1)/2}（原书 n−1 应为 n+1）；偶数项 (n+2)/2 = n/2+1 本身正确不改；前置条件「已按从小到大排序」；图题应为「图 7.31」</td></tr><tr><td>11</td><td>PDF p197（印 193）窗口函数通式</td><td>公式编号印「(8.3)」，原式 C_(ij)=f(Σ_{i−m}^{i+m} Σ_{j−n}^{j+n} c_(ij) λ_(ij))，正文「m×n 是分析窗口大小」</td><td>三处瑕疵：①编号串章印成第 8 章 (8.3)，且与第 7 章其余公式均不编号体例不一；②i−m 到 i+m 跨度 2m+1，与 m×n 尺寸口径冲突；③求和哑指标 i、j 与中心像元下标重名。规范写法 C_(i,j)=f(Σ_p Σ_q c_(i+p, j+q)·λ_(p,q))</td></tr><tr><td>12</td><td>PPT S5 与教材 7.1.2 编号</td><td>PPT S5 大纲写「1.1.1 空间分析的概念 / 1.1.2 空间分析的类型」；教材 PDF p176 小标题印「(1) 基础空间分析」</td><td>PPT 正确节号应为 7.1.1、7.1.2（S6、S7 正文页已写对）；教材级别分类正文与 PPT S11 统一用「基本空间分析」</td></tr><tr><td>13</td><td>PPT S53 与 PDF p193 高射炮例</td><td>PPT S53 写「基于2中射程距离」；教材写小型炮有效射程 3000 m（配雷达）、2000 m（未配雷达），「从而总射程分别为 6000 m 和 4000 m」构建外球缓冲</td><td>PPT「2中」应为「2种」。射程从 3000/2000 到总射程 6000/4000 在文字上未交代换算倍数来源（外球半径取 2 倍射程作外层警戒包络，具体机制宜注明「按教材给定 4000 m、6000 m 两半径数值建模」），复习引用数字以教材 4000、6000 m 两球体半径为准</td></tr></tbody></table>
+<h3>四、考研作答与软件实践适用边界</h3>
+<ul><li><strong>公式引用边界</strong>：考场上若默写公式，直接写校核正解（乘积式面积、参数曲率分母 x′²+y′²、带绝对值和 Σ 的闵氏距离、下标 (n+1)/2 的中位数）；若题目专门给原书印错式让你「指出并改正」，按勘误表逐条列出错误与理由，可额外体现读图与批判性核查能力。</li><li><strong>距离与坐标约定边界</strong>：方位角练习与考试先确认坐标系约定：测绘及本教材用 x 指北（纵轴）、y 指东（横轴）、从北顺时针量；普通高等数学解析几何用 x 横轴向右、y 纵轴向上、从正 x 轴逆时针量极角，两者相差 90° 且方向相反，做题第一步先画 N、E 轴。</li><li><strong>叠置与缓冲适用边界</strong>：矢量叠置适合边界权属明确的地物与行政区统计；栅格叠置适合连续自然场与空间模拟。多因子评价前先做投影统一和数值标准化，名义类别码绝不直接代入算术加减。</li><li><strong>软件版本演进</strong>：早期教材与 ArcView/ArcInfo 时代的 Coverage 拓扑、几何网络、独立 ArcSDE 网关等术语，在 ArcGIS Pro 3.0 中对应地理数据库（文件型/企业级）要素类、拓扑规则、网络数据集（Network Dataset）与企业级地理数据库（ArcGIS Enterprise Geodatabase），原理一致、载体升级。</li></ul>
+</section>
+<p class="muted" style="text-align:center;margin-top:28px">GIS原理及应用 章节复习笔记 · 生成依据：课程配套 PPT 与汤国安《地理信息系统教程》（第二版）校样文本 · 内部教学复习使用</p>
+</div>
+<button id="anim-toggle" type="button">暂停动画</button>
+<script>(function(){var b=document.getElementById("anim-toggle");b.addEventListener("click",function(){var p=document.body.classList.toggle("paused");b.textContent=p?"播放动画":"暂停动画";var svgs=document.querySelectorAll("svg");for(var i=0;i<svgs.length;i++){if(svgs[i].pauseAnimations){if(p){svgs[i].pauseAnimations();}else{svgs[i].unpauseAnimations();}}}});})();</script>
+<script>/* MathJaxFallbackLoader */window.addEventListener('load',function(){setTimeout(function(){if(typeof window.MathJax==='undefined'||!window.MathJax.typeset){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js';document.head.appendChild(s);}},4000);});</script><div style="max-width:1180px;margin:28px auto 20px;padding:14px 18px;border:1px solid #d9cbb8;border-radius:12px;background:#FBF7EF;color:#4A3B2E;font:13px/1.75 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;box-sizing:border-box;"><div style="font-weight:700;color:#8C3322;margin-bottom:4px;">来源与版权说明（非官方教学辅助整理）</div><div>知识框架与考点参考 汤国安 主编《地理信息系统教程（第二版）》教材、配套课件（PPT）与 MOOC 整理重构；非官方发布、未包含教材扫描页与课件原文件。官方 MOOC：<a href="https://www.icourse163.org/course/NJNU-1206774803?tid=1450386481" target="_blank" rel="noopener" style="color:#1D5FA8;text-decoration:underline;">中国大学 MOOC 课程直达 ↗</a></div><div>自绘动画与代码允许非商业课堂教学使用；教材、课件与软件界面权利归原权利人所有，不纳入许可范围。<a href="../index.html#copyright" target="_blank" rel="noopener" style="color:#1D5FA8;text-decoration:underline;margin-left:6px;">完整版权与下架说明 ↗</a><a href="../index.html" target="_blank" rel="noopener" style="color:#1D5FA8;text-decoration:underline;margin-left:10px;">返回专题首页 ↗</a></div></div>
+</body></html>

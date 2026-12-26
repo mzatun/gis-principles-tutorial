@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GIS 原理及应用 · 24 讲手账 3D 动画与课程资源｜教学辅助整理（参考汤国安教材与 MOOC）</title>
+<meta name="description" content="GIS 原理及应用课程教学辅助整理：24 讲手账 3D 原理动画、星云树与四视图知识体系、五段式复习笔记与练习、11 章实验操作教程。参考汤国安主编《地理信息系统教程（第二版）》与 MOOC 整理，非官方发布。">
+<style>
+:root{--bg:#f3f7f5;--surface:#fff;--ink:#1d2b25;--soft:#4d6258;--faint:#7d8f85;--line:#dce8e1;--green:#15803d;--green-soft:#eaf6ee;--teal:#0f766e;--amber:#b45309;--amber-soft:#fdf5e7;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 24px;max-width:1160px;margin:0 auto}
+.brand{font-weight:800;font-size:15px;color:var(--green)}
+.nav-links{display:flex;flex-wrap:wrap;gap:14px;font-size:13px}
+.nav-links a{text-decoration:none;color:var(--soft)}.nav-links a:hover{color:var(--green)}
+.hero{background:linear-gradient(160deg,#ffffff 0%,#eff8f2 60%,#e6f4ec 100%);border-bottom:1px solid var(--line);padding:46px 0 34px}
+.badge{display:inline-block;padding:3px 11px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:12px;font-weight:700;margin-bottom:14px;border:1px solid #cfe8d6}
+h1{font-size:32px;line-height:1.3;margin-bottom:12px;letter-spacing:.5px}
+.hero p.lead{max-width:920px;color:var(--soft);font-size:15.5px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:24px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:22px;color:var(--green)}.stat span{font-size:12.5px;color:var(--faint)}
+.mooc-bar{margin-top:20px;background:var(--amber-soft);border:1px solid #f1d8a8;border-radius:14px;padding:14px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.mooc-bar div{font-size:13.5px;color:#6b4a12;max-width:780px}
+.btn{display:inline-block;text-decoration:none;padding:8px 16px;border-radius:10px;font-size:13.5px;font-weight:700;border:1px solid transparent;cursor:pointer}
+.btn-g{background:var(--green);color:#fff}.btn-g:hover{background:#116b32}
+.btn-o{background:#fff;color:var(--green);border-color:#b7dcc2}.btn-o:hover{border-color:var(--green)}
+.btn-m{background:#fff;color:var(--amber);border-color:#e4be74}.btn-m:hover{border-color:var(--amber)}
+section{padding:44px 0 8px}
+.sec-kicker{font-size:12px;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:1.5px}
+h2{font-size:23px;margin:4px 0 8px}
+.sec-desc{color:var(--soft);font-size:14.5px;max-width:920px;margin-bottom:20px}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 6px 18px -12px rgba(20,60,40,.15);display:flex;flex-direction:column}
+.card h3{font-size:16.5px;margin-bottom:8px;line-height:1.45}
+.card p{font-size:13.5px;color:var(--soft);margin-bottom:12px}
+.card .btns{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
+.sub-box{margin-top:14px;padding:11px 12px;border-radius:11px;background:#f6faf7;font-size:12.5px;color:var(--soft)}
+.mini-link{display:inline-block;margin:3px 4px 3px 0;padding:2px 8px;background:#fff;border:1px solid var(--line);border-radius:7px;text-decoration:none;font-size:12px;color:#275d40}
+.mini-link:hover{border-color:var(--green);color:var(--green)}
+.search-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.search-row input{flex:1;min-width:220px;padding:9px 13px;border:1px solid #c8d8ce;border-radius:10px;font-size:14px;background:#fff}
+.t-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px}
+.t-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+.t-code{font-size:11.5px;font-weight:800;color:var(--teal)}
+.t-title{font-size:14.5px;font-weight:700;margin:4px 0}.t-title a{text-decoration:none}.t-title a:hover{color:var(--green);text-decoration:underline}
+.t-sec{font-size:11.5px;color:var(--faint)}
+.order-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.o-step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 17px;font-size:13.5px;color:var(--soft)}
+.o-step b{color:var(--ink);display:block;margin-bottom:5px;font-size:14.5px}
+.cr-box{background:#fffdf8;border:1px solid #e5d9c3;border-radius:var(--r);padding:22px 24px;font-size:13.5px;color:#4a3b2c}
+.cr-box ol{padding-left:20px}.cr-box li{margin-bottom:10px}
+.cr-box a{color:#1d5fa8;word-break:break-all}
+.sis-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:20px}
+.sis{display:block;background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px 16px;text-decoration:none;font-size:13.5px}
+.sis:hover{border-color:var(--green)}.sis b{display:block;color:var(--green);margin-bottom:3px}
+footer{margin-top:36px;padding:24px 0 36px;border-top:1px solid var(--line);font-size:12.5px;color:var(--faint)}
+@media(max-width:640px){h1{font-size:24px}}
+</style>
+</head>
+<body>
+<nav><div class="nav-in">
+<div class="brand">GIS 原理及应用 · 教学辅助整理</div>
+<div class="nav-links">
+<a href="#why">为什么单列</a><a href="#suite">课程四件套</a><a href="#topics">24 讲动画速查</a><a href="#path">学习顺序</a><a href="#copyright">版权说明</a><a href="https://mzatun.github.io/" target="_blank" rel="noopener">← 返回个人主页</a>
+</div></div></nav>
+
+<header class="hero"><div class="wrap">
+<span class="badge">非官方教学辅助资源 · 参考汤国安教材体系与 MOOC 整理重构</span>
+<h1>GIS 原理及应用 · 24 讲手账 3D 动画与课程四件套</h1>
+<p class="lead">面向《GIS 原理及应用》（汤国安《地理信息系统教程（第二版）》教材体系）课程的配套可视化与复习材料。重点攻克数学推导、空间数据结构、拓扑关系、空间分析算法与空间服务中抽象、难懂的环节：用自绘 3D 场景 + 右侧矩阵/结构图双视窗联动，把抽象原理演成可动手调参的过程。</p>
+<div class="stats">
+<div class="stat"><b>24 讲</b><span>手账 3D 原理动画（含全册导航）</span></div>
+<div class="stat"><b>2 篇</b><span>知识体系（星云树 + 四视图）</span></div>
+<div class="stat"><b>11 章</b><span>五段式复习笔记（含合集与练习）</span></div>
+<div class="stat"><b>11 章</b><span>实验操作教程（内嵌软件截图合集）</span></div>
+<div class="stat"><b>40 页</b><span>内容页合计（不含本首页）</span></div>
+</div>
+<div class="mooc-bar">
+<div><b>官方课程来源与推荐：</b>本专题知识框架与考点参考 汤国安 主编《地理信息系统教程（第二版）》教材、配套课件（PPT）与 MOOC 整理重构，<b>非汤国安教授或南京师范大学官方发布</b>。建议优先学习官方原版慕课。</div>
+<a class="btn btn-m" href="https://www.icourse163.org/course/NJNU-1206774803?tid=1450386481" target="_blank" rel="noopener">汤国安 MOOC 慕课官方入口 ↗</a>
+</div>
+</div></header>
+
+<section id="why"><div class="wrap">
+<div class="sec-kicker">Why This Track</div>
+<h2>为什么把「GIS 原理及应用」单独做成一条线</h2>
+<p class="sec-desc">个人主页上的 GeoScene Pro、GEE、OGE 与空间数据库专题，分别解决「软件怎么操作」「影像在云端怎么算」「数据落库后怎么查与服务」。这条线补的是它们的共同底层——<b>GIS 学科本身的原理与算法逻辑</b>：空间数据为什么有位置和属性之分、高斯投影为什么必须分带、拓扑表凭什么消灭公共边缝隙、R 树剪枝在剪什么、克里金权重为什么能算出负值。这些概念只看公式容易发懵，放进 3D 场景里推一遍、再用矩阵对照，逻辑就顺了。</p>
+</div></section>
+
+<section id="suite"><div class="wrap">
+<div class="sec-kicker">Course Suite</div>
+<h2>课程知识四件套（全部可直接在线浏览，也可整包下载离线用）</h2>
+<p class="sec-desc">手账动画与知识体系不依赖外网脚本，断网即开；复习笔记中的数学公式使用 MathJax 渲染（已配置备用加载源），联网时公式显示效果最佳。</p>
+<div class="grid-4">
+<div class="card">
+<h3>🎨 24 讲手账 3D 原理动画</h3>
+<p>按「具象痛点 → 空间抽象 → 核心机理 → 边界对撞 → 解决步骤」五步展开；左 3D 实景与右矩阵/结构表实时同步，含滑块、3 种模式、先猜后看题与操作 SOP。</p>
+<div class="sub-box">规模：25 个 HTML（24 讲 + 全册导航），约 1.85 MB，纯代码自绘图形，零外部图片依赖。</div>
+<div class="btns" style="margin-top:12px">
+<a class="btn btn-g" href="anim/全册导航.html" target="_blank" rel="noopener">打开手账全册导航 ↗</a>
+<a class="btn btn-o" href="downloads/GIS原理及应用_原理3D手账动画_24专题离线包.zip" download>下载手账离线包（0.61 MB）</a>
+</div>
+</div>
+<div class="card">
+<h3>🌌 知识体系：星云树与四视图</h3>
+<p>星云树按点亮顺序给出全课程知识讲授次序；四视图 V3.2 把同一知识体系拆成思维导图、能力矩阵、知识图谱与学习路线四种视角。</p>
+<div class="sub-box">规模：2 个 HTML，约 0.82 MB，纯内联 SVG/Canvas，零外链零图片依赖。</div>
+<div class="btns" style="margin-top:12px">
+<a class="btn btn-g" href="kb/GIS教程汤国安_星云树.html" target="_blank" rel="noopener">打开星云树 ↗</a>
+<a class="btn btn-o" href="kb/GIS教程汤国安_四视图_V3.2.html" target="_blank" rel="noopener">打开四视图 ↗</a>
+</div>
+</div>
+<div class="card">
+<h3>📝 五段式复习笔记与练习</h3>
+<p>按 11 章整理核心概念、逻辑链、易错边界与自测练习；除合并检索合集外，另附 11 个单章 HTML，方便单章转发与课堂分次复习。</p>
+<div class="sub-box">规模：1 份合集 + 11 份单章（单章合计约 1.31 MB）。</div>
+<div class="btns" style="margin-top:12px">
+<a class="btn btn-g" href="notes/GIS原理及应用_五段式笔记与练习全集_科技扁平版.html" target="_blank" rel="noopener">打开笔记与练习合集 ↗</a>
+</div>
+<div class="sub-box">单章直达：<br><a class="mini-link" href="章节复习笔记/第01章_概论_五段式复习笔记.html" target="_blank" rel="noopener">第01章_概论</a>
+<a class="mini-link" href="章节复习笔记/第02章_地理空间数学基础_五段式复习笔记.html" target="_blank" rel="noopener">第02章_地理空间数学基础</a>
+<a class="mini-link" href="章节复习笔记/第03章_空间数据模型_五段式复习笔记.html" target="_blank" rel="noopener">第03章_空间数据模型</a>
+<a class="mini-link" href="章节复习笔记/第04章_空间数据结构_五段式复习笔记.html" target="_blank" rel="noopener">第04章_空间数据结构</a>
+<a class="mini-link" href="章节复习笔记/第05章_空间数据组织与管理_五段式复习笔记.html" target="_blank" rel="noopener">第05章_空间数据组织与管理</a>
+<a class="mini-link" href="章节复习笔记/第06章_空间数据获取与处理_五段式复习笔记.html" target="_blank" rel="noopener">第06章_空间数据获取与处理</a>
+<a class="mini-link" href="章节复习笔记/第07章_GIS基本空间分析_五段式复习笔记.html" target="_blank" rel="noopener">第07章_GIS基本空间分析</a>
+<a class="mini-link" href="章节复习笔记/第08章_DEM与数字地形分析_五段式复习笔记.html" target="_blank" rel="noopener">第08章_DEM与数字地形分析</a>
+<a class="mini-link" href="章节复习笔记/第09章_GIS空间统计分析_五段式复习笔记.html" target="_blank" rel="noopener">第09章_GIS空间统计分析</a>
+<a class="mini-link" href="章节复习笔记/第10章_地理信息可视化_五段式复习笔记.html" target="_blank" rel="noopener">第10章_地理信息可视化</a>
+<a class="mini-link" href="章节复习笔记/第11章_网络GIS与地理信息服务_五段式复习笔记.html" target="_blank" rel="noopener">第11章_网络GIS与地理信息服务</a></div>
+</div>
+<div class="card">
+<h3>🧪 实验操作教程合集</h3>
+<p>11 章 GeoScene Pro 实验按「原理 → 逻辑 → 过程」编写，内嵌 130 张软件操作截图并配图下说明；已核对与上方 11 个单章笔记的双向相对链接。</p>
+<div class="sub-box">规模：1 份合集 HTML（11.00 MB，截图已全部内嵌，离线可看）。</div>
+<div class="btns" style="margin-top:12px">
+<a class="btn btn-g" href="lab/GIS原理及应用_实验操作教程全集_科学清新版.html" target="_blank" rel="noopener">打开实验操作教程合集 ↗</a>
+<a class="btn btn-o" href="downloads/GIS原理及应用_完整教学辅助离线包.zip" download>全站离线包（10.1 MB）</a>
+</div>
+</div>
+</div>
+</div></section>
+
+<section id="topics"><div class="wrap">
+<div class="sec-kicker">24 Interactive Topics</div>
+<h2>24 讲手账 3D 动画速查（按章节筛选 / 关键词检索）</h2>
+<p class="sec-desc">选题分布：第 7 章（GIS 基本空间分析）含缓冲、叠置、栅格叠加与网络路径四类算法，给 4 讲；其余 10 章各给 2 讲，共 24 讲。也可进入上方「全册导航」按章节按钮统一翻阅（专题页右上角可一键返回全册导航并前后翻页）。</p>
+<div class="search-row">
+<input id="q" type="search" placeholder="输入关键词筛选，如：拓扑 / 克里金 / Dijkstra / 高斯 / WFS / Jenks …">
+<span id="cnt" style="font-size:12.5px;color:var(--faint)">当前显示 24 / 24 讲</span>
+</div>
+<div class="t-grid" id="tGrid">
+<div class="t-card" data-search="1-1 位置、属性、时间三元一体：GIS 与普通地址库的分界 1.1 节 · 空间位置与五个基本问题"><div class="t-code">专题 1-1</div><div class="t-title"><a href="anim/第01章_01_位置属性三元与空间邻近查询_手账3D.html" target="_blank" rel="noopener">位置、属性、时间三元一体：GIS 与普通地址库的分界</a></div><div class="t-sec">教材节号：1.1 节 · 空间位置与五个基本问题</div></div>
+<div class="t-card" data-search="1-2 图层叠加背后的「地学模型」：权重与阈值如何合成新结论 1.2–1.3 节 · 地学模型与图层叠置"><div class="t-code">专题 1-2</div><div class="t-title"><a href="anim/第01章_02_图层剥离叠加与地学模型_手账3D.html" target="_blank" rel="noopener">图层叠加背后的「地学模型」：权重与阈值如何合成新结论</a></div><div class="t-sec">教材节号：1.2–1.3 节 · 地学模型与图层叠置</div></div>
+<div class="t-card" data-search="2-1 高斯投影与变形椭圆：为什么地图必须「分带」画 2.3 / 2.5 节 · 变形椭圆与 6°/3° 带号"><div class="t-code">专题 2-1</div><div class="t-title"><a href="anim/第02章_01_高斯投影分带与变形椭圆_手账3D.html" target="_blank" rel="noopener">高斯投影与变形椭圆：为什么地图必须「分带」画</a></div><div class="t-sec">教材节号：2.3 / 2.5 节 · 变形椭圆与 6°/3° 带号</div></div>
+<div class="t-card" data-search="2-2 二维四参数坐标转换：几个公共点才够？残差怎么看 2.6 节 · 四参数转换与手算"><div class="t-code">专题 2-2</div><div class="t-title"><a href="anim/第02章_02_四参数坐标转换与公共点_手账3D.html" target="_blank" rel="noopener">二维四参数坐标转换：几个公共点才够？残差怎么看</a></div><div class="t-sec">教材节号：2.6 节 · 四参数转换与手算</div></div>
+<div class="t-card" data-search="3-1 对象模型与场模型：世界是一堆离散物体，还是一张连续曲面？ 3.3 节 · 对象模型与场模型选择"><div class="t-code">专题 3-1</div><div class="t-title"><a href="anim/第03章_01_对象模型与场模型_手账3D.html" target="_blank" rel="noopener">对象模型与场模型：世界是一堆离散物体，还是一张连续曲面？</a></div><div class="t-sec">教材节号：3.3 节 · 对象模型与场模型选择</div></div>
+<div class="t-card" data-search="3-2 橡皮膜拉伸实验：拓扑、顺序与度量关系谁最扛得住形变 3.7 节 · 拓扑、顺序、度量关系稳定谱"><div class="t-code">专题 3-2</div><div class="t-title"><a href="anim/第03章_02_三类空间关系稳定性谱_手账3D.html" target="_blank" rel="noopener">橡皮膜拉伸实验：拓扑、顺序与度量关系谁最扛得住形变</a></div><div class="t-sec">教材节号：3.7 节 · 拓扑、顺序、度量关系稳定谱</div></div>
+<div class="t-card" data-search="4-1 拓扑数据结构：一份共享节点表，为什么能消灭缝隙与重叠 4.2–4.3 节 · 拓扑结构与弧段关联表"><div class="t-code">专题 4-1</div><div class="t-title"><a href="anim/第04章_01_拓扑数据结构与共享边消缝_手账3D.html" target="_blank" rel="noopener">拓扑数据结构：一份共享节点表，为什么能消灭缝隙与重叠</a></div><div class="t-sec">教材节号：4.2–4.3 节 · 拓扑结构与弧段关联表</div></div>
+<div class="t-card" data-search="4-2 四叉树压缩与 Morton Z 序码：二维格子怎么排成一条数轴 4.4 节 · 四叉树与 Morton 码正反算"><div class="t-code">专题 4-2</div><div class="t-title"><a href="anim/第04章_02_四叉树压缩与Morton码_手账3D.html" target="_blank" rel="noopener">四叉树压缩与 Morton Z 序码：二维格子怎么排成一条数轴</a></div><div class="t-sec">教材节号：4.4 节 · 四叉树与 Morton 码正反算</div></div>
+<div class="t-card" data-search="5-1 R 树空间索引：用最小外接矩形圈地盘，查不到的树枝整枝剪掉 5.3–5.4 节 · 空间索引与 R 树 MBR"><div class="t-code">专题 5-1</div><div class="t-title"><a href="anim/第05章_01_R树空间索引与MBR剪枝_手账3D.html" target="_blank" rel="noopener">R 树空间索引：用最小外接矩形圈地盘，查不到的树枝整枝剪掉</a></div><div class="t-sec">教材节号：5.3–5.4 节 · 空间索引与 R 树 MBR</div></div>
+<div class="t-card" data-search="5-2 SQL 空间扩展：主外键连接 + 空间谓词双条件筛选 5.5–5.6 节 · SQL 空间扩展与 OGC 函数"><div class="t-code">专题 5-2</div><div class="t-title"><a href="anim/第05章_02_SQL空间扩展与空间谓词双条件_手账3D.html" target="_blank" rel="noopener">SQL 空间扩展：主外键连接 + 空间谓词双条件筛选</a></div><div class="t-sec">教材节号：5.5–5.6 节 · SQL 空间扩展与 OGC 函数</div></div>
+<div class="t-card" data-search="6-1 几何纠正与中误差 RMS：粗差为什么会毁掉整幅纠正图 6.4.1–6.4.2 节 · 几何纠正与残差中误差"><div class="t-code">专题 6-1</div><div class="t-title"><a href="anim/第06章_01_几何纠正残差RMS与粗差识别_手账3D.html" target="_blank" rel="noopener">几何纠正与中误差 RMS：粗差为什么会毁掉整幅纠正图</a></div><div class="t-sec">教材节号：6.4.1–6.4.2 节 · 几何纠正与残差中误差</div></div>
+<div class="t-card" data-search="6-2 栅格重采样三法：同一个坐标落点，三种算法算出三种值 6.4.3 节 · 栅格重采样三法对比"><div class="t-code">专题 6-2</div><div class="t-title"><a href="anim/第06章_02_栅格重采样三法与权重核_手账3D.html" target="_blank" rel="noopener">栅格重采样三法：同一个坐标落点，三种算法算出三种值</a></div><div class="t-sec">教材节号：6.4.3 节 · 栅格重采样三法对比</div></div>
+<div class="t-card" data-search="7-1 缓冲区转角生成：角平分线法的尖刺 vs 凸角圆弧法的等距圆滑 7.2 节 · 缓冲区生成两法对比（常考思考题）"><div class="t-code">专题 7-1</div><div class="t-title"><a href="anim/第07章_01_缓冲区角平分线与凸角圆弧法_手账3D.html" target="_blank" rel="noopener">缓冲区转角生成：角平分线法的尖刺 vs 凸角圆弧法的等距圆滑</a></div><div class="t-sec">教材节号：7.2 节 · 缓冲区生成两法对比（常考思考题）</div></div>
+<div class="t-card" data-search="7-2 叠置分析：两图层求交、碎屑多边形与「面积守恒」治理 7.2 节 · 多边形叠置与碎屑多边形治理"><div class="t-code">专题 7-2</div><div class="t-title"><a href="anim/第07章_02_叠置分析碎屑多边形与面积守恒_手账3D.html" target="_blank" rel="noopener">叠置分析：两图层求交、碎屑多边形与「面积守恒」治理</a></div><div class="t-sec">教材节号：7.2 节 · 多边形叠置与碎屑多边形治理</div></div>
+<div class="t-card" data-search="7-3 多因子栅格叠加：重分类统一量纲，权重归一化分配话语权 7.2 节 · 栅格叠置与多因子加权选址"><div class="t-code">专题 7-3</div><div class="t-title"><a href="anim/第07章_03_栅格重分类与加权叠加权重归一化_手账3D.html" target="_blank" rel="noopener">多因子栅格叠加：重分类统一量纲，权重归一化分配话语权</a></div><div class="t-sec">教材节号：7.2 节 · 栅格叠置与多因子加权选址</div></div>
+<div class="t-card" data-search="7-4 网络分析：链、结点、阻强与 Dijkstra 最短路径逐波松弛 7.2 节 · 网络阻抗与最短路径算法"><div class="t-code">专题 7-4</div><div class="t-title"><a href="anim/第07章_04_网络阻抗与Dijkstra最短路径松弛_手账3D.html" target="_blank" rel="noopener">网络分析：链、结点、阻强与 Dijkstra 最短路径逐波松弛</a></div><div class="t-sec">教材节号：7.2 节 · 网络阻抗与最短路径算法</div></div>
+<div class="t-card" data-search="8-1 坡度与坡向：3×3 窗口差分、切平面矢量与坡向四象限修正 地形因子提取 · 坡度与坡向四象限修正"><div class="t-code">专题 8-1</div><div class="t-title"><a href="anim/第08章_01_坡度坡向3x3差分与四象限修正_手账3D.html" target="_blank" rel="noopener">坡度与坡向：3×3 窗口差分、切平面矢量与坡向四象限修正</a></div><div class="t-sec">教材节号：地形因子提取 · 坡度与坡向四象限修正</div></div>
+<div class="t-card" data-search="8-2 流域提取三矩阵：D8 最陡流向、填洼贯通与上游流量累积 8.4 节 · 流域提取四大步骤与三个基础矩阵"><div class="t-code">专题 8-2</div><div class="t-title"><a href="anim/第08章_02_流域提取D8流向填洼与累积_手账3D.html" target="_blank" rel="noopener">流域提取三矩阵：D8 最陡流向、填洼贯通与上游流量累积</a></div><div class="t-sec">教材节号：8.4 节 · 流域提取四大步骤与三个基础矩阵</div></div>
+<div class="t-card" data-search="9-1 空间自相关：权重矩阵 W、全局 Moran’s I 与散点图四象限 9.3.5 / 9.6.2 · 权重矩阵与 Moran’s I"><div class="t-code">专题 9-1</div><div class="t-title"><a href="anim/第09章_01_空间权重矩阵与Moran指数散点图_手账3D.html" target="_blank" rel="noopener">空间自相关：权重矩阵 W、全局 Moran’s I 与散点图四象限</a></div><div class="t-sec">教材节号：9.3.5 / 9.6.2 · 权重矩阵与 Moran’s I</div></div>
+<div class="t-card" data-search="9-2 空间插值权重：球状半变异函数与普通克里金去冗余 9.5 节 · 半变异函数与普通克里金权重"><div class="t-code">专题 9-2</div><div class="t-title"><a href="anim/第09章_02_球状半变异函数与克里金权重_手账3D.html" target="_blank" rel="noopener">空间插值权重：球状半变异函数与普通克里金去冗余</a></div><div class="t-sec">教材节号：9.5 节 · 半变异函数与普通克里金权重</div></div>
+<div class="t-card" data-search="10-1 分级设色与 Jenks 自然断点：分级方法如何改写地图结论 10.4 分级色彩 · Jenks 自然断点与分位数"><div class="t-code">专题 10-1</div><div class="t-title"><a href="anim/第10章_01_分级设色与Jenks自然断点_手账3D.html" target="_blank" rel="noopener">分级设色与 Jenks 自然断点：分级方法如何改写地图结论</a></div><div class="t-sec">教材节号：10.4 分级色彩 · Jenks 自然断点与分位数</div></div>
+<div class="t-card" data-search="10-2 等值线、分层设色与晕渲：切平面投影与假定光源照明 10.4.1–10.4.4 · 等值线 / 分层设色 / 晕渲"><div class="t-code">专题 10-2</div><div class="t-title"><a href="anim/第10章_02_等值线分层设色与晕渲编码_手账3D.html" target="_blank" rel="noopener">等值线、分层设色与晕渲：切平面投影与假定光源照明</a></div><div class="t-sec">教材节号：10.4.1–10.4.4 · 等值线 / 分层设色 / 晕渲</div></div>
+<div class="t-card" data-search="11-1 狭义网络 GIS 五种体系结构：负载放客户端还是服务端？ 11.2.2 狭义网络 GIS 架构"><div class="t-code">专题 11-1</div><div class="t-title"><a href="anim/第11章_01_网络GIS五类架构与负载权衡_手账3D.html" target="_blank" rel="noopener">狭义网络 GIS 五种体系结构：负载放客户端还是服务端？</a></div><div class="t-sec">教材节号：11.2.2 狭义网络 GIS 架构</div></div>
+<div class="t-card" data-search="11-2 OGC 空间服务怎么选：WMS、WMTS、WFS、WCS 与 WMS 三操作 11.3 网络服务与 OGC 接口"><div class="t-code">专题 11-2</div><div class="t-title"><a href="anim/第11章_02_OGC四类空间服务与请求返回链路_手账3D.html" target="_blank" rel="noopener">OGC 空间服务怎么选：WMS、WMTS、WFS、WCS 与 WMS 三操作</a></div><div class="t-sec">教材节号：11.3 网络服务与 OGC 接口</div></div>
+</div>
+</div></section>
+
+<section id="path"><div class="wrap">
+<div class="sec-kicker">Suggested Path</div>
+<h2>建议学习顺序与课堂使用方式</h2>
+<p class="sec-desc">按课程大纲口径，《GIS 原理及应用》课程总计 64 学时（理论 40 + 实践 24；该数字引自第 5 章复习笔记所载教学大纲）。下面是一条顺着认知规律的用法，供参考而非硬性规定：</p>
+<div class="order-grid">
+<div class="o-step"><b>课前 · 用星云树定位置</b>打开星云树按点亮顺序看本章在课程里的上下游位置，避免只背孤立名词。</div>
+<div class="o-step"><b>课中 · 手账动画五步推演</b>教师投屏左 3D 右矩阵双视窗，先让学生做右下「课堂先猜」再拖滑块验证；抽象步骤可用鼠标旋转、暂停与拖动进度条逐帧定格。</div>
+<div class="o-step"><b>课后 · 五段式笔记 + 先猜后看复盘</b>对照单章笔记梳理定义与逻辑链，做章节自测练习；做错的专题回到对应手账动画的「边界对撞」步再看一遍反例。</div>
+<div class="o-step"><b>实验 · GeoScene Pro 对照落地</b>在机房打开实验操作教程合集，按图下说明复现操作；需要断网时下载上方「全站离线包」解压双击 index.html 即可。</div>
+</div>
+</div></section>
+
+<section id="copyright"><div class="wrap">
+<div class="sec-kicker">Source &amp; Copyright</div>
+<h2>来源与版权说明</h2>
+<div class="cr-box">
+<ol>
+<li><b>课程来源与官方推荐</b>：本站为个人教学辅助整理作品，知识框架、章节体系与部分考点参考 <b>汤国安 主编《地理信息系统教程（第二版）》</b>（高等教育出版社）教材、配套课程课件（PPT）及其在中国大学 MOOC 的公开课程整理重构。官方慕课地址（推荐优先前往学习原版课程）：<br><a href="https://www.icourse163.org/course/NJNU-1206774803?tid=1450386481" target="_blank" rel="noopener">https://www.icourse163.org/course/NJNU-1206774803?tid=1450386481</a></li>
+<li><b>非官方声明</b>：本站非汤国安教授、南京师范大学或出版社官方发布，亦不代表已获上述权利人授权转载。本站 3D 手账动画图形与代码、知识图谱结构与讲解文字均为重新编写和绘制，未收录教材 PDF 扫描页或课件 PPT 原文件。</li>
+<li><b>实验与软件相关权利</b>：实验操作教程中的 GeoScene Pro 软件界面截图仅用于说明软件功能操作步骤，软件界面及相关商标权利归原厂商（易智瑞 / GeoScene）所有；教程中引用的 B 站视频链接仅作学习出处指引并指向公开视频页，版权归原作者与平台所有。课程官方学习平台：<a href="https://www.geosceneonline.cn/learn/library" target="_blank" rel="noopener">https://www.geosceneonline.cn/learn/library</a>。</li>
+<li><b>许可范围</b>：本仓库中由整理者（钟广锐 / mzatun）独立创作的代码、动画图形与编排文字，允许用于<b>非商业课堂教学与学生学习使用</b>；第三方教材、课件、MOOC 及软件界面所涉及的权利归原权利人所有，<b>不纳入本仓库的许可授权范围</b>。未经许可不得将第三方内容单独抽离用于商业出版或牟利。</li>
+<li><b>权利通知与下架</b>：若任何权利人对本站内容的展示方式持有异议，请通过 <a href="https://github.com/mzatun/gis-principles-tutorial/issues" target="_blank" rel="noopener">GitHub Issues</a> 联系，核实后将在 24–48 小时内修改或下架相关内容。</li>
+</ol>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<div class="sec-kicker">Related Tracks</div>
+<h2>相关专题与个人主页</h2>
+<div class="sis-grid">
+<a class="sis" href="https://mzatun.github.io/" target="_blank" rel="noopener"><b>钟广锐个人主页</b>mzatun.github.io · 全部教学与工程专题入口</a>
+<a class="sis" href="https://mzatun.github.io/jyedu-gis-tutorial/" target="_blank" rel="noopener"><b>GIS 基础软件教程 · GeoScene Pro</b>11 专题 + 综合案例 + ArcGIS 制图专线</a>
+<a class="sis" href="https://mzatun.github.io/gee-tutorial/" target="_blank" rel="noopener"><b>GEE 遥感智能计算专题</b>脚本案例与星云树、四视图</a>
+<a class="sis" href="https://mzatun.github.io/oge-tutorial/" target="_blank" rel="noopener"><b>OGE 开放地球引擎专题</b>Python 编程指南与算子图谱</a>
+<a class="sis" href="https://mzatun.github.io/sdb-webgis-tutorial/" target="_blank" rel="noopener"><b>空间数据库与 WebGIS 专题</b>31 讲原理动画 + 知识体系 + 实验指导</a>
+</div>
+</div></section>
+
+<footer><div class="wrap">© 2026 钟广锐（mzatun）整理制作 · 页面规模口径：本仓库内容 HTML 共 40 个（不含本首页，含 25 个手账页、2 个知识体系页、1 个笔记合集、11 个单章笔记、1 个实验合集），所有 HTML 字节合计约 18.19 MB。非官方教学辅助资源，版权归原作者与各权利人所有。</div></footer>
+
+<script>
+(function(){
+  var input = document.getElementById('q');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#tGrid .t-card'));
+  var cnt = document.getElementById('cnt');
+  input.addEventListener('input', function(){
+    var q = input.value.trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function(c){
+      var ok = !q || c.getAttribute('data-search').toLowerCase().indexOf(q) >= 0;
+      c.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    cnt.textContent = '当前显示 ' + shown + ' / 24 讲';
+  });
+})();
+</script>
+</body>
+</html>

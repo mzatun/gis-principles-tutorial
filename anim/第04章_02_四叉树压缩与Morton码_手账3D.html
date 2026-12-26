@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4-2 四叉树压缩与 Morton Z 序码：二维格子怎么排成一条数轴 · 手账 3D 原理动画</title>
+<style>
+
+:root{
+  --paper-bg:#FBF6EC;--paper-card:#FFFDF8;--desk-bg:#EAE0CF;--ink:#3B281B;--ink-soft:#6B4E3B;
+  --terracotta:#C25943;--amber:#C97D3D;--sage:#6E8F64;--slate:#4A7282;--line-soft:#DFD2BE;
+  --accent:#6E8F64;--accent-soft:#E7F1E3;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;min-height:100vh;padding:14px 14px 28px;color:var(--ink);
+  background-color:var(--desk-bg);
+  background-image:radial-gradient(rgba(123,75,42,.08) 1px,transparent 1px),linear-gradient(135deg,#EFE6D5 0%,#E4D7C1 100%);
+  background-size:20px 20px,100% 100%;
+  font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-size:14px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.font-hand{font-family:"ZCOOL XiaoWei","Kaiti SC","STKaiti","KaiTi",serif;}
+.mono{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;}
+.journal-sheet{
+  background-color:var(--paper-bg);
+  background-image:radial-gradient(rgba(110,82,58,.17) 1px,transparent 1px);
+  background-size:18px 18px;
+  border:2px solid #D8C7AE;border-radius:20px;max-width:1360px;margin:0 auto;
+  padding:20px 24px 24px 30px;position:relative;
+  box-shadow:0 14px 36px rgba(59,40,27,.12),0 2px 6px rgba(59,40,27,.08),inset 0 0 40px rgba(215,193,160,.24);
+}
+.sketch-box{
+  background:var(--paper-card);border:1.8px solid var(--ink);
+  border-radius:14px 18px 15px 17px/16px 14px 18px 15px;
+  box-shadow:3px 3px 0 rgba(59,40,27,.12);position:relative;
+}
+.sketch-box-soft{background:#FDF9F0;border:1.5px dashed #B99F82;border-radius:12px;}
+.washi-tape{position:absolute;height:20px;width:90px;opacity:.82;pointer-events:none;z-index:8;box-shadow:0 1px 3px rgba(59,40,27,.1);
+  clip-path:polygon(3% 0%,97% 2%,100% 25%,96% 52%,100% 78%,97% 100%,2% 98%,0% 72%,4% 48%,0% 22%);}
+.washi-sage{background:repeating-linear-gradient(45deg,rgba(126,154,116,.72),rgba(126,154,116,.72) 6px,rgba(154,180,144,.78) 6px,rgba(154,180,144,.78) 12px);}
+.washi-amber{background:repeating-linear-gradient(-45deg,rgba(217,155,92,.65),rgba(217,155,92,.65) 7px,rgba(232,182,127,.72) 7px,rgba(232,182,127,.72) 14px);}
+.washi-terra{background:repeating-linear-gradient(45deg,rgba(198,102,82,.62),rgba(198,102,82,.62) 6px,rgba(214,128,109,.7) 6px,rgba(214,128,109,.7) 12px);}
+.washi-slate{background:repeating-linear-gradient(-45deg,rgba(74,114,130,.58),rgba(74,114,130,.58) 6px,rgba(105,145,161,.65) 6px,rgba(105,145,161,.65) 12px);}
+.notebook-rings{display:none;}
+@media (min-width:1024px){
+  .notebook-rings{display:flex;flex-direction:column;justify-content:space-evenly;position:absolute;left:-13px;top:30px;bottom:30px;width:24px;pointer-events:none;z-index:20;}
+  .ring-item{width:24px;height:11px;border-radius:999px;border:2.2px solid #5B4331;background:linear-gradient(90deg,#9A7D63 0%,#D9C4AA 45%,#6A4F3B 100%);box-shadow:0 2px 3px rgba(59,40,27,.25);}
+}
+.masthead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:2px dashed #D6C4AA;}
+.mh-left{display:flex;align-items:center;gap:13px;min-width:0;}
+.code-box{width:52px;height:52px;border-radius:13px;border:2px solid var(--ink);background:var(--accent-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;box-shadow:2px 2px 0 rgba(59,40,27,.18);}
+.code-box .c1{font-family:Georgia,serif;font-weight:800;font-size:16px;color:var(--accent);line-height:1.05;}
+.code-box .c2{font-size:9.5px;font-weight:700;color:var(--ink-soft);margin-top:2px;}
+.mh-title-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;}
+.mh-title{font-family:"KaiTi","STKaiti",serif;font-size:27px;margin:0;color:var(--ink);letter-spacing:.4px;line-height:1.25;}
+.mh-sub{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:15px;color:var(--accent);}
+.mh-tag{font-size:12.5px;color:var(--ink-soft);margin:3px 0 0;}
+.mh-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;}
+.sketch-btn{
+  border:1.8px solid var(--ink);background:#FFFDF8;color:var(--ink);border-radius:10px;padding:6px 12px;
+  font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 rgba(59,40,27,.16);transition:all .14s ease;
+  font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1.4;
+}
+.sketch-btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 rgba(59,40,27,.2);background:#FFF7E8;}
+.sketch-btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(59,40,27,.16);}
+.sketch-btn.primary{background:var(--ink);color:#FFFDF8;}
+.sketch-btn.active-pill{background:var(--accent-soft);border-color:var(--accent);color:#7E2C1B;}
+.step-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:15px 0 14px;}
+.step-tab{transition:all .18s ease;border:1.6px solid #CDBBA2;background:#F7EFE0;color:#6B4E3B;cursor:pointer;border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:9px;text-align:left;font-family:inherit;}
+.step-tab:hover{border-color:var(--ink);background:#FFF9EE;transform:translateY(-1px);}
+.step-tab.active{background:#FFFDF8;border:2px solid var(--ink);color:var(--ink);box-shadow:2.5px 2.5px 0 rgba(59,40,27,.16);transform:translateY(-1px);}
+.step-num{width:25px;height:25px;border-radius:50%;background:var(--ink);color:#FFFDF8;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:Georgia,serif;}
+.step-tab.done .step-num{background:var(--sage);}
+.step-tab.active .step-num{background:var(--accent);}
+.st-title{font-family:"KaiTi","STKaiti",serif;font-size:15.5px;font-weight:700;line-height:1.2;}
+.st-sub{font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* 左右等高双视窗 */
+.dual-stage{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;}
+.view-box{padding:13px 14px 11px;display:flex;flex-direction:column;}
+.view-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.v-tag{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:99px;color:#FFFDF8;flex-shrink:0;}
+.tag-l{background:#4A7282;}.tag-r{background:#C25943;}
+.v-title{font-family:"KaiTi","STKaiti",serif;font-size:17px;font-weight:700;flex:1;min-width:0;}
+.tele{font-family:Consolas,monospace;font-size:11px;padding:2px 8px;border-radius:7px;background:#EDF4F7;border:1px solid #B5CDD7;color:#355A68;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.canvas-stage{
+  height:365px;width:100%;position:relative;border-radius:11px;overflow:hidden;border:1.5px solid #D2C0A6;
+  background:radial-gradient(circle at 50% 35%,rgba(255,253,248,.97) 0%,rgba(247,239,224,.93) 72%,rgba(238,227,208,.9) 100%);
+  cursor:grab;user-select:none;touch-action:none;
+}
+.canvas-stage:active{cursor:grabbing;}
+.canvas-stage canvas{width:100%;height:100%;display:block;}
+.view-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;min-height:28px;flex-wrap:wrap;}
+.v-cap{font-size:12px;color:var(--ink-soft);line-height:1.45;}
+.cam-btns{display:flex;gap:4px;flex-shrink:0;}
+.cam-btn{border:1.2px solid #B99F82;background:#FBF5E8;color:#6B4E3B;border-radius:6px;font-size:11px;padding:2px 8px;cursor:pointer;font-family:inherit;}
+.cam-btn:hover,.cam-btn.on{border-color:var(--ink);background:#EFE2CA;color:var(--ink);font-weight:700;}
+
+/* 字幕旁白轨 */
+.narration-bar{margin:12px 0;display:flex;align-items:center;gap:12px;padding:10px 15px;background:#FFF8E9;border:1.6px solid #D6B88C;border-radius:12px;box-shadow:2px 2px 0 rgba(59,40,27,.08);}
+.stamp-badge{border:2px solid var(--terracotta);color:var(--terracotta);font-family:"KaiTi",serif;font-weight:800;font-size:12px;padding:2px 9px;border-radius:6px;transform:rotate(-2.5deg);flex-shrink:0;background:rgba(255,253,248,.85);box-shadow:inset 0 0 0 2px #FFFDF8, inset 0 0 0 3px rgba(194,89,67,.45);}
+#narrText{margin:0;font-size:13.5px;line-height:1.65;color:#3B281B;font-weight:600;}
+
+/* 三栏公式与状态带 */
+.tri-band{display:grid;grid-template-columns:1.1fr 1.2fr 1fr;gap:14px;align-items:stretch;margin-bottom:13px;}
+.band-card{padding:13px 15px;display:flex;flex-direction:column;}
+.bh{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-family:"KaiTi","STKaiti",serif;font-size:16.5px;font-weight:800;}
+.bh-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.band-sub{font-size:12px;color:var(--ink-soft);line-height:1.6;}
+.def-box{margin:8px 0;padding:7px 10px;background:#F6F1E5;border-left:3px solid var(--slate);border-radius:0 8px 8px 0;font-size:12.5px;line-height:1.65;}
+.b-list{margin:4px 0 0;padding-left:18px;font-size:12.5px;color:#4A3627;line-height:1.7;}
+.b-list li{margin:2px 0;}
+.fml-box{font-family:Georgia,"Times New Roman","Songti SC",serif;background:#FBF5E8;border:1.4px solid #D7C5AC;border-radius:9px;padding:9px 11px;font-size:14px;line-height:1.65;overflow-x:auto;}
+.fml-main{font-weight:700;color:#8C3322;font-size:14.5px;}
+.fml-note{font-family:"Songti SC",serif;font-size:11.5px;color:#6B4E3B;margin-top:3px;}
+.calc-box{margin-top:8px;font-family:Consolas,"Songti SC",monospace;font-size:12.5px;background:#EDF4F7;border:1px solid #BDD2DC;border-radius:8px;padding:8px 10px;color:#244E5E;line-height:1.6;word-break:break-word;}
+.logic-note{margin-top:auto;padding-top:7px;font-size:12px;color:var(--ink-soft);}
+.kpi-grid{display:grid;grid-template-columns:1fr;gap:7px;}
+.kpi-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:6px 11px;background:#FBF5E8;border:1.3px solid #E2D3BB;border-radius:9px;}
+.kpi-lb{font-size:12px;color:#6B4E3B;font-weight:700;}
+.kpi-val{font-family:Consolas,monospace;font-size:18px;font-weight:800;color:var(--accent);white-space:nowrap;}
+.kpi-sub{grid-column:1 / -1;font-size:10.8px;color:#6B4E3B;text-align:left;}
+.state-line{margin-top:auto;padding-top:8px;font-size:11.5px;color:#5E4634;font-family:Consolas,"Songti SC",monospace;}
+
+/* 控制带 */
+.control-belt{padding:13px 16px;margin-bottom:13px;display:grid;grid-template-columns:1.25fr 1fr 1.45fr;gap:18px;align-items:center;}
+.ctl-block{min-width:0;}
+.ctl-label{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:700;color:#3B281B;margin-bottom:6px;gap:6px;}
+.ctl-val{font-family:Consolas,monospace;font-weight:800;color:var(--accent);font-size:13.5px;}
+input[type="range"].journal-slider{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;background:#E8DBC5;border:1.4px solid #8A6F56;outline:none;margin:4px 0;}
+input[type="range"].journal-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:2px solid #3B281B;cursor:pointer;box-shadow:1.5px 1.5px 0 rgba(59,40,27,.25);}
+.slider-hints{display:flex;justify-content:space-between;font-size:10.5px;color:#7B614B;}
+.mode-title{font-size:12px;font-weight:800;color:#3B281B;margin-bottom:6px;}
+.mode-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.mode-btn{border:1.6px solid var(--ink);background:#FFFDF8;color:var(--ink);border-radius:9px;padding:6px 6px;cursor:pointer;font-family:inherit;box-shadow:1.5px 1.5px 0 rgba(59,40,27,.14);text-align:center;line-height:1.3;}
+.mode-btn .mt{font-size:12px;font-weight:800;}
+.mode-btn .ms{font-size:10px;color:#6B4E3B;margin-top:2px;}
+.mode-btn.active-pill{background:var(--accent-soft);border-color:var(--accent);}
+
+/* 解决步骤 SOP 带 */
+.sop-box{padding:12px 15px;margin-bottom:13px;}
+.sop-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.sop-title{font-family:"KaiTi","STKaiti",serif;font-size:16.5px;font-weight:800;}
+.sop-tip{font-size:11.5px;color:#6B4E3B;}
+.sop-steps{display:grid;grid-template-columns:repeat(var(--sop-n,6),1fr);gap:9px;}
+.sop-step{border:1.5px solid #CDBBA2;background:#FBF5E8;border-radius:10px;padding:8px 9px;cursor:pointer;transition:all .15s;}
+.sop-step:hover{border-color:var(--ink);background:#FFF9EE;}
+.sop-step.on{background:#FCEAD9;border:1.8px solid var(--terracotta);box-shadow:2px 2px 0 rgba(194,89,67,.2);}
+.sop-n{display:inline-block;font-family:Consolas,monospace;font-size:11px;font-weight:800;padding:0 6px;border-radius:4px;background:#E9DCC7;color:#3B281B;margin-bottom:4px;}
+.sop-step.on .sop-n{background:var(--terracotta);color:#fff;}
+.sop-t{font-size:12.5px;font-weight:800;line-height:1.35;margin-bottom:3px;}
+.sop-d{font-size:11px;color:#5E4634;line-height:1.5;}
+
+/* 底部先猜 + 状态对照 */
+.lower-grid{display:grid;grid-template-columns:1.05fr 1.95fr;gap:14px;align-items:stretch;}
+.quiz-box{padding:13px 15px;}
+.quiz-q{font-size:13.5px;font-weight:800;line-height:1.6;margin-bottom:10px;color:#3B281B;}
+.quiz-opts{display:flex;flex-direction:column;gap:7px;}
+.quiz-opt{justify-content:flex-start;text-align:left;font-weight:600;}
+.quiz-fb{margin-top:10px;font-size:12.5px;line-height:1.65;padding:8px 10px;border-radius:8px;background:#FBF5E8;border:1px dashed #CDBBA2;min-height:46px;}
+.status-wrap{display:flex;flex-direction:column;gap:9px;}
+.status-head{display:flex;align-items:center;justify-content:space-between;font-family:"KaiTi",serif;font-size:15.5px;font-weight:800;padding:0 2px;}
+.status-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1;}
+.st-card{padding:12px 13px;display:flex;flex-direction:column;background:#FFFDF8;}
+.st-card.good{background:#F2F7EE;border-color:#6E8F64;}
+.st-card.warn{background:#FDF1ED;border-color:#C25943;}
+.st-card.neutral{background:#FBF6EC;border-color:#CDBBA2;}
+.stc-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;}
+.stc-name{font-size:12.5px;font-weight:800;}
+.stc-badge{font-size:10px;font-weight:800;padding:1px 7px;border-radius:99px;color:#fff;}
+.st-card.good .stc-badge{background:#6E8F64;}.st-card.warn .stc-badge{background:#C25943;}.st-card.neutral .stc-badge{background:#9B8266;}
+.stc-val{font-family:Consolas,"Songti SC",monospace;font-size:18px;font-weight:800;color:var(--ink);margin-bottom:5px;}
+.stc-note{font-size:11.5px;color:#5E4634;line-height:1.6;}
+.foot{margin-top:16px;padding-top:11px;border-top:1.5px dashed #D6C4AA;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:11.5px;color:#7B614B;}
+
+@media (max-width:1060px){
+  .step-tabs{grid-template-columns:repeat(3,1fr);}
+  .tri-band{grid-template-columns:1fr 1fr;}
+  .control-belt{grid-template-columns:1fr 1fr;}
+  .sop-steps{grid-template-columns:repeat(3,1fr);}
+}
+@media (max-width:820px){
+  body{padding:6px 6px 16px;font-size:13.5px;}
+  .journal-sheet{padding:14px 12px 16px;}
+  .mh-title{font-size:22px;}
+  .step-tabs{grid-template-columns:1fr 1fr;gap:7px;}
+  .dual-stage{grid-template-columns:1fr;gap:12px;}
+  .canvas-stage{height:320px;}
+  .tri-band{grid-template-columns:1fr;}
+  .control-belt{grid-template-columns:1fr;gap:12px;}
+  .lower-grid{grid-template-columns:1fr;}
+  .sop-steps{grid-template-columns:1fr 1fr;}
+  .status-cards{grid-template-columns:1fr;}
+}
+@media print{
+  body{background:#fff!important;padding:0;}
+  .mh-actions,.cam-btns,.control-belt{display:none!important;}
+  .journal-sheet{box-shadow:none!important;border:1px solid #ccc!important;}
+}
+
+</style>
+</head>
+<body>
+<main class="journal-sheet">
+  <div class="notebook-rings" aria-hidden="true"><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div><div class="ring-item"></div></div>
+
+  <header class="masthead">
+    <div class="mh-left">
+      <div class="code-box"><div class="c1">4·2</div><div class="c2">原理手账</div></div>
+      <div>
+        <div class="mh-title-row">
+          <span class="v-tag tag-l" id="stageBadge">STEP 01</span>
+          <h1 class="mh-title">四叉树压缩与 Morton Z 序码：二维格子怎么排成一条数轴</h1>
+          <span class="mh-sub">Quadtree Compression &amp; Morton Code</span>
+        </div>
+        <p class="mh-tag">均质大块一刀不切、复杂边界细分成小块；再给每块发一个按 Z 字排队的四进制门牌号，就能只存叶节点不存指针</p>
+      </div>
+    </div>
+    <div class="mh-actions">
+      <a class="sketch-btn" href="全册导航.html">← 全册导航</a>
+      <a class="sketch-btn" href="第04章_01_拓扑数据结构与共享边消缝_手账3D.html" title="上一专题">← 上一专题</a><a class="sketch-btn" href="第05章_01_R树空间索引与MBR剪枝_手账3D.html" title="下一专题">下一专题 →</a>
+      <button type="button" id="btnPlay" class="sketch-btn">⏸ 暂停动画</button>
+      <button type="button" id="btnAutoNext" class="sketch-btn">五步连播：关</button>
+      <button type="button" id="btnReplay" class="sketch-btn">↺ 重播本步</button>
+    </div>
+  </header>
+
+  <nav id="stepNav" class="step-tabs" aria-label="原理五步导航"></nav>
+
+  <section class="dual-stage">
+    <div class="sketch-box view-box">
+      <div class="washi-tape washi-sage" style="top:-9px;left:18px;transform:rotate(-3deg)"></div>
+      <div class="view-h">
+        <span class="v-tag tag-l">具象 · 空间实景</span>
+        <span class="v-title" id="viewTitleL">空间实体场景</span>
+        <span class="tele" id="teleL"></span>
+      </div>
+      <div class="canvas-stage"><canvas id="cvL"></canvas></div>
+      <div class="view-f">
+        <div class="v-cap" id="capL"></div>
+        <div class="cam-btns">
+          <button type="button" class="cam-btn on" data-cam="iso">立体</button>
+          <button type="button" class="cam-btn" data-cam="top">俯视</button>
+          <button type="button" class="cam-btn" data-cam="front">侧视</button>
+          <button type="button" class="cam-btn" data-cam="reset">复位</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sketch-box view-box">
+      <div class="washi-tape washi-amber" style="top:-9px;right:20px;transform:rotate(3deg)"></div>
+      <div class="view-h">
+        <span class="v-tag tag-r">抽象 · 结构表达</span>
+        <span class="v-title" id="viewTitleR">矩阵 / 树 / 关系图</span>
+        <span class="tele" id="teleR"></span>
+      </div>
+      <div class="canvas-stage"><canvas id="cvR"></canvas></div>
+      <div class="view-f">
+        <div class="v-cap" id="capR"></div>
+        <div class="v-cap mono">双窗同步 · 点击拾取联动</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="narration-bar">
+    <span class="stamp-badge" id="narrStep">STEP 01</span>
+    <p id="narrText"></p>
+  </div>
+
+  <section class="tri-band">
+    <div class="sketch-box band-card">
+      <div class="bh"><span class="bh-dot" style="background:#4A7282"></span><span id="itTitle">空间直觉</span></div>
+      <div class="band-sub" id="itBody"></div>
+      <div class="def-box" id="itDef"></div>
+      <ul class="b-list" id="itPoints"></ul>
+    </div>
+    <div class="sketch-box band-card">
+      <div class="bh"><span class="bh-dot" style="background:#C25943"></span>核心逻辑与实时演算</div>
+      <div class="fml-box" id="fmlBox"></div>
+      <div class="calc-box" id="calcBox"></div>
+      <div class="logic-note" id="logicNote"></div>
+    </div>
+    <div class="sketch-box band-card">
+      <div class="bh"><span class="bh-dot" style="background:#6E8F64"></span>当前状态实时数值</div>
+      <div class="kpi-grid" id="kpiBox"></div>
+      <div class="state-line" id="stateLine"></div>
+    </div>
+  </section>
+
+  <section class="sketch-box control-belt">
+    <div class="ctl-block" id="sliderBlocks" style="display:flex;flex-direction:column;gap:12px;"></div>
+    <div class="ctl-block">
+      <div class="ctl-label"><span>当前步演示进度（拖动逐帧看）</span><span class="ctl-val" id="uReadout">0%</span></div>
+      <input type="range" class="journal-slider" id="scrubTime" min="0" max="1000" step="1" value="0">
+      <div class="slider-hints"><span>起始态 0%</span><span>中间态 50%</span><span>完成态 100%</span></div>
+      <div style="margin-top:10px;font-size:11.5px;color:#6B4E3B;line-height:1.6;">3D 视窗支持鼠标拖拽旋转、滚轮缩放；点画布中的标签或点可联动选中结构。</div>
+    </div>
+    <div class="ctl-block">
+      <div class="mode-title" id="modePrompt">切换场景模式</div>
+      <div class="mode-btns" id="modeBtns"></div>
+      <div class="slider-hints" style="margin-top:8px"><span>点模式载入预设参数，可再手动微调滑块</span></div>
+    </div>
+  </section>
+
+  <section class="sketch-box sop-box">
+    <div class="sop-head">
+      <span class="sop-title">相关算法与作业解决步骤</span>
+      <span class="sop-tip"><span id="sopActiveTitle"></span> · 点击任一步骤节点可跳转到对应原理动画</span>
+    </div>
+    <div class="sop-steps" id="sopSteps"></div>
+  </section>
+
+  <section class="lower-grid">
+    <div class="sketch-box quiz-box">
+      <div class="bh"><span class="bh-dot" style="background:#C25943"></span>先猜后看 · 检验直觉</div>
+      <div class="quiz-q" id="quizQ"></div>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-fb" id="quizFeedback">先凭直觉选一个答案，再对照上面的 3D 场景与数值验证。</div>
+      <div style="margin-top:8px;text-align:right"><span class="stamp-badge" id="quizStamp" style="display:none">已掌握 · 判据核对通过</span></div>
+    </div>
+    <div class="status-wrap">
+      <div class="status-head"><span>实时结构状态对照卡</span><span style="font-size:11.5px;font-family:inherit;color:#6B4E3B;font-weight:600">随滑块、模式与步骤实时刷新</span></div>
+      <div class="status-cards" id="cmpBox"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>教材依据：汤国安《地理信息系统教程》（第二版）4.4 栅格数据结构：四叉树压缩编码、线性四叉树与 Morton 码</span>
+    <span>手账 3D 原理动画 · 零外链单文件离线版 · 仅供课堂教学与学习使用</span>
+  </footer>
+</main>
+<script>
+
+// Zero-WebGL INK3D Software 3D Engine (Canvas 2D, enhanced alpha/arrow/picking/camera)
+class Ink3D {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.yaw = -0.62; this.pitch = 0.58; this.zoom = 1.0;
+    this.tyaw = -0.62; this.tpitch = 0.58; this.tzoom = 1.0;
+    this.lookZ = 0.35; this.panY = 0; this.dist = 4.8;
+    this.items = []; this.hits = [];
+    this._drag = false; this._lx = 0; this._ly = 0; this._moved = 0;
+    const el = canvas;
+    el.addEventListener('pointerdown', e => { this._drag = true; this._lx = e.clientX; this._ly = e.clientY; this._moved = 0; try { el.setPointerCapture(e.pointerId); } catch (_) {} });
+    el.addEventListener('pointermove', e => {
+      if (!this._drag) return;
+      const dx = e.clientX - this._lx, dy = e.clientY - this._ly;
+      this._lx = e.clientX; this._ly = e.clientY; this._moved += Math.abs(dx) + Math.abs(dy);
+      this.tyaw += dx * 0.008; this.tpitch = Math.max(0.04, Math.min(1.55, this.tpitch + dy * 0.007));
+      this.yaw = this.tyaw; this.pitch = this.tpitch;
+    });
+    el.addEventListener('pointerup', e => {
+      const wasClick = this._moved < 6;
+      this._drag = false;
+      if (wasClick && this.onPick) this.handlePick(e);
+    });
+    el.addEventListener('wheel', e => {
+      e.preventDefault();
+      this.tzoom = Math.max(0.55, Math.min(2.1, this.tzoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+    }, { passive: false });
+  }
+  handlePick(e) {
+    const r = this.canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    let best = null, bestD = 1e9;
+    for (const h of this.hits) {
+      const p = this.project(h.p[0], h.p[1], h.p[2]);
+      const d = Math.hypot(mx - p.sx, my - p.sy);
+      const rad = h.r || 26;
+      if (d < rad && d < bestD) { bestD = d; best = h; }
+    }
+    if (best) this.onPick(best.id, best);
+  }
+  stepCam() {
+    this.yaw += (this.tyaw - this.yaw) * 0.2;
+    this.pitch += (this.tpitch - this.pitch) * 0.2;
+    this.zoom += (this.tzoom - this.zoom) * 0.2;
+  }
+  setView(yaw, pitch, zoom) {
+    if (typeof yaw === 'number') this.tyaw = yaw;
+    if (typeof pitch === 'number') this.tpitch = pitch;
+    if (typeof zoom === 'number') this.tzoom = zoom;
+  }
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = this.canvas.clientWidth || 600, h = this.canvas.clientHeight || 365;
+    const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+    if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
+    this.w = w; this.h = h;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  project(x, y, z) {
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
+    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    const rx = x * cy - y * sy, ry = x * sy + y * cy;
+    const rz = z - this.lookZ;
+    const py = ry * cp - rz * sp, pz = ry * sp + rz * cp;
+    const persp = this.dist / (this.dist + py);
+    const scale = Math.min(this.w, this.h) * 0.36 * this.zoom * persp;
+    return { sx: this.w * 0.5 + rx * scale, sy: this.h * 0.56 + this.panY - pz * scale, depth: py, scale };
+  }
+  clear() { this.items.length = 0; this.hits.length = 0; this.resize(); this.ctx.clearRect(0, 0, this.w, this.h); }
+  hit(p, id, r) { this.hits.push({ p, id, r: r || 26 }); }
+  poly(pts, opts = {}) {
+    const proj = pts.map(p => this.project(p[0], p[1], p[2]));
+    const depth = proj.reduce((s, p) => s + p.depth, 0) / proj.length + (opts.bias || 0);
+    this.items.push({ kind: 'poly', proj, depth, opts });
+  }
+  line(a, b, opts = {}) {
+    const pa = this.project(a[0], a[1], a[2]), pb = this.project(b[0], b[1], b[2]);
+    this.items.push({ kind: 'line', pa, pb, depth: (pa.depth + pb.depth) * 0.5 + (opts.bias || 0), opts });
+  }
+  path(pts, opts = {}) {
+    for (let i = 0; i < pts.length - 1; i++) this.line(pts[i], pts[i + 1], opts);
+    if (opts.closed && pts.length > 2) this.line(pts[pts.length - 1], pts[0], opts);
+  }
+  arrow(a, b, opts = {}) {
+    const pa = this.project(a[0], a[1], a[2]), pb = this.project(b[0], b[1], b[2]);
+    this.items.push({ kind: 'arrow', pa, pb, depth: (pa.depth + pb.depth) * 0.5 + (opts.bias || -0.05), opts });
+  }
+  dot(p, opts = {}) {
+    const pp = this.project(p[0], p[1], p[2]);
+    this.items.push({ kind: 'dot', pp, depth: pp.depth + (opts.bias || -0.05), opts });
+  }
+  text(p, str, opts = {}) {
+    const pp = this.project(p[0], p[1], p[2]);
+    this.items.push({ kind: 'text', pp, str: String(str), depth: pp.depth + (opts.bias || -0.3), opts });
+  }
+  box(cx, cy, z0, sx, sy, sz, colors = {}) {
+    const x0 = cx - sx / 2, x1 = cx + sx / 2, y0 = cy - sy / 2, y1 = cy + sy / 2, z1 = z0 + sz;
+    const stroke = colors.stroke === undefined ? '#3B281B' : colors.stroke;
+    const lw = colors.lw || 1.0, bias = colors.bias || 0, alpha = colors.alpha;
+    if (alpha !== undefined && alpha < 0.999) {
+      // 半透明盒：顶面与近侧面优先绘出轮廓，避免背侧面过度叠加
+      this.poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], { fill: colors.top, stroke, lw, bias: bias - 0.01, alpha });
+      this.poly([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], { fill: colors.front, stroke, lw, bias: bias - 0.01, alpha });
+      this.poly([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], { fill: colors.side, stroke, lw, bias: bias - 0.01, alpha });
+      return;
+    }
+    this.poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], { fill: colors.top || '#E9C49A', stroke, lw, bias });
+    if (sz > 0.005) {
+      this.poly([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], { fill: colors.front || '#D6A876', stroke, lw, bias });
+      this.poly([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], { fill: colors.side || '#BE8E5B', stroke, lw, bias });
+      this.poly([[x0,y1,z0],[x0,y0,z0],[x0,y0,z1],[x0,y1,z1]], { fill: colors.side || '#BE8E5B', stroke, lw, bias });
+      this.poly([[x1,y1,z0],[x0,y1,z0],[x0,y1,z1],[x1,y1,z1]], { fill: colors.front || '#D6A876', stroke, lw, bias });
+    }
+  }
+  cyl(cx, cy, z0, r, h, color, n = 16) {
+    const top = [], bot = [];
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2;
+      top.push([cx + r * Math.cos(a), cy + r * Math.sin(a), z0 + h]);
+      bot.push([cx + r * Math.cos(a), cy + r * Math.sin(a), z0]);
+    }
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      this.poly([bot[i], bot[j], top[j], top[i]], { fill: color.side || color, stroke: color.stroke || '#3B281B', lw: 0.8 });
+    }
+    this.poly(top, { fill: color.top || color, stroke: color.stroke || '#3B281B', lw: 1.1 });
+  }
+  ring(cx, cy, z, r, segs = 40, opts = {}) {
+    const pts = [];
+    for (let i = 0; i < segs; i++) { const a = i / segs * Math.PI * 2; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, z]); }
+    if (opts.fill) this.poly(pts, opts); else this.path(pts, Object.assign({ closed: true }, opts));
+  }
+  slab(half = 1.0, z0 = 0) {
+    const h = half;
+    this.poly([[-h,-h,z0-0.06],[h,-h,z0-0.06],[h,h,z0-0.06],[-h,h,z0-0.06]], { fill: '#E5D6BE', stroke: '#8E7358', lw: 1.2, bias: 1.0 });
+    this.poly([[-h,-h,z0],[h,-h,z0],[h,h,z0],[-h,h,z0]], { fill: '#FBF5E8', stroke: '#3B281B', lw: 1.4, bias: 0.95 });
+  }
+  flush() {
+    this.items.sort((a, b) => b.depth - a.depth);
+    const ctx = this.ctx;
+    for (const it of this.items) {
+      const o = it.opts || {};
+      ctx.save();
+      if (o.alpha !== undefined) ctx.globalAlpha = Math.max(0, Math.min(1, o.alpha));
+      if (it.kind === 'poly') {
+        const proj = it.proj;
+        ctx.beginPath();
+        proj.forEach((p, idx) => idx ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy));
+        ctx.closePath();
+        if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+        if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 1.2; if (o.dash) ctx.setLineDash(o.dash); ctx.stroke(); ctx.setLineDash([]); }
+      } else if (it.kind === 'line') {
+        ctx.beginPath(); ctx.moveTo(it.pa.sx, it.pa.sy); ctx.lineTo(it.pb.sx, it.pb.sy);
+        ctx.strokeStyle = o.stroke || '#3B281B'; ctx.lineWidth = o.lw || 1.5; ctx.lineCap = 'round';
+        if (o.dash) ctx.setLineDash(o.dash);
+        ctx.stroke(); ctx.setLineDash([]);
+      } else if (it.kind === 'arrow') {
+        const pa = it.pa, pb = it.pb;
+        const dx = pb.sx - pa.sx, dy = pb.sy - pa.sy, len = Math.hypot(dx, dy);
+        if (len > 2) {
+          const ux = dx / len, uy = dy / len, hs = o.head || Math.min(11, Math.max(6, len * 0.22));
+          const bx = pb.sx - ux * hs, by = pb.sy - uy * hs;
+          ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy); ctx.lineTo(bx, by);
+          ctx.strokeStyle = o.color || o.stroke || '#C25943'; ctx.lineWidth = o.lw || 2; ctx.lineCap = 'round'; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pb.sx, pb.sy);
+          ctx.lineTo(bx - uy * hs * 0.42, by + ux * hs * 0.42);
+          ctx.lineTo(bx + uy * hs * 0.42, by - ux * hs * 0.42);
+          ctx.closePath(); ctx.fillStyle = o.color || o.stroke || '#C25943'; ctx.fill();
+        }
+      } else if (it.kind === 'dot') {
+        ctx.beginPath(); ctx.arc(it.pp.sx, it.pp.sy, o.r || 4.8, 0, Math.PI * 2);
+        if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+        if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 1.5; ctx.stroke(); }
+      } else if (it.kind === 'text') {
+        const pp = it.pp, str = it.str;
+        ctx.font = o.font || '600 11px "Noto Serif SC","Songti SC","Microsoft YaHei",serif';
+        const align = (o.anchor === 'left' || o.anchor === 'right') ? o.anchor : 'center';
+        ctx.textAlign = align; ctx.textBaseline = 'middle';
+        if (o.bg) {
+          const m = ctx.measureText(str), pw = m.width + 10, ph = 19;
+          const bx = align === 'center' ? pp.sx - pw / 2 : (align === 'left' ? pp.sx - 4 : pp.sx - pw + 4);
+          ctx.fillStyle = o.bg;
+          ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, pp.sy - ph / 2, pw, ph, 5); else ctx.rect(bx, pp.sy - ph / 2, pw, ph); ctx.fill();
+          if (o.border) { ctx.strokeStyle = o.border; ctx.lineWidth = 1; ctx.stroke(); }
+        }
+        ctx.fillStyle = o.color || '#3B281B';
+        ctx.fillText(str, pp.sx, pp.sy);
+      }
+      ctx.restore();
+    }
+  }
+}
+
+// 通用颜色与数学小工具（供各专题 scene_js 调用）
+function clamp(x, a, b){ return Math.max(a, Math.min(b, x)); }
+function lerp(a, b, t){ return a + (b - a) * t; }
+function lerp3(p, q, t){ return [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)]; }
+function ease(t){ t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+function nf(v, d){ d = (d === undefined) ? 2 : d; if (!isFinite(v)) return 'NaN_ERR'; return Number(v).toFixed(d); }
+function hexToRgb(h){ const s = h.replace('#', ''); return [parseInt(s.substr(0, 2), 16), parseInt(s.substr(2, 2), 16), parseInt(s.substr(4, 2), 16)]; }
+function rgbHex(r, g, b){ const c = n => ('0' + Math.round(clamp(n, 0, 255)).toString(16)).slice(-2); return '#' + c(r) + c(g) + c(b); }
+function mixHex(h1, h2, t){ t = clamp(t, 0, 1); const a = hexToRgb(h1), b = hexToRgb(h2); return rgbHex(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)); }
+function rampColor(t, stops){
+  t = clamp(t, 0, 1);
+  for (let i = 0; i < stops.length - 1; i++) {
+    const a = stops[i], b = stops[i + 1];
+    if (t >= a[0] && t <= b[0]) return mixHex(a[1], b[1], (t - a[0]) / Math.max(1e-6, b[0] - a[0]));
+  }
+  return stops[stops.length - 1][1];
+}
+
+
+// 二维抽象结构/矩阵/图表绘制器（统一手账线稿风，支持表格矩阵、箭头、曲线与屏幕拾取）
+class Flat2D {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.hits = [];
+    canvas.addEventListener('click', e => {
+      const r = canvas.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      for (let i = this.hits.length - 1; i >= 0; i--) {
+        const h = this.hits[i];
+        if (mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h) {
+          if (this.onPick) this.onPick(h.id);
+          break;
+        }
+      }
+    });
+  }
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = this.canvas.clientWidth || 600, h = this.canvas.clientHeight || 365;
+    const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+    if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
+    this.w = w; this.h = h;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  begin() { this.hits = []; this.resize(); this.ctx.clearRect(0, 0, this.w, this.h); }
+  regHit(x, y, w, h, id) { this.hits.push({ x, y, w, h, id }); }
+  rect(x, y, w, h, o = {}) {
+    const ctx = this.ctx;
+    ctx.save();
+    if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
+    ctx.beginPath();
+    const r = o.r || 0;
+    if (r > 0 && ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+    if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+    if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 1.3; if (o.dash) ctx.setLineDash(o.dash); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore();
+  }
+  poly(pts, o = {}) {
+    if (!pts.length) return;
+    const ctx = this.ctx;
+    ctx.save();
+    if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
+    ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    if (o.closed !== false) ctx.closePath();
+    if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+    if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 1.5; if (o.dash) ctx.setLineDash(o.dash); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore();
+  }
+  line(x1, y1, x2, y2, o = {}) {
+    const ctx = this.ctx;
+    ctx.save();
+    if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.strokeStyle = o.stroke || '#3B281B'; ctx.lineWidth = o.lw || 1.5; ctx.lineCap = 'round';
+    if (o.dash) ctx.setLineDash(o.dash);
+    ctx.stroke(); ctx.restore();
+  }
+  arrow(x1, y1, x2, y2, o = {}) {
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    this.line(x1, y1, x2, y2, { stroke: o.color || o.stroke || '#C25943', lw: o.lw || 2, dash: o.dash });
+    if (len < 4) return;
+    const ux = dx / len, uy = dy / len, hs = o.head || 9;
+    this.poly([[x2, y2], [x2 - ux * hs - uy * hs * 0.44, y2 - uy * hs + ux * hs * 0.44], [x2 - ux * hs + uy * hs * 0.44, y2 - uy * hs - ux * hs * 0.44]], { fill: o.color || o.stroke || '#C25943' });
+  }
+  circle(x, y, r, o = {}) {
+    const ctx = this.ctx;
+    ctx.save();
+    if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
+    ctx.beginPath(); ctx.arc(x, y, Math.max(0.5, r), 0, Math.PI * 2);
+    if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+    if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 1.4; if (o.dash) ctx.setLineDash(o.dash); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore();
+  }
+  text(x, y, str, o = {}) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.font = o.font === 'mono' ? `700 ${o.size || 12}px Consolas,monospace` : `${o.weight || 600} ${o.size || 12}px ${o.font === 'kai' ? '"KaiTi","STKaiti",serif' : '"Noto Serif SC","Songti SC","Microsoft YaHei",serif'}`;
+    const align = o.align === 'left' ? 'left' : (o.align === 'right' ? 'right' : 'center');
+    ctx.textAlign = align; ctx.textBaseline = 'middle';
+    if (o.bg) {
+      const m = ctx.measureText(String(str)), pw = m.width + 10, ph = (o.size || 12) + 8;
+      const bx = align === 'center' ? x - pw / 2 : (align === 'left' ? x - 4 : x - pw + 4);
+      ctx.fillStyle = o.bg;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, y - ph / 2, pw, ph, 5); else ctx.rect(bx, y - ph / 2, pw, ph); ctx.fill();
+      if (o.border) { ctx.strokeStyle = o.border; ctx.lineWidth = 1.1; ctx.stroke(); }
+    }
+    ctx.fillStyle = o.color || '#3B281B';
+    ctx.fillText(String(str), x, y);
+    ctx.restore();
+  }
+  wrap(x, y, text, maxW, lh = 18, o = {}) {
+    const ctx = this.ctx;
+    ctx.font = `${o.size || 12}px "Songti SC","Microsoft YaHei",serif`;
+    let line = '', yy = y, outLines = [];
+    for (const ch of String(text)) {
+      if (ctx.measureText(line + ch).width > maxW && line) { outLines.push(line); line = ch; } else line += ch;
+    }
+    if (line) outLines.push(line);
+    outLines.forEach((ln, i) => this.text(x, y + i * lh, ln, Object.assign({ align: 'left' }, o)));
+    return yy + outLines.length * lh;
+  }
+  matrix(x, y, cols, cw, ch, rows, o = {}) {
+    // rows: 二维数组；o.cellColor(v, r, c) 返回底色；o.fmt(v, r, c) 返回文本；o.hl [r,c] 高亮；o.labelsX/o.labelsY 行列标题
+    if (o.labelsX) {
+      for (let c = 0; c < cols; c++) this.text(x + c * cw + cw / 2, y - 13, o.labelsX[c], { size: 11, color: '#6B4E3B' });
+    }
+    if (o.labelsY) {
+      for (let r = 0; r < rows.length; r++) this.text(x - 10, y + r * ch + ch / 2, o.labelsY[r], { size: 11, color: '#6B4E3B', align: 'right' });
+    }
+    for (let r = 0; r < rows.length; r++) {
+      for (let c = 0; c < Math.min(cols, rows[r].length); c++) {
+        const v = rows[r][c];
+        const cx = x + c * cw, cy = y + r * ch;
+        const fill = o.cellColor ? o.cellColor(v, r, c) : '#FFFDF8';
+        const isHl = o.hl && ((Array.isArray(o.hl[0]) ? o.hl.some(p => p[0] === r && p[1] === c) : (o.hl[0] === r && o.hl[1] === c)));
+        this.rect(cx, cy, cw, ch, { fill, stroke: isHl ? '#C25943' : '#8A6F56', lw: isHl ? 2.6 : 1.05, r: 3 });
+        const s = o.fmt ? o.fmt(v, r, c) : String(v);
+        this.text(cx + cw / 2, cy + ch / 2, s, { size: o.size || 12, font: o.mono ? 'mono' : undefined, color: o.textColor ? o.textColor(v, r, c) : '#3B281B' });
+        if (o.hitIds && o.hitIds[r]) this.regHit(cx, cy, cw, ch, o.hitIds[r][c]);
+      }
+    }
+  }
+  bar(x, y, w, h, frac, o = {}) {
+    const f = Math.max(0, Math.min(1, frac));
+    this.rect(x, y, w, h, { fill: o.bg || '#EFE6D5', stroke: o.border || '#B99F82', lw: 1, r: h / 2 });
+    if (f > 0.005) this.rect(x + 1, y + 1, Math.max(2, (w - 2) * f), h - 2, { fill: o.fill || '#C25943', r: (h - 2) / 2 });
+  }
+}
+
+
+const GRID8_STR = [
+  '00001111',
+  '00001111',
+  '00001100',
+  '00011100',
+  '00111110',
+  '01111110',
+  '01110000',
+  '11100000'
+];
+const GRID8 = GRID8_STR.map(s => s.split('').map(Number));
+// 象限顺序 NW=0(r上,c左), NE=1(r上,c右), SW=2(r下,c左), SE=3(r下,c右)
+function buildQuad(maxDepth){
+  const nodes = [], leaves = [];
+  function homog(r0, c0, s){
+    const v = GRID8[r0][c0];
+    for (let r=r0;r<r0+s;r++) for (let c=c0;c<c0+s;c++) if (GRID8[r][c] !== v) return -1;
+    return v;
+  }
+  function rec(r0, c0, s, depth, path){
+    const h = homog(r0, c0, s);
+    const node = {r0, c0, s, depth, path, m4: path || '0', isLeaf: false, val: h>=0?h:0, children: []};
+    nodes.push(node);
+    if (h >= 0 || depth >= maxDepth || s === 1) {
+      node.isLeaf = true;
+      if (h < 0) { // 到最大层仍未纯，叶节点属性取该块众数并标注混合
+        let ones=0; for(let r=r0;r<r0+s;r++) for(let c=c0;c<c0+s;c++) ones+=GRID8[r][c];
+        node.val = ones*2 >= s*s ? 1 : 0; node.mixed = true;
+      }
+      leaves.push(node);
+      return node;
+    }
+    const h2 = s/2;
+    const qDefs = [[0,0],[0,h2],[h2,0],[h2,h2]]; // NW, NE, SW, SE
+    qDefs.forEach(([dr, dc], q) => {
+      node.children.push(rec(r0+dr, c0+dc, h2, depth+1, path + String(q)));
+    });
+    return node;
+  }
+  const root = rec(0, 0, 8, 0, '');
+  return {root, nodes, leaves};
+}
+function m4ToInt(m4){ return parseInt(m4, 4) || 0; }
+function deinterleave(m10){
+  // 8x8 使用 3 位行、3 位列：列位在 bit(2k)，行位在 bit(2k+1)
+  let r=0, c=0;
+  for (let k=0;k<3;k++) {
+    c |= ((m10 >> (2*k)) & 1) << k;
+    r |= ((m10 >> (2*k+1)) & 1) << k;
+  }
+  return [r, c];
+}
+function gridToWorld(r0, c0, s){
+  // 8 格映射到 [-1.28, 1.28]：北（r 小）放在 y 正方向
+  const cell = 2.56/8;
+  const cx = -1.28 + (c0 + s/2)*cell;
+  const cy = 1.28 - (r0 + s/2)*cell;
+  return {cx, cy, size: s*cell};
+}
+function compute(st){
+  const maxD = Math.round(st.param), qt = buildQuad(maxD), L = qt.leaves.length;
+  const idx = ((Math.round(st.param2) - 1) % L + L) % L;
+  const sel = qt.leaves[idx];
+  const P = m4ToInt(sel.m4);
+  const spanPow = Math.pow(4, 4 - sel.depth);
+  const codeMin = P * spanPow, codeMax = (P+1)*spanPow - 1;
+  // 左上角像元完整 Morton 十进制码 = codeMin，反算
+  const rc = deinterleave(codeMin);
+  // 选中像元的行列二进制交错串
+  const rBits = rc[0].toString(2).padStart(3,'0'), cBits = rc[1].toString(2).padStart(3,'0');
+  let interBits = '';
+  for (let k=0;k<3;k++) interBits += rBits[k] + cBits[k];
+  const mIntCheck = parseInt(interBits, 2);
+  // 有效叶（未达最大强制截断的均质叶）与非强制截断叶
+  const homogLeaves = qt.leaves.filter(l => !l.mixed).length;
+  const nodeTotal = qt.nodes.length;
+  return {
+    kpi: [
+      {label:'像元数 → 压缩后叶块数', value: `64 → ${L}`, sub:`减少 ${nf((1 - L/64)*100, 1)}% 存储项（含压缩后属性项）`},
+      {label:'树总节点数（含非叶）', value: `${nodeTotal} 个`, sub:`均质自然终止叶 ${homogLeaves} 个`},
+      {label:`选中第 ${idx+1} 个叶块`, value: `M₄=${sel.m4}`, sub:`十进制前缀值 = ${P}，块尺寸 ${sel.s}×${sel.s}`}
+    ],
+    formula: 'M₁₀ = Σ qₖ·4^(d−k)，qₖ ∈ {0: NW, 1: NE, 2: SW, 3: SE}',
+    fmlNote: 'qₖ 为四进制象限位；转十进制按位权 4 展开。位交错中：列位放偶数位、行位放奇数位，NW(00) NE(01) SW(10) SE(11) 恰好形成 Z 字。',
+    calc: `选中第 ${idx+1} 个叶块：四进制码 M₄=${sel.m4}（深度 d=${sel.depth} 位）→ 十进制前缀 P = ${P}。\n它在 8×8 完整编码中的 Morton 码区间为 [${codeMin}, ${codeMax}]，共 ${sel.s*sel.s} 个连续整数，恰对应 ${sel.s}²=${sel.s*sel.s} 个像元！\n反算区间起点 ${codeMin} = ${codeMin.toString(2).padStart(6,'0')}₂：交错串拆回行位与列位 → r0=${rc[0]}（${rBits}₂）、c0=${rc[1]}（${cBits}₂），与行列范围起点一致。`,
+    teleL: st.mode===0 ? `悬浮树 ${nodeTotal} 节点 · 叶 ${L}` : (st.mode===1 ? `线性叶表长度 = ${L}` : 'Morton Z 曲线穿行'),
+    teleR: `选中 M₄=${sel.m4}（P=${P}） · 区间 ${sel.s}×${sel.s}`,
+    cards: [
+      {title:'均质合并收益', val:`叶块数 ${L} / 64`, tone: L<40?'good':'neutral', badge: L<40?'压缩明显':'剖分偏细', note: maxD===1 ? '当前只允许切 1 层（4 块粗块），复杂边界被强行归并失真。' : `允许最大深度 ${maxD} 层时，同值大块在浅层即停，只有边界复杂区往下细分。`},
+      {title:'线性四叉树存储项', val:`${L} 个叶记录（0 指针）`, tone:'good', badge:'免指针', note:`若用指针四叉树需存全部 ${nodeTotal} 个节点且每节点带 4 个指针（约 ${nodeTotal*4} 个指针位）；线性表只存 ${L} 个地址+属性。`},
+      {title:`Z 序局部性演示（选中块 ${sel.m4}）`, val:`码区间 ${codeMin}–${codeMax}`, tone:'neutral', badge:'Z 序连续', note:'同一方块的所有像元在一维数轴上占一段连续区间——这正是四叉树方便检索、线性表能直接查找的原因。'}
+    ]
+  };
+}
+function drawLeft(E, st, m, u, flow){
+  E.slab(1.55, -0.06);
+  const maxD = Math.round(st.param), qt = buildQuad(maxD);
+  const L = qt.leaves.length;
+  const idx = ((Math.round(st.param2) - 1) % L + L) % L;
+  const sel = qt.leaves[idx];
+  // 底层 8×8 像元格（保留原色细格，叶块外再画厚描边）
+  for (let r=0;r<8;r++) for (let c=0;c<8;c++) {
+    const g = gridToWorld(c, r, 1); // 注意 gridToWorld 参数 (c0,r0,s) 映射 x 由列、y 由行
+    const v = GRID8[r][c];
+    E.poly([[g.cx-g.size/2+0.004, g.cy-g.size/2+0.004, 0.01],[g.cx+g.size/2-0.004, g.cy-g.size/2+0.004, 0.01],[g.cx+g.size/2-0.004, g.cy+g.size/2-0.004, 0.01],[g.cx-g.size/2+0.004, g.cy+g.size/2-0.004, 0.01]], {
+      fill: v===1 ? '#7EA971' : '#F5EFE2', stroke:'#C9BAA2', lw:0.6, bias:0.3
+    });
+  }
+  // 悬浮四叉树（模式 0 时完整显示；其他模式在 z=0.3 附近画叶块凸起薄板）
+  if (st.mode === 0) {
+    // 画树节点悬浮块与父子连线：深度 d 放在 z = 0.55 + (4-d)*0.42
+    const nodeZ = n => 0.58 + (maxD - n.depth)*0.42;
+    const expand = st.step >= 1 ? ease(clamp(u/0.6,0,1)) : 1;
+    qt.nodes.forEach(n => {
+      const g = gridToWorld(n.c0, n.r0, n.s);
+      n._wx = g.cx; n._wy = g.cy; n._z = lerp(0.05, nodeZ(n), expand); n._w = Math.max(0.07, g.size*0.42);
+    });
+    qt.nodes.forEach(n => {
+      const isOnSelPath = sel.path === n.path || (sel.path.indexOf(n.path)===0 && n.path.length<sel.path.length);
+      if (!n.isLeaf) {
+        n.children.forEach(ch => {
+          E.line([n._wx, n._wy, n._z], [ch._wx, ch._wy, ch._z], {stroke:'rgba(59,40,27,0.5)', lw:0.9, dash:[3,3], bias:0.05});
+        });
+      }
+      E.box(n._wx, n._wy, n._z, n._w, n._w, 0.06, {
+        top: n.isLeaf ? (n.val===1?'#6E8F64':'#C9B690') : '#4A7282',
+        front: n.isLeaf ? (n.val===1?'#557A4B':'#A89268') : '#3B5C69',
+        side: '#3B4A45', lw: isOnSelPath?2.2:0.8, stroke: isOnSelPath?'#C25943':'#3B281B', bias:-0.3
+      });
+      E.hit([n._wx, n._wy, n._z+0.05], n.m4, 26);
+    });
+    // 叶块光柱垂落线 + 叶块顶面厚框
+    qt.leaves.forEach((lf, i) => {
+      const g = gridToWorld(lf.c0, lf.r0, lf.s);
+      const isSel = (i === idx);
+      const zTop = 0.06 + (isSel ? 0.18 : 0.04);
+      // 框四边
+      const x0 = g.cx-g.size/2, x1 = g.cx+g.size/2, y0 = g.cy-g.size/2, y1 = g.cy+g.size/2;
+      E.path([[x0,y0,zTop],[x1,y0,zTop],[x1,y1,zTop],[x0,y1,zTop],[x0,y0,zTop]], {stroke: isSel?'#C25943':'#3B281B', lw: isSel?3.5:1.6, bias:-0.1});
+      if (lf.s >= 2 || isSel) E.text([g.cx, g.cy, zTop+0.04], lf.m4, {size: isSel?11:9.5, bg: isSel?'#FCEAD9':'#FFFDF8', border: isSel?'#C25943':null, bias:-0.2});
+      if (isSel) {
+        E.line([lf._wx, lf._wy, lf._z], [g.cx, g.cy, zTop], {stroke:'#C25943', lw:2, dash:[4,3], bias:-0.25});
+        E.hit([g.cx, g.cy, zTop], lf.m4, 30);
+      }
+    });
+  } else {
+    // 叶块以厚度区分属性，线性四叉树或 Z 曲线
+    qt.leaves.forEach((lf, i) => {
+      const g = gridToWorld(lf.c0, lf.r0, lf.s);
+      const isSel = (i === idx);
+      const h = 0.06 + (lf.val===1 ? 0.14 : 0.02) + (isSel?0.22:0);
+      E.box(g.cx, g.cy, 0, g.size*0.96, g.size*0.96, h, {top: lf.val===1 ? (isSel?'#5A8A4C':'#7EA971') : (isSel?'#F2C57C':'#F1E7D2'), front: mixHex(lf.val===1?'#7EA971':'#F1E7D2','#3B281B',0.18), side: '#6B5B45', lw: isSel?2.6:1.3, stroke: isSel?'#C25943':'#3B281B'});
+      E.text([g.cx, g.cy, h+0.05], lf.m4, {size: lf.s>=2?10:8.5, color:'#3B281B', bg: isSel?'#FCEAD9':null});
+      E.hit([g.cx, g.cy, h+0.02], lf.m4, 26);
+    });
+    if (st.mode === 2) {
+      const pts = qt.leaves.map(lf => {
+        const g = gridToWorld(lf.c0, lf.r0, lf.s);
+        return [g.cx, g.cy, 0.36];
+      });
+      E.path(pts, {stroke:'#C25943', lw:2.8, bias:-0.35});
+      // 流动小光点沿 Z 曲线爬行（取 u 比例位置）
+      const t = (u*2)%1, fi = t*(pts.length-1), i0 = Math.floor(fi), frac = fi-i0;
+      if (i0 < pts.length-1) {
+        const a=pts[i0], b=pts[i0+1];
+        E.dot([lerp(a[0],b[0],frac), lerp(a[1],b[1],frac), a[2]+0.06], {r:6, fill:'#C97D3D', stroke:'#FFFDF8', lw:2, bias:-0.4});
+      }
+    }
+  }
+  // 方位标尺 NW 北方向
+  E.text([0, 1.56, 0.04], '北（NW=左上）→ r 行号向下增大，c 列号向右增大', {size:9.5, bg:'#FBF5E8', color:'#5E4634'});
+}
+function drawRight(R, st, m, u, flow){
+  R.begin();
+  const W = R.w, H = R.h, maxD = Math.round(st.param), qt = buildQuad(maxD);
+  const L = qt.leaves.length;
+  const idx = ((Math.round(st.param2) - 1) % L + L) % L;
+  const sel = qt.leaves[idx];
+  R.text(W/2, 16, st.mode===1 ? '线性四叉树：按 Morton 十进制值排序的叶节点表（点行选块）' : '8×8 原始栅格与四叉树叶块划分（点格或点列表选块）', {size:11.5, weight:800});
+
+  // 左上 8×8 栅格矩阵（格大小 24）
+  const gs = Math.min(23, (W*0.45)/8);
+  const gx = 26, gy = 46;
+  const rows = GRID8, hitIds = GRID8.map((_,r)=>GRID8[r].map((__,c)=>`px_${r}_${c}`));
+  R.matrix(gx, gy, 8, gs, gs, rows, {
+    size: 9.5, mono:true,
+    cellColor: (v,r,c) => {
+      // 是否属于当前选中叶块范围
+      const inSel = r>=sel.r0 && r<sel.r0+sel.s && c>=sel.c0 && c<sel.c0+sel.s;
+      if (inSel) return v===1 ? '#D97E58' : '#F4C98A';
+      return v===1 ? '#8BB67E' : '#F7F2E7';
+    },
+    fmt: (v,r,c) => {
+      // 标注叶块左上角位置的四进制码缩写
+      const lf = qt.leaves.find(l => l.r0===r && l.c0===c);
+      return (lf && lf.s>=2) ? lf.m4 : String(v);
+    },
+    textColor: (v) => v===1?'#1E4224':'#6B5B45'
+  });
+  // 栅格矩阵中覆盖行 hit（命中某格时找到所属叶块 id = m4）
+  // 自定义拾取热区改为每个叶块一个矩形区域更精准：
+  qt.leaves.forEach(lf => {
+    R.regHit(gx + lf.c0*gs, gy + lf.r0*gs, lf.s*gs, lf.s*gs, lf.m4);
+  });
+
+  // 右侧选中块编码与位交错拆解卡片
+  const rx = gx + 8*gs + 26, rw = W - rx - 20;
+  if (rw > 170) {
+    R.rect(rx, 40, rw, gy+8*gs-32, {fill:'#FFFDF8', stroke:'#3B281B', lw:1.4, r:8});
+    R.text(rx+12, 54, `选中叶块 M₄ = ${sel.m4}`, {size:13, align:'left', weight:800, color:'#C25943'});
+    R.text(rx+12, 76, `行列范围：行 ${sel.r0}–${sel.r0+sel.s-1}，列 ${sel.c0}–${sel.c0+sel.s-1}`, {size:10.5, align:'left'});
+    R.text(rx+12, 95, `块大小 ${sel.s}×${sel.s} · 四进制值 P = ${m4ToInt(sel.m4)}`, {size:10.5, align:'left'});
+    const P = m4ToInt(sel.m4), span = Math.pow(4, 4-sel.depth), c0 = P*span;
+    R.text(rx+12, 115, `十进制覆盖区间：`, {size:10.5, align:'left', weight:800});
+    R.text(rx+12, 133, `[ ${c0} , ${c0+sel.s*sel.s-1} ]`, {size:12, align:'left', font:'mono', color:'#2D5A27', weight:800});
+    const rb = sel.r0.toString(2).padStart(3,'0'), cb = sel.c0.toString(2).padStart(3,'0');
+    R.text(rx+12, 155, `左上像元 (r=${sel.r0}, c=${sel.c0})`, {size:10, align:'left', color:'#6B4E3B'});
+    R.text(rx+12, 173, `r: ${rb}₂   c: ${cb}₂`, {size:11, align:'left', font:'mono'});
+    let inter=''; for(let k=0;k<3;k++) inter += rb[k]+cb[k];
+    R.text(rx+12, 192, `交错: ${inter}₂`, {size:11, align:'left', font:'mono', color:'#8C3322', weight:800});
+    R.text(rx+12, 211, `十进制 = ${parseInt(inter,2)}（= ${c0}）`, {size:10.5, align:'left', font:'mono'});
+    R.text(rx+12, 234, '位规则：列位偶、行位奇', {size:9.5, align:'left', color:'#7B614B'});
+  }
+
+  // 下方线性四叉树叶节点列表（最多显示前 2 行或表格行）
+  const ty = gy + 8*gs + 20;
+  R.text(22, ty-8, `线性叶节点表前若干项（按四进制码字典序=十进制大小序排列；共 ${L} 项）：`, {size:10.5, align:'left', weight:800});
+  const show = qt.leaves.slice(0, Math.floor((H - ty - 6) / 17));
+  show.forEach((lf, i) => {
+    const isS = lf === sel;
+    const yy = ty + i*17;
+    R.rect(22, yy, W-44, 16, {fill: isS?'#FCEAD9':(i%2?'#FAF5EA':'#FFFDF8'), stroke: isS?'#C25943':null, lw:1.2, r:3});
+    const P = m4ToInt(lf.m4);
+    const txt = `${String(i+1).padStart(2,'0')}.  M₄=${lf.m4.padEnd(5,' ')}   十进制P=${String(P).padEnd(3,' ')}   尺寸 ${lf.s}×${lf.s}   属性=${lf.val}${lf.mixed?'(边界混合块取众数)':''}   码区间[${P*Math.pow(4,4-lf.depth)}–${(P+1)*Math.pow(4,4-lf.depth)-1}]`;
+    R.text(30, yy+8, txt, {size:9.5, align:'left', font:'mono', color: isS?'#8C3322':'#3B281B'});
+    R.regHit(22, yy, W-44, 16, lf.m4);
+  });
+}
+
+
+(function(){
+  'use strict';
+  window.__ERRORS__ = [];
+  window.addEventListener('error', function(e){ window.__ERRORS__.push(String(e.message || e)); });
+  const CONFIG = {"code": "4-2", "steps": [{"short": "具象痛点", "sub": "一刀切存 64 格太浪费", "leftTitle": "8×8 二值栅格：大块同色、边缘破碎", "rightTitle": "64 个像元逐个存很冗余", "intuition_title": "一大片纯色的地，没必要掰成几百个一模一样的小格子存", "intuition": "左上角一大片全是 0，右下角大片全是 1，只有中间分界线坑坑洼洼。像快递打包：一整箱同一种货直接封箱，不用一件货套一个盒。", "def_text": "四叉树压缩（常规四叉树/指针四叉树）利用空间对象的均质性，对非均质子区域递归进行四等分，直到子区内部属性一致为止。", "points": ["绿色格代表属性 1，米白格代表属性 0。", "下方矩阵同步给出 8×8 原始二值阵列，行 r、列 c 从 0 起算。"], "logic_note": "滑块「允许最大剖分深度」先拉到 1 看看只切一刀会怎样。"}, {"short": "空间抽象", "sub": "递归四等分与悬浮树", "leftTitle": "四叉树层级在地图上方长成 3D 树", "rightTitle": "树结构父子关系与象限编号", "intuition_title": "哪块不纯就把哪块切成四瓣，四瓣写在父节点的下一层", "intuition": "一个大方块下面吊着四个小方块，小方块要是还不纯就继续往下吊四个更小的。上面挂多少层、吊多少片，就是四叉树的形状。", "def_text": "四叉树每个非叶节点恰有 4 个子节点，分别对应原区域按 NW（左上）、NE（右上）、SW（左下）、SE（右下）划分的四个子象限。", "points": ["左图上半部悬浮的方块节点与下方空间块用虚线光柱相连，点节点可选中空间块。", "本页象限编号约定：NW=0、NE=1、SW=2、SE=3（画出 Z 字顺序）。"], "logic_note": "注意均质性剪枝：左上角大块在 1 层就全纯了，它下面不再分叉，这个节点就是一个「叶节点」。"}, {"short": "核心机理", "sub": "四进制路径地址码", "leftTitle": "每个叶块的象限路径编号", "rightTitle": "四进制码 → 十进制码正算", "intuition_title": "像写通信地址：先看省（第 1 层象限），再看市（第 2 层象限）", "intuition": "根节点是整幅 8×8。从根往下走，第一次进了右上 NE 就写 1，第二次进了该块的左下 SW 就再写 2，地址就是四进制「12」。", "def_text": "每个节点在四叉树中的位置可用四进制数编码（象限值 0、1、2、3 从左到右由高位到低位排列），其对应十进制值 M = Σ qₖ·4^(L−k)。", "points": ["左图粗黑框就是最终留下来的叶节点，框内标签是它的四进制路径码。", "右下位串面板实时把当前选中块的码拆成二进制。"], "logic_note": "四进制码「12」只代表路径层级，不能直接当成十进制 12 用——要按 1×4+2 换成十进制 6。"}, {"short": "边界对撞", "sub": "位交错正反算与 Z 跳变", "leftTitle": "Z 形空间填充曲线串起叶块", "rightTitle": "行列二进制位交错与反算演示", "intuition_title": "把列号的二进制位和行号的二进制位交错着穿珠子", "intuition": "列号二进制一位、行号二进制一位交替穿插成一长串，转回十进制就是 Morton 码。妙处在于：码挨得近的块，在地图上多半也是近邻（不过 Z 字拐角处也会突然跳远）。", "def_text": "Morton 码通过行列二进制位的交错排列（位交错，bit interleaving）建立二维平面位置到一维整数序列的双射编码，也称 Z 序码。", "points": ["切到「Morton Z 曲线穿行」模式看橙色折线怎样按码序连接各叶块。", "右下面板展示当前选中块的码区间与首像元行列反算（真实位运算）。"], "logic_note": "边界对撞点：码差 1 的两个像元可能分处 Z 字横跳两端，所以 Morton 邻近不完全等于欧氏邻近，只能近似保持局部性。"}, {"short": "解决步骤", "sub": "线性四叉树省指针", "leftTitle": "把树压扁成一排叶节点地址", "rightTitle": "线性四叉树叶节点地址表", "intuition_title": "只要记住每块叶子的地址码，谁是谁的爸爸就不用再专门存", "intuition": "指针四叉树每个节点都要额外存 4 个「儿子在哪」的指针，很占内存。线性四叉树干脆把所有叶节点排成一张表，只存（地址码 + 属性值），父子关系要用时按编码长度（四进制位数）推出来。", "def_text": "线性四叉树（linear quadtree）以叶节点地址码（Morton 码）与像元属性值组成的有序表替代显式指针树结构，显著减少非叶节点与指针存储开销。", "points": ["右下给出按地址码升序排列的前若干叶节点表（含四进制码、十进制码、属性）。", "观察 KPI：64 个原始像元被压缩成了多少个叶节点。"], "logic_note": "工程上常把地址码与块大小一起排序存储（或把地址固定补齐深度），本页码区间公式给出每个叶块在 Z 序上的连续覆盖范围。"}], "sliders": [{"label": "允许最大剖分深度（层）", "min": 1, "max": 4, "step": 1, "init": 4, "unit": "层", "hints": ["1 层（粗分）", "2–3 层", "4 层（充分压缩）"]}, {"label": "选取第 k 个叶节点", "min": 1, "max": 80, "step": 1, "init": 7, "unit": "号（按 Z 序循环）", "hints": ["第 1 块", "中间块", "靠后块"]}], "modePrompt": "切换四叉树的观察角度", "modes": [{"title": "悬浮四叉树结构", "sub": "3D 层级金字塔 + 父子线", "val": 4}, {"title": "线性四叉树编码", "sub": "只记叶节点地址码不存指针", "val": 4}, {"title": "Morton Z 曲线穿行", "sub": "橙线按码序串起全部叶块", "val": 4}], "sop": [{"title": "检查当前块均质性", "detail": "统计待检查方块内的栅格属性值：全部相同则标为均质叶节点，不再细分。", "step": 0}, {"title": "非均质则四等分", "detail": "把不纯的方块按 NW、NE、SW、SE 四个象限平分成 4 个子方块，深度加 1。", "step": 1}, {"title": "递归至均质或最大层", "detail": "对每个子方块重复均质性检查，直到全块同值或达到最大层深（本例 8×8 格网最多 4 层）。", "step": 2}, {"title": "记录层级四进制路径", "detail": "从根到每个叶节点的路径上依次写下经过的象限号（NW=0, NE=1, SW=2, SE=3），得到四进制地址码。", "step": 3}, {"title": "位交错正算十进制码", "detail": "把每个象限号写成 2 位二进制（0=00,1=01,2=10,3=11）拼成长位串（奇偶位各对应行、列位），转十进制即 Morton 整数地址。", "step": 4}, {"title": "反算还原空间位置与邻域", "detail": "把十进制码转回二进制，按奇偶位拆成两组即得行列坐标；沿码序排列即线性四叉树，按码找空间邻近块。", "step": 5}], "quiz": {"q": "一个 4×4 栅格（行、列号均从 0 到 3）的四叉树叶节点四进制 Morton 码是 12（本页约定象限 NW=0、NE=1、SW=2、SE=3）。它的十进制值与代表块的位置是？", "options": ["A. 十进制 12，位于左上角", "B. 十进制 1×4+2 = 6（二进制 0110₂）；最高位 1 选 NE 右上四分之一，次位 2 在该 2×2 块内选 SW 左下 → 行列范围起点为第 1 行、第 2 列（r=1, c=2）", "C. 十进制 3，位于第 3 行第 3 列"], "answer": 1, "explain": "四进制转十进制按位权 4 展开：1×4¹+2×4⁰=6。拆位看更清楚：01 10₂ 中，行位取奇数位（01₂=1）、列位取偶数位（10₂=2），得到 r=1, c=2，正好与象限手选位置一致。"}, "r3": false, "cam": null, "camZoom": 0.77, "lookZ": 0.98, "panY": 0, "r3Cam": [-0.62, 0.58, 1.0], "r3Zoom": 1.0, "r3LookZ": 0.35};
+  const byId = id => document.getElementById(id);
+  const __SLIDER_FMTS__ = [v => Number(v).toFixed(0) + ' 层',v => '第 ' + Number(v).toFixed(0) + ' 块'];
+  CONFIG.sliders.forEach((sl, i) => { if (__SLIDER_FMTS__[i]) sl.fmt = __SLIDER_FMTS__[i]; });
+
+  // 画布双引擎：左 Ink3D 3D 空间场景，右 Ink3D（支持 3D 抽象结构）+ Flat2D（支持二维矩阵/图表，绘图函数按 R.kind 选用）
+  const E_L = new Ink3D(byId('cvL'));
+  const E_R3 = new Ink3D(byId('cvR'));
+  const F_R2 = new Flat2D(byId('cvR'));
+  const R_ADAPTER = {
+    kind: 'dual2d',
+    get w(){ return F_R2.w; }, get h(){ return F_R2.h; },
+    // 二维接口代理
+    begin(){ F_R2.begin(); }, rect(...a){ return F_R2.rect(...a); }, line(...a){ return F_R2.line(...a); },
+    arrow(...a){ return F_R2.arrow(...a); }, circle(...a){ return F_R2.circle(...a); }, text(...a){ return F_R2.text(...a); },
+    poly(...a){ return F_R2.poly(...a); }, matrix(...a){ return F_R2.matrix(...a); }, bar(...a){ return F_R2.bar(...a); },
+    wrap(...a){ return F_R2.wrap(...a); }, regHit(...a){ return F_R2.regHit(...a); },
+    // 三维接口代理（供右视窗画 3D 树/层叠体等场景，在调用前可设 R.use3D=true）
+    use3D: false,
+    project(...a){ return E_R3.project(...a); },
+    box(...a){ E_R3.box(...a); }, ring(...a){ E_R3.ring(...a); }, slab(...a){ E_R3.slab(...a); },
+    cyl(...a){ E_R3.cyl(...a); }, hit(...a){ E_R3.hit(...a); }, setView(...a){ E_R3.setView(...a); }
+  };
+  const R3_PROXY = {
+    get items(){ return E_R3.items; }, set items(v){ E_R3.items = v; },
+    project: (...a) => E_R3.project(...a),
+    poly: (...a) => E_R3.poly(...a), line: (...a) => E_R3.line(...a), path: (...a) => E_R3.path(...a),
+    arrow: (...a) => E_R3.arrow(...a), dot: (...a) => E_R3.dot(...a), text: (...a) => E_R3.text(...a),
+    box: (...a) => E_R3.box(...a), cyl: (...a) => E_R3.cyl(...a), ring: (...a) => E_R3.ring(...a), slab: (...a) => E_R3.slab(...a),
+    hit: (...a) => E_R3.hit(...a), setView: (...a) => E_R3.setView(...a), clear: () => E_R3.clear()
+  };
+
+  // 右侧渲染器：st.r3 = true 表示当前专题右侧是 3D 结构，否则是二维图表
+  function drawRightAll(st, m, u, flow){
+    if (CONFIG.r3) {
+      R_ADAPTER._3d = true;
+      E_R3.clear();
+      drawRight(E_R3, st, m, u, flow);
+      E_R3.flush();
+    } else {
+      R_ADAPTER._3d = false;
+      drawRight(R_ADAPTER, st, m, u, flow);
+    }
+  }  E_R3.onPick = function(id){ state.selected = (state.selected === id ? null : id); refreshPanels(); };
+  E_L.onPick = function(id){ state.selected = (state.selected === id ? null : id); refreshPanels(); };
+  F_R2.onPick = function(id){ state.selected = (state.selected === id ? null : id); refreshPanels(); };
+
+  const DUR = 6.0; // 每步单轮演示 6 秒循环
+  const state = {
+    step: 0, tStep: 0, playing: true, autoNext: false,
+    param: CONFIG.sliders[0].init, param2: (CONFIG.sliders[1] ? CONFIG.sliders[1].init : 0),
+    mode: 0, selected: null
+  };
+
+  function fmtNum(v){
+    if (typeof v !== 'number') return String(v);
+    if (!isFinite(v)) return '0';
+    return Math.abs(v) >= 100 ? v.toFixed(1) : (Math.abs(v) >= 10 ? v.toFixed(2) : v.toFixed(3)).replace(/0+$/,'').replace(/\.$/,'');
+  }
+
+  // 构建五步 Tab
+  const nav = byId('stepNav');
+  CONFIG.steps.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'step-tab'; b.dataset.step = i;
+    b.innerHTML = `<span class="step-num">${i+1}</span><div style="min-width:0;flex:1"><div class="st-title">${s.short}</div><div class="st-sub">${s.sub}</div></div>`;
+    b.addEventListener('click', () => { state.autoNext = false; syncPlayBtns(); setStep(i); });
+    nav.appendChild(b);
+  });
+
+  // 构建滑块（支持 1 或 2 个）
+  const slBoxes = byId('sliderBlocks');
+  const sliderEls = [];
+  CONFIG.sliders.forEach((sl, i) => {
+    const box = document.createElement('div');
+    box.className = 'ctl-block';
+    box.innerHTML = `<div class="ctl-label"><span>${sl.label}</span><span class="ctl-val" id="slVal${i}"></span></div>`
+      + `<input type="range" class="journal-slider" id="slParam${i}" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${sl.init}">`
+      + `<div class="slider-hints">${(sl.hints || ['低', '中', '高']).map(h => `<span>${h}</span>`).join('')}</div>`;
+    slBoxes.appendChild(box);
+    const input = box.querySelector('input');
+    input.addEventListener('input', () => {
+      if (i === 0) state.param = Number(input.value); else state.param2 = Number(input.value);
+      refreshPanels();
+    });
+    sliderEls.push(input);
+  });
+
+  // 模式按钮
+  byId('modePrompt').textContent = CONFIG.modePrompt;
+  const modeBox = byId('modeBtns');
+  CONFIG.modes.forEach((m, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'mode-btn';
+    b.innerHTML = `<div class="mt">${m.title}</div><div class="ms">${m.sub || ''}</div>`;
+    b.addEventListener('click', () => {
+      state.mode = idx;
+      if (typeof m.val === 'number') state.param = m.val;
+      if (typeof m.val2 === 'number') state.param2 = m.val2;
+      sliderEls[0].value = state.param;
+      if (sliderEls[1]) sliderEls[1].value = state.param2;
+      refreshPanels();
+    });
+    modeBox.appendChild(b);
+  });
+
+  // 解决步骤 SOP
+  const sopBox = byId('sopSteps');
+  CONFIG.sop.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'sop-step';
+    d.innerHTML = `<span class="sop-n">S${i+1}</span><div class="sop-t">${s.title}</div><div class="sop-d">${s.detail}</div>`;
+    d.addEventListener('click', () => {
+      const targetStep = Math.min(4, (s.step !== undefined ? s.step : Math.min(4, i)));
+      state.autoNext = false; syncPlayBtns(); setStep(targetStep);
+    });
+    sopBox.appendChild(d);
+  });
+  sopBox.style.setProperty('--sop-n', String(CONFIG.sop.length));
+
+  // 先猜
+  byId('quizQ').textContent = '课堂先猜：' + CONFIG.quiz.q;
+  const qOpts = byId('quizOpts');
+  CONFIG.quiz.options.forEach((opt, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sketch-btn quiz-opt';
+    b.textContent = opt;
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.quiz-opt').forEach(x => x.classList.remove('active-pill'));
+      b.classList.add('active-pill');
+      const fb = byId('quizFeedback');
+      const ok = idx === CONFIG.quiz.answer;
+      fb.innerHTML = (ok ? '<b style="color:#2D5A27">✓ 判断正确：</b>' : '<b style="color:#B83B28">✗ 再对照两侧视图看一次：</b>') + CONFIG.quiz.explain;
+      byId('quizStamp').style.display = ok ? '' : 'none';
+    });
+    qOpts.appendChild(b);
+  });
+
+  function setStep(i){
+    state.step = Math.max(0, Math.min(CONFIG.steps.length - 1, i));
+    state.tStep = 0;
+    refreshPanels();
+  }
+
+  function syncPlayBtns(){
+    byId('btnPlay').textContent = state.playing ? '⏸ 暂停动画' : '▶ 播放动画';
+    byId('btnAutoNext').textContent = state.autoNext ? '五步连播：开' : '五步连播：关';
+    byId('btnAutoNext').classList.toggle('active-pill', state.autoNext);
+  }
+
+  function refreshPanels(){
+    const st = state.step, sc = CONFIG.steps[st];
+    document.querySelectorAll('.step-tab').forEach((b, i) => {
+      b.classList.toggle('active', i === st);
+      b.classList.toggle('done', i < st);
+    });
+    byId('stageBadge').textContent = `STEP 0${st + 1}`;
+    byId('viewTitleL').textContent = sc.leftTitle || '具象空间实景';
+    byId('viewTitleR').textContent = sc.rightTitle || '抽象结构表达';
+    byId('itTitle').textContent = sc.intuition_title || sc.short;
+    byId('itBody').textContent = sc.intuition || '';
+    byId('itDef').textContent = '准确定义：' + (sc.def_text || '');
+    byId('itPoints').innerHTML = (sc.points || []).map(p => `<li>${p}</li>`).join('');
+    byId('logicNote').textContent = sc.logic_note || '';
+
+    const m = compute(state);
+    byId('teleL').textContent = m.teleL || '';
+    byId('teleR').textContent = m.teleR || '';
+    byId('capL').textContent = sc.capL || sc.sub;
+    byId('capR').textContent = sc.capR || '左图实体与右图结构同步高亮（可点击联动）';
+    byId('narrText').textContent = sc.narr || (sc.intuition + ' ' + (sc.logic_note || ''));
+    byId('narrStep').textContent = `STEP 0${st + 1}`;
+    byId('fmlBox').innerHTML = `<div class="fml-main">${m.formula || sc.formula || ''}</div><div class="fml-note">${m.fmlNote || sc.fmlNote || ''}</div>`;
+    byId('calcBox').textContent = m.calc || '';
+    byId('kpiBox').innerHTML = (m.kpi || []).slice(0,3).map(k =>
+      `<div class="kpi-row"><span class="kpi-lb">${k.label}</span><span class="kpi-val">${k.value}</span><span class="kpi-sub">${k.sub || ''}</span></div>`
+    ).join('');
+    byId('stateLine').textContent = `当前：模式「${CONFIG.modes[state.mode].title}」 · 参数1 = ${CONFIG.sliders[0].fmt ? CONFIG.sliders[0].fmt(state.param) : fmtNum(state.param)}${CONFIG.sliders[1] ? ' · 参数2 = ' + (CONFIG.sliders[1].fmt ? CONFIG.sliders[1].fmt(state.param2) : fmtNum(state.param2)) : ''}${state.selected !== null ? ' · 选中 ' + state.selected : ''}`;
+
+    byId('sliderBlocks').querySelectorAll('.ctl-val').forEach((el, i) => {
+      const sl = CONFIG.sliders[i];
+      const v = i === 0 ? state.param : state.param2;
+      el.textContent = sl.fmt ? sl.fmt(v) : (fmtNum(v) + (sl.unit ? (' ' + sl.unit) : ''));
+    });
+
+    document.querySelectorAll('.mode-btn').forEach((b, i) => b.classList.toggle('active-pill', i === state.mode));
+    document.querySelectorAll('.sop-step').forEach((d, i) => {
+      d.classList.toggle('on', i === (sc.sop_index !== undefined ? sc.sop_index : Math.min(CONFIG.sop.length-1, st)));
+    });
+    byId('sopActiveTitle').textContent = '当前对应：' + (CONFIG.sop[sc.sop_index !== undefined ? sc.sop_index : 0].title);
+
+    // 三张实时状态对照卡
+    byId('cmpBox').innerHTML = (m.cards || []).slice(0,3).map(c => {
+      const tone = c.tone || 'neutral';
+      return `<div class="sketch-box st-card ${tone}"><div class="stc-top"><span class="stc-name">${c.title}</span><span class="stc-badge">${c.badge || (tone==='good'?'推荐':tone==='warn'?'注意':'参考')}</span></div><div class="stc-val">${c.val}</div><div class="stc-note">${c.note || ''}</div></div>`;
+    }).join('');
+  }
+
+  // 控制按钮
+  byId('btnPlay').addEventListener('click', () => { state.playing = !state.playing; syncPlayBtns(); });
+  byId('btnAutoNext').addEventListener('click', () => {
+    state.autoNext = !state.autoNext;
+    if (state.autoNext) state.playing = true;
+    syncPlayBtns();
+  });
+  byId('btnReplay').addEventListener('click', () => { state.tStep = 0; state.playing = true; syncPlayBtns(); });
+  const scrub = byId('scrubTime');
+  scrub.addEventListener('input', () => {
+    state.tStep = (Number(scrub.value) / 1000) * DUR;
+    state.playing = false; syncPlayBtns();
+  });
+  document.querySelectorAll('.cam-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const preset = b.dataset.cam;
+      if (preset === 'iso') E_L.setView(-0.62, 0.58, CONFIG.camZoom || 1.0);
+      else if (preset === 'top') E_L.setView(0, 1.52, (CONFIG.camZoom || 1.0) * 1.04);
+      else if (preset === 'front') E_L.setView(0, 0.10, (CONFIG.camZoom || 1.0) * 1.05);
+      else if (preset === 'reset') { E_L.setView(-0.62, 0.58, CONFIG.camZoom || 1.0); E_L.lookZ = CONFIG.lookZ || 0.35; E_L.panY = CONFIG.panY || 0; }
+      if (CONFIG.r3) {
+        if (preset === 'iso' || preset === 'reset') E_R3.setView(-0.62, 0.58, CONFIG.r3Zoom || 1.0);
+        else if (preset === 'top') E_R3.setView(0, 1.52, CONFIG.r3Zoom || 1.0);
+        else if (preset === 'front') E_R3.setView(0, 0.10, CONFIG.r3Zoom || 1.0);
+      }
+      document.querySelectorAll('.cam-btn').forEach(x => x.classList.toggle('on', x === b && preset !== 'reset'));
+    });
+  });
+
+  if (CONFIG.cam) { E_L.tyaw = E_L.yaw = CONFIG.cam[0]; E_L.tpitch = E_L.pitch = CONFIG.cam[1]; E_L.tzoom = E_L.zoom = CONFIG.cam[2]; }
+  if (typeof CONFIG.lookZ === 'number') E_L.lookZ = CONFIG.lookZ;
+  if (typeof CONFIG.panY === 'number') E_L.panY = CONFIG.panY;
+  if (CONFIG.r3Cam) { E_R3.tyaw = E_R3.yaw = CONFIG.r3Cam[0]; E_R3.tpitch = E_R3.pitch = CONFIG.r3Cam[1]; E_R3.tzoom = E_R3.zoom = CONFIG.r3Cam[2]; }
+  if (typeof CONFIG.r3LookZ === 'number') E_R3.lookZ = CONFIG.r3LookZ;
+
+  // 主循环：仅渲染当前可见页状态，drawLeft / drawRight 只读 state 与 compute 结果
+  let last = performance.now(), clock = 0, uiTick = 0;
+  function frame(now){
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now; clock += dt;
+    if (state.playing) {
+      state.tStep += dt;
+      if (state.tStep >= DUR) {
+        if (state.autoNext) { state.step = (state.step + 1) % CONFIG.steps.length; state.tStep = 0; refreshPanels(); }
+        else state.tStep = state.tStep % DUR;
+      }
+    }
+    const u = state.tStep / DUR; // 0..1 当前步循环进度（用于脉冲/阶段动画）
+    E_L.stepCam();
+    if (CONFIG.r3) E_R3.stepCam();
+    const m = compute(state);
+    // 左 3D 画布
+    E_L.clear();
+    drawLeft(E_L, state, m, u, clock);
+    E_L.flush();
+    // 右抽象画布
+    drawRightAll(state, m, u, clock);
+    uiTick += dt;
+    if (uiTick > 0.12) { uiTick = 0; scrub.value = Math.round(u * 1000); const ur = byId('uReadout'); if (ur) ur.textContent = Math.round(u * 100) + '%'; }
+    requestAnimationFrame(frame);
+  }
+  syncPlayBtns();
+  refreshPanels();
+  requestAnimationFrame(frame);
+
+  // 暴露给自动化 QA 与课堂演示
+  window.__APP__ = {
+    state, compute, setStep, refreshPanels, E_L, E_R3, F_R2, drawLeft, drawRight: drawRightAll,
+    renderOnce(){ const m = compute(state); E_L.stepCam(); E_L.clear(); drawLeft(E_L, state, m, state.tStep/DUR, 1.5); E_L.flush(); drawRightAll(state, m, state.tStep/DUR, 1.5); }
+  };
+})();
+
+</script>
+<div style="max-width:1180px;margin:28px auto 20px;padding:14px 18px;border:1px solid #d9cbb8;border-radius:12px;background:#FBF7EF;color:#4A3B2E;font:13px/1.75 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;box-sizing:border-box;"><div style="font-weight:700;color:#8C3322;margin-bottom:4px;">来源与版权说明（非官方教学辅助整理）</div><div>知识框架与考点参考 汤国安 主编《地理信息系统教程（第二版）》教材、配套课件（PPT）与 MOOC 整理重构；非官方发布、未包含教材扫描页与课件原文件。官方 MOOC：<a href="https://www.icourse163.org/course/NJNU-1206774803?tid=1450386481" target="_blank" rel="noopener" style="color:#1D5FA8;text-decoration:underline;">中国大学 MOOC 课程直达 ↗</a></div><div>自绘动画与代码允许非商业课堂教学使用；教材、课件与软件界面权利归原权利人所有，不纳入许可范围。<a href="../index.html#copyright" target="_blank" rel="noopener" style="color:#1D5FA8;text-decoration:underline;margin-left:6px;">完整版权与下架说明 ↗</a><a href="../index.html" target="_blank" rel="noopener" style="color:#1D5FA8;text-decoration:underline;margin-left:10px;">返回专题首页 ↗</a></div></div>
+</body>
+</html>

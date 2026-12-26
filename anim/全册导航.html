@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GIS 原理及应用 · 抽象知识点手账 3D 动画全册导航</title>
+<style>
+:root{--paper-bg:#FBF6EC;--paper-card:#FFFDF8;--desk-bg:#EAE0CF;--ink:#3B281B;--ink-soft:#6B4E3B;--terracotta:#C25943;--sage:#6E8F64;--slate:#4A7282;}
+*{box-sizing:border-box;}
+body{margin:0;padding:16px 16px 32px;background:var(--desk-bg);background-image:radial-gradient(rgba(123,75,42,.08) 1px,transparent 1px),linear-gradient(135deg,#EFE6D5,#E4D7C1);background-size:20px 20px,100% 100%;color:var(--ink);font-family:"Songti SC","Noto Serif SC","SimSun",serif;font-size:14.5px;line-height:1.65;}
+.sheet{max-width:1300px;margin:0 auto;background-color:var(--paper-bg);background-image:radial-gradient(rgba(110,82,58,.17) 1px,transparent 1px);background-size:18px 18px;border:2px solid #D8C7AE;border-radius:20px;padding:24px 28px;box-shadow:0 14px 36px rgba(59,40,27,.12);}
+.hero{border:1.8px solid var(--ink);background:#FFFDF8;border-radius:14px 18px 15px 17px;padding:22px 24px;position:relative;box-shadow:3px 3px 0 rgba(59,40,27,.12);}
+.tape{position:absolute;height:20px;width:110px;opacity:.82;top:-9px;left:36px;transform:rotate(-3deg);background:repeating-linear-gradient(45deg,rgba(198,102,82,.62),rgba(198,102,82,.62) 6px,rgba(214,128,109,.7) 6px,rgba(214,128,109,.7) 12px);clip-path:polygon(3% 0%,97% 2%,100% 25%,96% 52%,100% 78%,97% 100%,2% 98%,0% 72%,4% 48%,0% 22%);}
+.kicker{display:inline-block;font-size:12px;font-weight:700;color:#8C3322;background:#FCEAD9;border:1.4px solid #C25943;padding:2px 10px;border-radius:99px;}
+h1{font-family:"KaiTi","STKaiti",serif;font-size:32px;margin:10px 0 8px;letter-spacing:.5px;}
+.sub{color:#6B4E3B;margin:0;font-size:14px;max-width:980px;line-height:1.75;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 0;}
+.st{background:#FBF5E8;border:1.4px solid #D7C5AC;border-radius:10px;padding:10px 14px;}
+.st b{display:block;font-size:23px;color:#C25943;font-family:Georgia,serif;}
+.st span{font-size:12px;color:#6B4E3B;}
+.toolbar{position:sticky;top:0;z-index:20;margin:16px 0;background:#FBF6EC;border:1.8px solid var(--ink);border-radius:12px;padding:12px 14px;box-shadow:3px 3px 0 rgba(59,40,27,.12);}
+.tb-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;}
+#q{width:100%;max-width:360px;border:1.6px solid var(--ink);background:#FFFDF8;border-radius:8px;padding:7px 11px;font-family:inherit;font-size:13.5px;color:#3B281B;outline:none;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.chip{border:1.4px solid #B99F82;background:#FBF5E8;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:700;color:#3B281B;cursor:pointer;font-family:inherit;}
+.chip.on{background:#3B281B;color:#FFFDF8;border-color:#3B281B;}
+.btn{display:inline-flex;align-items:center;gap:4px;border:1.6px solid var(--ink);background:#FFFDF8;color:#3B281B;text-decoration:none;border-radius:8px;padding:5px 11px;font-weight:700;font-size:12px;box-shadow:2px 2px 0 rgba(59,40,27,.14);font-family:inherit;cursor:pointer;}
+.btn:hover{background:#FCEAD9;border-color:#C25943;}
+.chap-sec{margin-top:24px;}
+.chap-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:2px dashed #CDBBA2;padding-bottom:7px;margin-bottom:13px;}
+.chap-h h2{font-family:"KaiTi","STKaiti",serif;font-size:22px;margin:0;}
+.chap-h span{font-size:12px;color:#6B4E3B;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(355px,1fr));gap:14px;}
+.card{background:#FFFDF8;border:1.8px solid var(--ink);border-radius:14px 18px 15px 17px;padding:15px 16px;box-shadow:3px 3px 0 rgba(59,40,27,.12);display:flex;flex-direction:column;transition:transform .15s;}
+.card:hover{transform:translateY(-2px);}
+.c-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px;}
+.c-code{font-family:Georgia,serif;font-weight:800;font-size:13px;color:#fff;background:#C25943;padding:1px 9px;border-radius:99px;}
+.c-ref{font-size:11px;color:#6B4E3B;text-align:right;}
+.c-title{font-family:"KaiTi","STKaiti",serif;font-size:20px;font-weight:800;margin:0 0 6px;line-height:1.35;}
+.c-why{font-size:12.5px;color:#5E4634;margin:0 0 8px;line-height:1.65;}
+.c-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:11px;}
+.c-tag{font-size:11px;background:#F2EFE6;border:1px solid #D7C5AC;border-radius:5px;padding:0 6px;color:#5E4634;}
+.c-bottom{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.btn-open{background:#3B281B;color:#FFFDF8;padding:6px 14px;font-size:12.5px;white-space:nowrap;flex-shrink:0;}
+.btn-open:hover{background:#C25943;border-color:#C25943;color:#fff;}
+.c-ctrl{font-size:11px;color:#6B4E3B;flex:1;min-width:0;}
+.guide{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g-box{background:#FFFDF8;border:1.6px solid var(--ink);border-radius:12px;padding:15px 18px;}
+.g-box h3{font-family:"KaiTi",serif;font-size:17px;margin:0 0 8px;}
+.g-box p{margin:5px 0;font-size:12.5px;color:#4A3627;line-height:1.75;}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr;}.guide{grid-template-columns:1fr;}.cards{grid-template-columns:1fr;}.sheet{padding:14px 12px;}}
+@media print{.toolbar{display:none;}.card{break-inside:avoid;}}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="hero">
+    <div class="tape"></div>
+    <span class="kicker">《地理信息系统原理及应用》 · 配套可视化教具</span>
+    <h1>抽象知识点手账 3D 动画 · 全册导航</h1>
+    <p class="sub">从汤国安《地理信息系统教程》（第二版）第 1–11 章中选出数学、数据结构、空间拓扑与算法逻辑最密集的 <b>24 个核心专题</b>（第 7 章涵盖缓冲区、叠置、栅格叠加与网络路径四类核心算法给 4 个，其余各章各 2 个）。每题按「具象痛点 → 空间抽象 → 核心机理 → 边界对撞 → 解决步骤」五步展开：左边 3D 空间实景与右边矩阵/结构图同步对应，压低下公式密度，每个比喻后紧跟准确定义，并配可动手调参的滑块、3 种场景对照与课堂先猜题。</p>
+    <div class="stats">
+      <div class="st"><b>24 个</b><span>独立专题手账 3D 动画</span></div>
+      <div class="st"><b>11 章</b><span>全覆盖 · 对齐教材节号</span></div>
+      <div class="st"><b>双视窗</b><span>具象 3D ↔ 抽象结构联动</span></div>
+      <div class="st"><b>0 外链</b><span>纯内联单文件 · 断网 U 盘可播</span></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="tb-row">
+      <input type="text" id="q" placeholder="检索专题关键词，如：Morton、变形椭圆、克里金、坡向、WFS…" autocomplete="off">
+      <div>
+        <button type="button" class="btn" onclick="window.print()">打印本目录</button>
+        <span id="visCount" style="font-size:12px;color:#6B4E3B;margin-left:8px;"></span>
+      </div>
+    </div>
+    <div class="chips"><button type="button" class="chip on" data-c="all">全部章节</button><button type="button" class="chip" data-c="1">第01章</button><button type="button" class="chip" data-c="2">第02章</button><button type="button" class="chip" data-c="3">第03章</button><button type="button" class="chip" data-c="4">第04章</button><button type="button" class="chip" data-c="5">第05章</button><button type="button" class="chip" data-c="6">第06章</button><button type="button" class="chip" data-c="7">第07章</button><button type="button" class="chip" data-c="8">第08章</button><button type="button" class="chip" data-c="9">第09章</button><button type="button" class="chip" data-c="10">第10章</button><button type="button" class="chip" data-c="11">第11章</button></div>
+  </div>
+
+  <section class="chap-sec">
+  <div class="chap-h"><h2>第 01 章 · 概论</h2><span>精选 2 个抽象专题</span></div>
+  <div class="cards"><div class="card" data-ch="1" data-search="位置、属性、时间三元一体：GIS 与普通地址库的分界 同样问一句「附近 800 米有哪些设施」，按行政区文字查与按空间距离算会给出两份不同名单 汤国安《地理信息系统教程》（第二版）1.1–1.3：地理数据与地理信息、GIS 能回答的五个基本问题 空间位置 地理信息三元特征 邻近性查询 属性筛选 vs 空间筛选 第1章 概论">
+  <div class="c-top"><span class="c-code">专题 1-1</span><span class="c-ref">1.1 节 · 空间位置与五个基本问题</span></div>
+  <h3 class="c-title">位置、属性、时间三元一体：GIS 与普通地址库的分界</h3>
+  <p class="c-why"><b>难点切入：</b>「位置+属性+时间」听着抽象，学生常以为加了经纬度字段的普通 Excel 表就是 GIS，不理解为什么需要空间几何计算。</p>
+  <div class="c-tags"><span class="c-tag">空间位置</span><span class="c-tag">地理信息三元特征</span><span class="c-tag">邻近性查询</span><span class="c-tag">属性筛选 vs 空间筛选</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：空间查询半径 r</span>
+    <a class="btn btn-open" href="第01章_01_位置属性三元与空间邻近查询_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div><div class="card" data-ch="1" data-search="图层叠加背后的「地学模型」：权重与阈值如何合成新结论 GIS 比四要素信息系统多出的核心一块是地学模型：把不同图层叠在一起，不是把纸叠厚，而是按规则算出新图层 汤国安《地理信息系统教程》（第二版）1.2–1.3：GIS 五大组成（多出地学模型）、六项基本功能与图层叠置 地学模型 图层叠加 权重归一 阈值提取 5×5 规则格网 第1章 概论">
+  <div class="c-top"><span class="c-code">专题 1-2</span><span class="c-ref">1.2–1.3 节 · 地学模型与图层叠置</span></div>
+  <h3 class="c-title">图层叠加背后的「地学模型」：权重与阈值如何合成新结论</h3>
+  <p class="c-why"><b>难点切入：</b>学生会背「GIS 五大组成比四要素多了地学模型」，但不懂地学模型到底怎么作用在多张图层上。</p>
+  <div class="c-tags"><span class="c-tag">地学模型</span><span class="c-tag">图层叠加</span><span class="c-tag">权重归一</span><span class="c-tag">阈值提取</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：综合阈值 S_min</span>
+    <a class="btn btn-open" href="第01章_02_图层剥离叠加与地学模型_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div></div>
+</section><section class="chap-sec">
+  <div class="chap-h"><h2>第 02 章 · 地理空间数学基础</h2><span>精选 2 个抽象专题</span></div>
+  <div class="cards"><div class="card" data-ch="2" data-search="高斯投影与变形椭圆：为什么地图必须「分带」画 中央经线贴住圆柱没有变形，离得越远小圆被拉得越大；换一条带，变形曲线就重新归零一次 汤国安《地理信息系统教程》（第二版）2.3 投影实质、变形度量与变形椭圆；2.5 高斯/UTM；2.6 带号与尺度换算 高斯-克吕格 等角投影 变形椭圆（微分圆） 6°带与 3°带号 UTM 0.9996 第2章 地理空间数学基础">
+  <div class="c-top"><span class="c-code">专题 2-1</span><span class="c-ref">2.3 / 2.5 节 · 变形椭圆与 6°/3° 带号</span></div>
+  <h3 class="c-title">高斯投影与变形椭圆：为什么地图必须「分带」画</h3>
+  <p class="c-why"><b>难点切入：</b>学生常把「投影变形」当成整张图均匀缩小放大，不理解为什么一张图上中央经线不变形而边缘越拉越长，也不懂 6°/3° 带号怎么换。</p>
+  <div class="c-tags"><span class="c-tag">高斯-克吕格</span><span class="c-tag">等角投影</span><span class="c-tag">变形椭圆（微分圆）</span><span class="c-tag">6°带与 3°带号</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：观测点经度 L</span>
+    <a class="btn btn-open" href="第02章_01_高斯投影分带与变形椭圆_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div><div class="card" data-ch="2" data-search="二维四参数坐标转换：几个公共点才够？残差怎么看 平移、旋转、尺度缩放四件事一起调：1 对点钉不住方向，2 对点刚好定死，多对点就要用最小二乘消化误差 汤国安《地理信息系统教程》（第二版）2.6 空间坐标转换（二维四参数转换公式与手算） 四参数转换 旋转与缩放 公共点与控制点 最小二乘 残差向量 第2章 地理空间数学基础">
+  <div class="c-top"><span class="c-code">专题 2-2</span><span class="c-ref">2.6 节 · 四参数转换与手算</span></div>
+  <h3 class="c-title">二维四参数坐标转换：几个公共点才够？残差怎么看</h3>
+  <p class="c-why"><b>难点切入：</b>公式 X=ax−by+tx, Y=bx+ay+ty 里四个字母换来换去，学生记不住 a、b 与角度、尺度的关系，也不懂为什么至少 2 对点。</p>
+  <div class="c-tags"><span class="c-tag">四参数转换</span><span class="c-tag">旋转与缩放</span><span class="c-tag">公共点与控制点</span><span class="c-tag">最小二乘</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：预览旋转角 θ</span>
+    <a class="btn btn-open" href="第02章_02_四参数坐标转换与公共点_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div></div>
+</section><section class="chap-sec">
+  <div class="chap-h"><h2>第 03 章 · 空间数据模型</h2><span>精选 2 个抽象专题</span></div>
+  <div class="cards"><div class="card" data-ch="3" data-search="对象模型与场模型：世界是一堆离散物体，还是一张连续曲面？ 房子有墙有边界、适合圈出来挂门牌；高程与气温没有墙、满山坡连续变化——同一个世界两种建模思路 汤国安《地理信息系统教程》（第二版）3.2–3.3：空间认知、空间抽象与五类空间数据概念模型 对象模型 场模型 离散实体 连续场函数 栅格采样步长 第3章 空间数据模型">
+  <div class="c-top"><span class="c-code">专题 3-1</span><span class="c-ref">3.3 节 · 对象模型与场模型选择</span></div>
+  <h3 class="c-title">对象模型与场模型：世界是一堆离散物体，还是一张连续曲面？</h3>
+  <p class="c-why"><b>难点切入：</b>学生背得下「对象模型、场模型」名词，却说不清同一地块为什么既可以建成离散矢量多边形，也可以采样成连续栅格面，以及采样变粗会丢掉什么。</p>
+  <div class="c-tags"><span class="c-tag">对象模型</span><span class="c-tag">场模型</span><span class="c-tag">离散实体</span><span class="c-tag">连续场函数</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：场模型采样格网间距 Δs</span>
+    <a class="btn btn-open" href="第03章_01_对象模型与场模型_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div><div class="card" data-ch="3" data-search="橡皮膜拉伸实验：拓扑、顺序与度量关系谁最扛得住形变 拉伸、剪切、旋转橡皮膜：相接与包含怎么拉都不散，方位看跨没跨象限，边长与角度却最先变脸 汤国安《地理信息系统教程》（第二版）3.7 三类空间关系与拓扑关系（拓扑/顺序/度量关系随变换的稳定谱） 拓扑关系 顺序/方向关系 度量关系 橡皮膜变换 不变量 第3章 空间数据模型">
+  <div class="c-top"><span class="c-code">专题 3-2</span><span class="c-ref">3.7 节 · 拓扑、顺序、度量关系稳定谱</span></div>
+  <h3 class="c-title">橡皮膜拉伸实验：拓扑、顺序与度量关系谁最扛得住形变</h3>
+  <p class="c-why"><b>难点切入：</b>「拓扑关系在任意拓扑变换下保持不变」是高频考点，但学生总把「拓扑不变」误听成「空间关系都不变」，对顺序关系和度量关系处于什么位置缺少量化直觉。</p>
+  <div class="c-tags"><span class="c-tag">拓扑关系</span><span class="c-tag">顺序/方向关系</span><span class="c-tag">度量关系</span><span class="c-tag">橡皮膜变换</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：横向尺度系数 kx</span>
+    <a class="btn btn-open" href="第03章_02_三类空间关系稳定性谱_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div></div>
+</section><section class="chap-sec">
+  <div class="chap-h"><h2>第 04 章 · 空间数据结构</h2><span>精选 2 个抽象专题</span></div>
+  <div class="cards"><div class="card" data-ch="4" data-search="拓扑数据结构：一份共享节点表，为什么能消灭缝隙与重叠 实体式让每个多边形各背一份坐标抄本，改一边另一边不动就出缝；拓扑式把结点与弧段编号共享，改一处全体同步 汤国安《地理信息系统教程》（第二版）4.2–4.3 矢量数据结构：实体式、索引式与拓扑式矢量结构及拓扑关系建立 拓扑数据结构 弧段-结点表 多边形-弧段串 缝隙与重叠 邻接矩阵 第4章 空间数据结构">
+  <div class="c-top"><span class="c-code">专题 4-1</span><span class="c-ref">4.2–4.3 节 · 拓扑结构与弧段关联表</span></div>
+  <h3 class="c-title">拓扑数据结构：一份共享节点表，为什么能消灭缝隙与重叠</h3>
+  <p class="c-why"><b>难点切入：</b>弧段-结点表、多边形-弧段表里的正负号、左右多边形 L/R 对学生来说像天书，且不理解为什么拓扑表建好后能自动推出邻接矩阵。</p>
+  <div class="c-tags"><span class="c-tag">拓扑数据结构</span><span class="c-tag">弧段-结点表</span><span class="c-tag">多边形-弧段串</span><span class="c-tag">缝隙与重叠</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：编辑结点 N5 的位移量 Δ</span>
+    <a class="btn btn-open" href="第04章_01_拓扑数据结构与共享边消缝_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div><div class="card" data-ch="4" data-search="四叉树压缩与 Morton Z 序码：二维格子怎么排成一条数轴 均质大块一刀不切、复杂边界细分成小块；再给每块发一个按 Z 字排队的四进制门牌号，就能只存叶节点不存指针 汤国安《地理信息系统教程》（第二版）4.4 栅格数据结构：四叉树压缩编码、线性四叉树与 Morton 码 四叉树 线性四叉树 Morton 码 Z 曲线 位交错 第4章 空间数据结构">
+  <div class="c-top"><span class="c-code">专题 4-2</span><span class="c-ref">4.4 节 · 四叉树与 Morton 码正反算</span></div>
+  <h3 class="c-title">四叉树压缩与 Morton Z 序码：二维格子怎么排成一条数轴</h3>
+  <p class="c-why"><b>难点切入：</b>四叉树递归终止条件、线性四叉树为什么不存指针、Morton 码怎么把行和列的二进制交错起来，这三件事互相连着但课本图太静。</p>
+  <div class="c-tags"><span class="c-tag">四叉树</span><span class="c-tag">线性四叉树</span><span class="c-tag">Morton 码</span><span class="c-tag">Z 曲线</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：允许最大剖分深度（层）</span>
+    <a class="btn btn-open" href="第04章_02_四叉树压缩与Morton码_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div></div>
+</section><section class="chap-sec">
+  <div class="chap-h"><h2>第 05 章 · 空间数据组织与管理</h2><span>精选 2 个抽象专题</span></div>
+  <div class="cards"><div class="card" data-ch="5" data-search="R 树空间索引：用最小外接矩形圈地盘，查不到的树枝整枝剪掉 给每堆相邻地物套一个矩形盒子 MBR，查询框碰不到的盒子里面一整支就不用翻了；盒子重叠越多，白翻的次数越多 汤国安《地理信息系统教程》（第二版）5.3–5.4 空间索引原理与空间索引方法（R 树等代表算法） 空间索引 R 树 MBR 最小外接矩形 查询剪枝 扇出与重叠 第5章 空间数据组织与管理">
+  <div class="c-top"><span class="c-code">专题 5-1</span><span class="c-ref">5.3–5.4 节 · 空间索引与 R 树 MBR</span></div>
+  <h3 class="c-title">R 树空间索引：用最小外接矩形圈地盘，查不到的树枝整枝剪掉</h3>
+  <p class="c-why"><b>难点切入：</b>学生理解不了「空间索引为什么能加速空间查询」，也常把「MBR 相交」等同于「地物本身相交」，忽略候选粗筛与精确精判两阶段。</p>
+  <div class="c-tags"><span class="c-tag">空间索引</span><span class="c-tag">R 树</span><span class="c-tag">MBR 最小外接矩形</span><span class="c-tag">查询剪枝</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：查询窗口边长（正方形）</span>
+    <a class="btn btn-open" href="第05章_01_R树空间索引与MBR剪枝_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div><div class="card" data-ch="5" data-search="SQL 空间扩展：主外键连接 + 空间谓词双条件筛选 地块表连权利人表靠主外键，找「面积够大又落在规划红线内」还得靠空间函数；ST_Within 与 ST_Intersects 对压线地块态度截然不同 汤国安《地理信息系统教程》（第二版）5.5–5.6 属性数据组织、空间数据管理模式与 SQL 空间扩展（OGC 空间谓词与函数） SQL 空间扩展 主外键 JOIN ST_Within ST_Intersects OGC 空间函数 第5章 空间数据组织与管理">
+  <div class="c-top"><span class="c-code">专题 5-2</span><span class="c-ref">5.5–5.6 节 · SQL 空间扩展与 OGC 函数</span></div>
+  <h3 class="c-title">SQL 空间扩展：主外键连接 + 空间谓词双条件筛选</h3>
+  <p class="c-why"><b>难点切入：</b>学生学传统关系数据库时认为 SQL 就是比较字段数字；不理解 geometry 空间列怎么写进 WHERE 子句，以及多边形与区域边界压线时的谓词差异。</p>
+  <div class="c-tags"><span class="c-tag">SQL 空间扩展</span><span class="c-tag">主外键 JOIN</span><span class="c-tag">ST_Within</span><span class="c-tag">ST_Intersects</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：面积阈值 A_min</span>
+    <a class="btn btn-open" href="第05章_02_SQL空间扩展与空间谓词双条件_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div></div>
+</section><section class="chap-sec">
+  <div class="chap-h"><h2>第 06 章 · 空间数据获取与处理</h2><span>精选 2 个抽象专题</span></div>
+  <div class="cards"><div class="card" data-ch="6" data-search="几何纠正与中误差 RMS：粗差为什么会毁掉整幅纠正图 仿射变换用 6 个参数拉回歪斜图纸，至少 3 对不共线公共点；1 个抄错坐标的粗差点不只自己偏，还会把整张网拽歪 汤国安《地理信息系统教程》（第二版）6.4.1–6.4.2 几何纠正与坐标变换、6.9 空间数据误差与质量（精度与中误差检验） 几何纠正 仿射六参数 最小二乘平差 残差与 RMS 粗差剔除 第6章 空间数据获取与处理">
+  <div class="c-top"><span class="c-code">专题 6-1</span><span class="c-ref">6.4.1–6.4.2 节 · 几何纠正与残差中误差</span></div>
+  <h3 class="c-title">几何纠正与中误差 RMS：粗差为什么会毁掉整幅纠正图</h3>
+  <p class="c-why"><b>难点切入：</b>学生能背「公共点越多越精确」，却不知道为什么有时加了一个误差大的点反而全图都歪了；对残差平方和与直接取平均的区别缺少体会。</p>
+  <div class="c-tags"><span class="c-tag">几何纠正</span><span class="c-tag">仿射六参数</span><span class="c-tag">最小二乘平差</span><span class="c-tag">残差与 RMS</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：观测随机误差尺度 σ</span>
+    <a class="btn btn-open" href="第06章_01_几何纠正残差RMS与粗差识别_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div><div class="card" data-ch="6" data-search="栅格重采样三法：同一个坐标落点，三种算法算出三种值 几何纠正把图扭回了正位置，可新像元中心往往落在旧像元之间的缝隙里——它该取旧像元几成灰度？ 汤国安《地理信息系统教程》（第二版）6.4.3 栅格重采样：最近邻、双线性插值与三次卷积插值 栅格重采样 最近邻法 双线性插值 三次卷积 亚像素偏移 第6章 空间数据获取与处理">
+  <div class="c-top"><span class="c-code">专题 6-2</span><span class="c-ref">6.4.3 节 · 栅格重采样三法对比</span></div>
+  <h3 class="c-title">栅格重采样三法：同一个坐标落点，三种算法算出三种值</h3>
+  <p class="c-why"><b>难点切入：</b>双线性要 2×2、三次卷积要 4×4，公式一长串学生就懵了；更说不清为什么重采样后原图值可能被改变、地类图却禁止用插值。</p>
+  <div class="c-tags"><span class="c-tag">栅格重采样</span><span class="c-tag">最近邻法</span><span class="c-tag">双线性插值</span><span class="c-tag">三次卷积</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：目标点在格间的横向偏移 u_x</span>
+    <a class="btn btn-open" href="第06章_02_栅格重采样三法与权重核_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div></div>
+</section><section class="chap-sec">
+  <div class="chap-h"><h2>第 07 章 · GIS基本空间分析</h2><span>精选 4 个抽象专题</span></div>
+  <div class="cards"><div class="card" data-ch="7" data-search="缓冲区转角生成：角平分线法的尖刺 vs 凸角圆弧法的等距圆滑 转角越小，两侧平行线交点就被推得越远；锐角处缓冲带突然甩出一根细尖刺，几何原因就在分母 sin(α/2) 上 汤国安《地理信息系统教程》（第二版）7.2.2 缓冲区分析：缓冲区生成算法（角平分线法与凸角圆弧法的原理与优缺点） 缓冲区分析 角平分线法 凸角圆弧法 平行偏移 sin(α/2) 外推 第7章 GIS基本空间分析">
+  <div class="c-top"><span class="c-code">专题 7-1</span><span class="c-ref">7.2 节 · 缓冲区生成两法对比（常考思考题）</span></div>
+  <h3 class="c-title">缓冲区转角生成：角平分线法的尖刺 vs 凸角圆弧法的等距圆滑</h3>
+  <p class="c-why"><b>难点切入：</b>学生背得下两种方法名字，却不理解为什么角平分线法在锐角会产生畸形尖刺与自相交，也说不清软件 Buffer 里 MITER 与 ROUND 参数对应什么几何过程。</p>
+  <div class="c-tags"><span class="c-tag">缓冲区分析</span><span class="c-tag">角平分线法</span><span class="c-tag">凸角圆弧法</span><span class="c-tag">平行偏移</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：折线顶点内角 α</span>
+    <a class="btn btn-open" href="第07章_01_缓冲区角平分线与凸角圆弧法_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div><div class="card" data-ch="7" data-search="叠置分析：两图层求交、碎屑多边形与「面积守恒」治理 行政区界和土地利用图本来说的是同一片地，两套边界差了一两度斜，叠出来就多出一堆细面条状的碎屑 汤国安《地理信息系统教程》（第二版）7.2.3 叠置分析：多边形叠置流程、空间逻辑运算、属性继承与碎屑多边形（sliver）消除 叠置分析 多边形求交 碎屑多边形 sliver 属性挂接 面积守恒 第7章 GIS基本空间分析">
+  <div class="c-top"><span class="c-code">专题 7-2</span><span class="c-ref">7.2 节 · 多边形叠置与碎屑多边形治理</span></div>
+  <h3 class="c-title">叠置分析：两图层求交、碎屑多边形与「面积守恒」治理</h3>
+  <p class="c-why"><b>难点切入：</b>学生会在软件里点 Overlay 出结果，但不知道碎屑从哪来、为什么不能简单一删了事，更不懂「删碎屑保属性」与「面积守恒」之间的关系。</p>
+  <div class="c-tags"><span class="c-tag">叠置分析</span><span class="c-tag">多边形求交</span><span class="c-tag">碎屑多边形 sliver</span><span class="c-tag">属性挂接</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：碎屑判定阈值 ε（面积下限）</span>
+    <a class="btn btn-open" href="第07章_02_叠置分析碎屑多边形与面积守恒_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div><div class="card" data-ch="7" data-search="多因子栅格叠加：重分类统一量纲，权重归一化分配话语权 坡度以度计、距离以米计、地类是代码 1–4，直接相加必然是谁数大谁说了算；重分类与归一化就是先立同一杆秤 汤国安《地理信息系统教程》（第二版）7.2.4 栅格叠置分析：地图代数、重分类、多因子加权叠加与适宜性评价建模（呼应实验 07B） 地图代数 重分类 Reclassify 权重归一化 Σw=1 加权叠加 适宜性选址 第7章 GIS基本空间分析">
+  <div class="c-top"><span class="c-code">专题 7-3</span><span class="c-ref">7.2 节 · 栅格叠置与多因子加权选址</span></div>
+  <h3 class="c-title">多因子栅格叠加：重分类统一量纲，权重归一化分配话语权</h3>
+  <p class="c-why"><b>难点切入：</b>学生能把因子层叠起来算个平均，却常忽略「数值大的含义不一定好」「不同量纲不能直接相加」「Σw 必须为 1 否则总分会虚高」。</p>
+  <div class="c-tags"><span class="c-tag">地图代数</span><span class="c-tag">重分类 Reclassify</span><span class="c-tag">权重归一化 Σw=1</span><span class="c-tag">加权叠加</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：坡度因子的权重分配份额 w₁</span>
+    <a class="btn btn-open" href="第07章_03_栅格重分类与加权叠加权重归一化_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div><div class="card" data-ch="7" data-search="网络分析：链、结点、阻强与 Dijkstra 最短路径逐波松弛 几何上最近的路不一定最省时间：一旦给路段装上「阻强」（阻抗），路网就会随拥堵与封路自动改选绕行路线 汤国安《地理信息系统教程》（第二版）7.2.5 网络分析：链、结点与阻强（阻抗）、路径分析、最短路径算法与资源分配 链与结点 阻强（阻抗） 最短路径 Dijkstra 松弛 路径绕行 第7章 GIS基本空间分析">
+  <div class="c-top"><span class="c-code">专题 7-4</span><span class="c-ref">7.2 节 · 网络阻抗与最短路径算法</span></div>
+  <h3 class="c-title">网络分析：链、结点、阻强与 Dijkstra 最短路径逐波松弛</h3>
+  <p class="c-why"><b>难点切入：</b>学生以为最短路径就是拿尺子量线长，不理解边的权（阻强）可以是时间、费用或坡度代价，也看不懂 Dijkstra 一圈圈向外扩的松弛过程。</p>
+  <div class="c-tags"><span class="c-tag">链与结点</span><span class="c-tag">阻强（阻抗）</span><span class="c-tag">最短路径</span><span class="c-tag">Dijkstra 松弛</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：中间拥堵干线阻抗放大倍数 k</span>
+    <a class="btn btn-open" href="第07章_04_网络阻抗与Dijkstra最短路径松弛_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div></div>
+</section><section class="chap-sec">
+  <div class="chap-h"><h2>第 08 章 · DEM与数字地形分析</h2><span>精选 2 个抽象专题</span></div>
+  <div class="cards"><div class="card" data-ch="8" data-search="坡度与坡向：3×3 窗口差分、切平面矢量与坡向四象限修正 坡度说「斜得多厉害」，坡向说「脸朝哪边晒」；高程差算出方向矢量后，直接套 arctan 最容易把西北坡算成东北坡 汤国安《地理信息系统教程》（第二版）8.2/8.3 地形因子自动提取：坡度与坡向的差分计算、切平面拟合与坡向象限判别（重点） DEM 3×3 窗口差分 坡度百分比换算 切平面法向量 坡向四象限修正 第8章 DEM与数字地形分析">
+  <div class="c-top"><span class="c-code">专题 8-1</span><span class="c-ref">地形因子提取 · 坡度与坡向四象限修正</span></div>
+  <h3 class="c-title">坡度与坡向：3×3 窗口差分、切平面矢量与坡向四象限修正</h3>
+  <p class="c-why"><b>难点切入：</b>学生算得懂平均高差，却搞不清「东高西低」到底是东坡还是西坡，以及 `atan` 只有 0–90°/正负值为什么必须做象限修正。</p>
+  <div class="c-tags"><span class="c-tag">DEM</span><span class="c-tag">3×3 窗口差分</span><span class="c-tag">坡度百分比换算</span><span class="c-tag">切平面法向量</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：3×3 采样窗口中心行号 r（7 行 DEM 可选第 2–6 行，列固定第 4 列）</span>
+    <a class="btn btn-open" href="第08章_01_坡度坡向3x3差分与四象限修正_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div><div class="card" data-ch="8" data-search="流域提取三矩阵：D8 最陡流向、填洼贯通与上游流量累积 水往低处流只是起点：一个封闭小洼地就能把整条河憋成死水塘；填洼抬平出口后，水系才连得上、流域边界才圈得出 汤国安《地理信息系统教程》（第二版）8.4 流域水文地貌信息提取：填洼、D8 流向矩阵、流量累积矩阵、河网提取与流域边界划分 D8 流向编码 洼地填平 Fill 流量累积矩阵 河网阈值 T 流域边界追踪 第8章 DEM与数字地形分析">
+  <div class="c-top"><span class="c-code">专题 8-2</span><span class="c-ref">8.4 节 · 流域提取四大步骤与三个基础矩阵</span></div>
+  <h3 class="c-title">流域提取三矩阵：D8 最陡流向、填洼贯通与上游流量累积</h3>
+  <p class="c-why"><b>难点切入：</b>学生会背「填洼→流向→累积→提取河网」四个词，却不知道不填洼时水系在哪里断掉，也不懂 D8 为什么要除以 √2 对角距离。</p>
+  <div class="c-tags"><span class="c-tag">D8 流向编码</span><span class="c-tag">洼地填平 Fill</span><span class="c-tag">流量累积矩阵</span><span class="c-tag">河网阈值 T</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：河网提取累积阈值 T（像元数）</span>
+    <a class="btn btn-open" href="第08章_02_流域提取D8流向填洼与累积_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div></div>
+</section><section class="chap-sec">
+  <div class="chap-h"><h2>第 09 章 · GIS空间统计分析</h2><span>精选 2 个抽象专题</span></div>
+  <div class="cards"><div class="card" data-ch="9" data-search="空间自相关：权重矩阵 W、全局 Moran’s I 与散点图四象限 空间自相关问的是「差不多的值是不是爱凑一块」；可邻居怎么算、权重怎么给，会直接改写答案 汤国安《地理信息系统教程》（第二版）9.3.5 空间相关探索（PDF p246 附近）与 9.6.2 空间统计关系建模（Moran’s I 全局指数、E[I]=−1/(n−1) 与空间权重设定） 空间权重矩阵 W S₀ 权重总和 Moran’s I 与 E[I] Moran 散点图 HH / HL / LH / LL 第9章 GIS空间统计分析">
+  <div class="c-top"><span class="c-code">专题 9-1</span><span class="c-ref">9.3.5 / 9.6.2 · 权重矩阵与 Moran’s I</span></div>
+  <h3 class="c-title">空间自相关：权重矩阵 W、全局 Moran’s I 与散点图四象限</h3>
+  <p class="c-why"><b>难点切入：</b>I 公式双求和让人发怵，学生更不懂为什么「高值被低值包围」的点落在散点图右下象限，以及 Moran’s I 和散点图斜率什么关系。</p>
+  <div class="c-tags"><span class="c-tag">空间权重矩阵 W</span><span class="c-tag">S₀ 权重总和</span><span class="c-tag">Moran’s I 与 E[I]</span><span class="c-tag">Moran 散点图</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：距离阈值 d（≤d 的异点互记为邻居）</span>
+    <a class="btn btn-open" href="第09章_01_空间权重矩阵与Moran指数散点图_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div><div class="card" data-ch="9" data-search="空间插值权重：球状半变异函数与普通克里金去冗余 IDW 只认远近：离得近的点一堆挤在一起，权重就被叠加重复计算；克里金先量「你们彼此有多像」，自动摊薄扎堆点 汤国安《地理信息系统教程》（第二版）9.5 空间插值（PDF p255–p261）：空间插值层次与方法比较、半变异函数 γ(h) 建模（块金 C₀、偏基台 C₁、变程 a）与普通克里金权重约束 Σw=1 球状半变异函数 γ(h) 块金 C₀ / 偏基台 C₁ 变程 a 拉格朗日乘子法 无偏约束 Σw=1 第9章 GIS空间统计分析">
+  <div class="c-top"><span class="c-code">专题 9-2</span><span class="c-ref">9.5 节 · 半变异函数与普通克里金权重</span></div>
+  <h3 class="c-title">空间插值权重：球状半变异函数与普通克里金去冗余</h3>
+  <p class="c-why"><b>难点切入：</b>克里金公式长得像神秘黑箱矩阵，学生不明白为什么一堆近邻挤在一起权重反而变小，更不理解克里金权重怎么会出现负值。</p>
+  <div class="c-tags"><span class="c-tag">球状半变异函数 γ(h)</span><span class="c-tag">块金 C₀ / 偏基台 C₁</span><span class="c-tag">变程 a</span><span class="c-tag">拉格朗日乘子法</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：球状模型变程 a（空间相关最大作用距离）</span>
+    <a class="btn btn-open" href="第09章_02_球状半变异函数与克里金权重_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div></div>
+</section><section class="chap-sec">
+  <div class="chap-h"><h2>第 10 章 · 地理信息可视化</h2><span>精选 2 个抽象专题</span></div>
+  <div class="cards"><div class="card" data-ch="10" data-search="分级设色与 Jenks 自然断点：分级方法如何改写地图结论 同一批人口密度数据，换等间隔、分位数还是自然断点，涂出来的「高值发达区」可能大得离谱，也可能缩成一小块 汤国安《地理信息系统教程》（第二版）10.4.1–10.4.4 专题地图显示与分级色彩（Graduated Colors）、10.3 可视化定量视觉变量（明度色阶编码数量等级）；分级「自然断裂法」与 9.4 节统计分级互参 视觉变量明度色阶 等间隔 Equal Interval 分位数 Quantile Jenks 动态规划 类内离差平方和 SDCM 第10章 地理信息可视化">
+  <div class="c-top"><span class="c-code">专题 10-1</span><span class="c-ref">10.4 分级色彩 · Jenks 自然断点与分位数</span></div>
+  <h3 class="c-title">分级设色与 Jenks 自然断点：分级方法如何改写地图结论</h3>
+  <p class="c-why"><b>难点切入：</b>学生以为分级只是给地图涂色，没意识到断点位置就是「界线和结论」，更不知道 Jenks 是在找类内差异最小的一组分割点。</p>
+  <div class="c-tags"><span class="c-tag">视觉变量明度色阶</span><span class="c-tag">等间隔 Equal Interval</span><span class="c-tag">分位数 Quantile</span><span class="c-tag">Jenks 动态规划</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：分级数 k（同一级内用同一颜色）</span>
+    <a class="btn btn-open" href="第10章_01_分级设色与Jenks自然断点_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div><div class="card" data-ch="10" data-search="等值线、分层设色与晕渲：切平面投影与假定光源照明 等高线是「水平面一刀切下去留下的交线」；分层设色是把高度涂成色带；晕渲更妙——明暗全靠一盏假定太阳灯照出来 汤国安《地理信息系统教程》（第二版）10.4.1–10.4.4 专题地图显示：等值线、分层设色与晕渲的编码逻辑（含等高距与坡度疏密、分层设色色带配置、Lambert 余弦亮度 B=cosθ） 水平面切 DEM 等高距与坡度疏密 分层设色色阶 假定光源晕渲 Lambert 余弦 B=cosθ 第10章 地理信息可视化">
+  <div class="c-top"><span class="c-code">专题 10-2</span><span class="c-ref">10.4.1–10.4.4 · 等值线 / 分层设色 / 晕渲</span></div>
+  <h3 class="c-title">等值线、分层设色与晕渲：切平面投影与假定光源照明</h3>
+  <p class="c-why"><b>难点切入：</b>学生会从 3D 地形看出高低，却想不出 2D 平面上「圈圈套圈圈」怎么对应陡坡缓坡，更不理解为什么换个假光源方向整座山的明暗就反过来了。</p>
+  <div class="c-tags"><span class="c-tag">水平面切 DEM</span><span class="c-tag">等高距与坡度疏密</span><span class="c-tag">分层设色色阶</span><span class="c-tag">假定光源晕渲</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：水平切平面高程 H（模式 0 切等高线）</span>
+    <a class="btn btn-open" href="第10章_02_等值线分层设色与晕渲编码_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div></div>
+</section><section class="chap-sec">
+  <div class="chap-h"><h2>第 11 章 · 网络GIS与地理信息服务</h2><span>精选 2 个抽象专题</span></div>
+  <div class="cards"><div class="card" data-ch="11" data-search="狭义网络 GIS 五种体系结构：负载放客户端还是服务端？ 同样要画一张图、算一次叠加：是先把原始矢量拖回本机慢慢算，还是让服务器画好只发图片？——负载放哪儿，瓶颈就跟到哪儿 11.2.2 狭义网络地理信息系统的五种体系结构（教材 PDF p305–p308） 狭义网络GIS C/S与B/S Web Service 负载与并发瓶颈 第11章 网络GIS与地理信息服务">
+  <div class="c-top"><span class="c-code">专题 11-1</span><span class="c-ref">11.2.2 狭义网络 GIS 架构</span></div>
+  <h3 class="c-title">狭义网络 GIS 五种体系结构：负载放客户端还是服务端？</h3>
+  <p class="c-why"><b>难点切入：</b>C/S、B/S、Web Service 听起来只是缩写，抽象之处在于「计算任务与数据在服务器、客户端、外部系统之间如何分配」，以及分配方式如何随并发数 N 与带宽 R 把瓶颈从网络挪到服务器 CPU。把负载变成悬浮负载条与网络数据包，把时延变成可拖滑块实时重算的公式，立刻看清五种架构各自的甜区与软肋。</p>
+  <div class="c-tags"><span class="c-tag">狭义网络GIS</span><span class="c-tag">C/S与B/S</span><span class="c-tag">Web Service</span><span class="c-tag">负载与并发瓶颈</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：局域网/专线标称带宽 R（并发客户端共享同一瓶颈链路）</span>
+    <a class="btn btn-open" href="第11章_01_网络GIS五类架构与负载权衡_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div><div class="card" data-ch="11" data-search="OGC 空间服务怎么选：WMS、WMTS、WFS、WCS 与 WMS 三操作 口诀「看图找 WMS/WMTS，拿数据算数找 WFS/WCS」——把 HTTP 请求串发出去、把服务器吐回来的东西拆开看就懂了 11.3 网络服务（11.3.1 服务模式、11.3.2 四类服务内容，教材 PDF p308–p312） WMS与WMTS WFS与WCS WMS三操作 GetMap与GetFeatureInfo 第11章 网络GIS与地理信息服务">
+  <div class="c-top"><span class="c-code">专题 11-2</span><span class="c-ref">11.3 网络服务与 OGC 接口</span></div>
+  <h3 class="c-title">OGC 空间服务怎么选：WMS、WMTS、WFS、WCS 与 WMS 三操作</h3>
+  <p class="c-why"><b>难点切入：</b>学生背口诀容易，一到写代码调服务就混：把 WMS 出的 PNG 图片当下矢量做叠加、把 WMS 渲染后的色块亮度当 DEM 高程、分不清 GetMap 与 GetFeatureInfo。本专题把每次请求的 URL 参数串、返回体的真实数据形态（XML 树 / PNG 像素 / GeoJSON 坐标数组 / GeoTIFF 数值矩阵）并排摆开，让抽象协议变成看得见摸得着的数据结构。</p>
+  <div class="c-tags"><span class="c-tag">WMS与WMTS</span><span class="c-tag">WFS与WCS</span><span class="c-tag">WMS三操作</span><span class="c-tag">GetMap与GetFeatureInfo</span></div>
+  <div class="c-bottom">
+    <span class="c-ctrl">核心控制：请求窗口经度/纬度跨度 Δlon（决定 BBOX 范围与地图比例尺）</span>
+    <a class="btn btn-open" href="第11章_02_OGC四类空间服务与请求返回链路_手账3D.html" target="_blank" rel="noopener">打开 3D 动画 ↗</a>
+  </div>
+</div></div>
+</section>
+
+  <div class="guide">
+    <div class="g-box">
+      <h3>课堂使用与 U 盘分发</h3>
+      <p><b>离线分发：</b>本导航页与 24 个专题 HTML 文件在同一文件夹内，整体复制到 U 盘或打包 ZIP 发给学生，双击本导航页即可打开任一专题；专题页右上角「← 全册导航」可返回本页，左右相邻按钮可顺序预习。</p>
+      <p><b>投影演示建议：</b>默认自动循环播放当前步的机制动画；讲解某一步时直接点上方 5 个手账标签切换，拖动「当前步演示进度」滑块可逐帧停在关键中间态。</p>
+      <p><b>交互引导：</b>3D 画布可鼠标拖拽旋转、滚轮缩放，点左上图标按钮切俯视/侧视；滑动参数滑块时下方公式代入值、KPI 与底部三张状态对照卡全部实时重算。</p>
+    </div>
+    <div class="g-box">
+      <h3>选题与编排依据</h3>
+      <p><b>教材口径：</b>汤国安《地理信息系统教程》（第二版）第 1–11 章，结合课程《原理及应用》64 学时（理论 40 + 实践 24）教学大纲与各章复习笔记已核知识点（如 Ch2 变形椭圆与四参数、Ch4 拓扑表与 Morton 码、Ch7 缓冲区角平分线/凸角圆弧与叠置碎屑、Ch8 坡向四象限与流域三矩阵、Ch9 Moran's I 与克里金等）。</p>
+      <p><b>视觉与文字约定：</b>采用暖米点阵手账纸、和纸胶带、咖啡墨线稿与橡皮印章；比喻仅用于建立直觉，紧跟专业准确定义，不把比喻当成定义本身。</p>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  let curCh = 'all';
+  const q = document.getElementById('q');
+  const cards = Array.from(document.querySelectorAll('.card'));
+  const secs = Array.from(document.querySelectorAll('.chap-sec'));
+  const countEl = document.getElementById('visCount');
+  function apply(){
+    const kw = q.value.trim().toLowerCase();
+    let vis = 0;
+    cards.forEach(c => {
+      const chOk = curCh === 'all' || c.getAttribute('data-ch') === curCh;
+      const kwOk = !kw || c.getAttribute('data-search').toLowerCase().indexOf(kw) >= 0;
+      const ok = chOk && kwOk;
+      c.style.display = ok ? '' : 'none';
+      if (ok) vis++;
+    });
+    secs.forEach(s => {
+      const anyVis = Array.from(s.querySelectorAll('.card')).some(c => c.style.display !== 'none');
+      s.style.display = anyVis ? '' : 'none';
+    });
+    countEl.textContent = '当前显示 ' + vis + ' / ' + cards.length + ' 个专题';
+  }
+  q.addEventListener('input', apply);
+  document.querySelectorAll('.chip').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      curCh = b.getAttribute('data-c');
+      apply();
+    });
+  });
+  apply();
+})();
+</script>
+<div style="max-width:1180px;margin:28px auto 20px;padding:14px 18px;border:1px solid #d9cbb8;border-radius:12px;background:#FBF7EF;color:#4A3B2E;font:13px/1.75 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;box-sizing:border-box;"><div style="font-weight:700;color:#8C3322;margin-bottom:4px;">来源与版权说明（非官方教学辅助整理）</div><div>知识框架与考点参考 汤国安 主编《地理信息系统教程（第二版）》教材、配套课件（PPT）与 MOOC 整理重构；非官方发布、未包含教材扫描页与课件原文件。官方 MOOC：<a href="https://www.icourse163.org/course/NJNU-1206774803?tid=1450386481" target="_blank" rel="noopener" style="color:#1D5FA8;text-decoration:underline;">中国大学 MOOC 课程直达 ↗</a></div><div>自绘动画与代码允许非商业课堂教学使用；教材、课件与软件界面权利归原权利人所有，不纳入许可范围。<a href="../index.html#copyright" target="_blank" rel="noopener" style="color:#1D5FA8;text-decoration:underline;margin-left:6px;">完整版权与下架说明 ↗</a><a href="../index.html" target="_blank" rel="noopener" style="color:#1D5FA8;text-decoration:underline;margin-left:10px;">返回专题首页 ↗</a></div></div>
+</body>
+</html>
